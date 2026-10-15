@@ -45,6 +45,7 @@ struct Cache {
     // Lazily computed distance fields over static terrain only.
     std::unique_ptr<cambc::distance_field> to_altar;   // to any tile in tribute range of an altar
     std::unique_ptr<cambc::distance_field> to_spawn;   // to any ally spawn tile
+    std::unique_ptr<cambc::distance_field> to_enemy;   // to any enemy spawn tile (wards)
     std::vector<std::unique_ptr<cambc::distance_field>> to_group;
     std::vector<std::vector<std::uint16_t>> to_group_lin;  // local copies: get() is a ~70-fuel host call
 
@@ -112,6 +113,15 @@ struct Cache {
     const cambc::distance_field& spawn_field() {
         if (!to_spawn) to_spawn = field_to(walls, ally_spawn);
         return *to_spawn;
+    }
+
+    // Distance to the enemy spawn (their spawn region is a wall for us, so it is made the root here).
+    const cambc::distance_field& enemy_field() {
+        if (!to_enemy) {
+            const cambc::bitboard enemy = cambc::map::spawn_region(cambc::team::enemy);
+            to_enemy = field_to(walls & ~enemy, enemy);
+        }
+        return *to_enemy;
     }
 
     // Spend spare fuel on one missing field per call (end of turn). Returns true when all exist.

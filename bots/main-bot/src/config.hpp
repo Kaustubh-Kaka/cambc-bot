@@ -78,23 +78,38 @@ struct Params {
     float fight_ratio = 0.8f;        // engage an enemy champion if our HP >= ratio * theirs
     float flee_frac = 0.5f;          // when losing a fight, flee below this HP fraction
     int build_variant = 0;           // index into builds
-    int stuck_reset = 0;             // 1: stuck clock restarts after turns spent off-target (banking etc.)
     int threat_radius = 5;           // allies/enemies within this many tiles count toward local strength
     float disengage_ratio = 0.0f;    // leave when ally HP nearby < ratio * enemy HP nearby (0 = off)
     int disengage_min_dist = 4;      // ...but only while the nearest such enemy is at least this far
     int join_radius = 0;             // walk to an enemy within this range that is fighting an ally (0 = off)
     float join_ratio = 1.0f;         // ...if ally HP >= ratio * enemy HP around it
     int place_locks = 1;             // 1: buy an altar lock at spawn and lock unlocked altars within 2 (ours stay usable)
-    int danger_avoid = 0;            // after dying (flee: half) on a camp group's way, skip it this many rounds (0 = off)
-    // Encounter-level leave/stay decision, on top of the disengage rule. At each decision point (an enemy
-    // enters threat_radius, or more enemies arrive) features are logged as `ctx` telemetry and the bot
-    // leaves for leave_commit turns if the score w . features > 0 (mode 1) or with probability
-    // leave_explore (mode 2: data collection for tools/leave_fit.py). 0 = off.
-    int leave_mode = 0;
-    float leave_explore = 0.5f;
-    int leave_seed = 0;
-    int leave_commit = 6;
-    std::array<float, 12> leave_w{};  // feature order: see Bot::leave_features
+    // Score awareness, carrier hunting, wards (2026-10-15; all off by default).
+    int endgame_bank = 0;            // 1: if our score + bag reaches 1000, tribute now (the channel ignores damage)
+    int hunt_bag = 0;                // chase a visible enemy carrying at least this many gems (0 = off); a kill takes bag + 50g
+    int hunt_radius = 6;             // ...within this range
+    float hunt_hp = 0.5f;            // ...while our HP fraction is at least this
+    float hunt_share = 0.55f;        // ...and our share of local strength (hp x dmg) around the prey is at least this
+    int endgame_guard = 0;           // 1: an enemy whose bag would win them the game is hunted/fought with relaxed limits
+    int ward_mode = 0;               // 1: keep our ward up to 2 tiles toward the enemy spawn (early warning)
+    int ward_every = 2;              // ...re-placed every this many turns
+    // Shared danger: the latest enemy sighting outside their spawn lives in shared-memory bytes 6-7:
+    // (x/2 + 1) << 10 | (y/2) << 4 | (2+ enemies) << 3 | (round & 7)
+    // (bytes 0..5 are per-champion claims; Cassi & Issac make six bodies). 0 = off.
+    int share_danger = 0;            // 1: write sightings and skip camp groups near a fresh one
+    int danger_radius = 6;           // camp groups within this many tiles of a fresh sighting are skipped
+    int danger_fresh = 4;            // a sighting is fresh for this many rounds (max 7)
+    int danger_min_enemies = 1;      // react only to sightings of at least this many enemies (1 or 2)
+    float danger_penalty = 0.0f;     // score multiplier for camp groups near a fresh sighting (0 = skip them)
+    int danger_leave = 0;            // 1: also abandon the current target if a fresh sighting is near it
+    int danger_allies = 1;           // ...unless at least this many allies are within threat_radius of us
+    // Tribute under fire: the channel (ceil(bag/10) turns) ignores damage; only stun, death or a new lock cancel it.
+    int fire_tribute = 0;            // 1: when fleeing/disengaging next to an altar, tribute instead if it can finish
+    float fire_margin = 1.0f;        // our HP must exceed (enemy damage per turn) x (ticks + 1) x margin
+    int fire_stun_ticks = 1;         // with a stun-capable enemy within 4, only channels this short
+    // Aggro redirection: wake a strong camp that an enemy stands next to, from outside its range (4 tiles).
+    int aggro_redirect = 0;          // 1: on
+    float aggro_min_str = 60.0f;     // only camps hitting at least this hard (60 = Elk, 200 = Monolith)
 };
 
 namespace gen {

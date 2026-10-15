@@ -16,15 +16,15 @@ Run everything from this directory: `./cambc` needs `cambc.toml`.
 ./cambc build <bot>                                   # bots/<bot>/src/*.cpp -> wasm (~3 s)
 ./cambc run <A> <B> --map <m> [--rounds N] [--statistics s.json] [-o dir]
 python3 tools/harness.py <A> <B> [--maps ..] [--tag t] [--telemetry]    # all 9 maps x both sides, ~7 s
-python3 tools/pool_eval.py <bot> [<bot> ..]            # 14-opponent pool, 252 games/bot: use this to judge changes
+python3 tools/pool_eval.py <bot> .. [--set v2] [--shard i/n | --report]  # opponent pool (v2 = harder 12-opp set, 216 games/bot): judge changes here
 python3 tools/pool_maps.py <bot> .. --opp <opp> ..   # per-map breakdown of finished pool games
 python3 tools/deaths.py <match-tag> ..                # classify deaths from death/pre telemetry
 python3 tools/platform_games.py --classify replays/real  # platform downloads: extract, decode, one line per match
 python3 tools/replay_stats.py <dir|replay>            # decode any replay: winner, scores, both drafts, score timeline (needs node)
 python3 tools/train_es.py --tag <t> [--resume] [--race 5 --opponents <hardest first> ..]  # CMA-ES over cfg::Params; --race = early rejection, --cand-prefix for a 2nd concurrent run, --space pvp = PvP knobs only
-python3 tools/leave_fit.py data|fit --tag <t>          # learned leave/stay rule: exploration data, then ridge fit (STRATEGY 7h)
 python3 tools/map_variants.py --n 20                  # near-copies of each map (engine MapBuilder via node) -> maps_var/
 ~/miniconda3/envs/battlecode/bin/python tools/map_tune.py --tag <t> [--maps ..shard] [--resume]  # per-map CMA-ES on variants (racing, per-map patience) -> map_table_gen.hpp; --merge <tags> joins shards (STRATEGY 7i)
+python3 tools/evolve.py search|best|validate|export --run <r> ..  # island GA (+ --algo cma) over new-feature params; git-synced islands; paired validation (README: Distributed search)
 python3 tools/roster_check.py                         # per-champion competency check
 python3 tools/roster_data.py --decks N [--shard i/n]  # random-deck dataset for the draft model
 python3 tools/round2_decks.py                         # focused decks from a fitted model -> roster_data --decks-file
@@ -49,11 +49,11 @@ Results go to `matches/<tag>/` (results.csv, telemetry.jsonl, replay zips). Ther
 - **Telemetry:** lines of the form `T|round|champion|event|k=v ...` on stdout. They are stored inside the replay zip, padded with NUL bytes, and parsed by `harness.read_stdout`.
 
 ## Bot directories
-- `main-bot`: the working copy, currently main-v8 plus experiments that are switched off by default in config.hpp (`join_radius`, `danger_avoid`, `stuck_reset`, `leave_mode`, `pack_discount`).
+- `main-bot`: the working copy, currently main-v8 plus experiments that are switched off by default in config.hpp (`join_radius`, `pack_discount`; plus the 7j features `ward_mode`, `hunt_bag`, `endgame_bank`, `endgame_guard`).
 - `main-vN`: frozen baselines; **main-v8 is the latest** (main-v7 + per-map table for 6 maps; submitted as platform version 4; main-v7 = version 3). **Every candidate must beat the latest one** (and be checked on maps held out of training) before adoption. Then freeze it as the next `main-vN`.
 - `main-dev`: unmerged work (model-driven draft, PvP retreat/targeting, Willow heal). See STRATEGY.md for status.
 - `d-tsr`: a sparring deck. `opp-*`: evaluation-pool opponents (keep them fixed so pool scores stay comparable). `opp-locker` places altar locks, a platform tactic that main-v3 couldn't handle. `opp-hunter` chases champions. `opp-meta1` and `opp-meta2` are v5 code plus hunting, with platform meta decks; they are the closest local stand-in for platform opponents (pass them with `--pool`).
-- `cand-*`, `rd-*`, `roster-*`, `lomo-*`, `dev-*`: generated and disposable.
+- `cand-*`, `rd-*`, `roster-*`, `lomo-*`, `dev-*`, `mt-*`: generated and disposable (gitignored; delete freely, the tools rebuild them). `starter-cpp` is the SDK starter, the baseline opponent.
 - `probe`: rule and fuel probes.
 
 ## Replays

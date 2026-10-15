@@ -28,7 +28,6 @@ class Bot {
     bool coop = false;                 // current target needs (or joined) a team clear
     int progress_target = -1, best_fd = 0, best_fd_round = 0;  // stuck detection
     int last_strike = -1;              // last round we struck the target
-    int last_progress_check = -1;      // last round the stuck check ran
     cambc::vec2 last_pos{-1, -1};
 
     // Last few alive turns, dumped as "pre" lines on death (telemetry only).
@@ -37,10 +36,15 @@ class Bot {
     int history_n = 0;
     void record_snapshot();
 
-    // Encounter leave/stay decisions (cfg::P.leave_mode).
-    bool enc_active = false;
-    int enc_n = 0, last_enemy_round = -100, leave_until = -1;
-    bool leave_decision(bool can_finish);
+    bool hunt();                       // carrier hunting (cfg::P.hunt_bag / endgame_guard)
+    void place_ward_forward();         // cfg::P.ward_mode
+    int hunt_prey = -1;                // champion id of the current prey (telemetry)
+    int last_ward_round = -100;
+    void share_danger();               // cfg::P.share_danger: write/clear the team's latest enemy sighting
+    bool danger_at(cambc::vec2& pos) const;  // a fresh team sighting that matters (danger_min_enemies)
+    bool fire_tribute();               // cfg::P.fire_tribute
+    bool aggro_redirect();             // cfg::P.aggro_redirect
+    std::uint16_t my_sighting = 0;     // last value this champion wrote (to clear it when stale)
 
     // Economy.
     int shards_bought = 0;

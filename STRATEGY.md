@@ -189,10 +189,10 @@ Record the answers in `SUMMARY.md`. Several tactics depend on them.
 > - **Latest bot:** `main-v8` = main-v7 + per-map table (`map_table_gen.hpp` from map_tune mt1: corners, elkring, expanse, interlock, monolith, rows). **Submitted as platform version 4.** Versions so far: 1 = main-v3, 2 = main-v5, 3 = main-v7, 4 = main-v8.
 >   - Generic deck: Tavi, Stellar, Ryth, Prism, Varg (per-map decks on expanse and rows). Params: es1 + build 8 + disengage 0.6 / min dist 3, then per-map overrides.
 >   - Altar locks: attacks enemy locks and places its own.
-> - **`bots/main-bot` = main-v8 plus switched-off experiments:** `join_radius`, `danger_avoid`, `stuck_reset`, `leave_mode` (0 = off), and `pack_discount` (1 = off).
+> - **`bots/main-bot` = main-v8 plus switched-off experiments:** `join_radius` (0 = off), `pack_discount` (1 = off), and the 7j features `ward_mode`, `hunt_bag`, `endgame_bank`, `endgame_guard` (0 = off). `danger_avoid`, `stuck_reset` and `leave_mode` were removed in the cleanup (still in main-v5..v8).
 > - **Platform:** v5 16/20 early, then 4 losses in a row as Elo rose (games 14–24 not yet downloaded). `platform_games.py` tags v8 games by their `mapid` lines and v7 games from game25 or a `disengage` event.
 > - **Evaluation:** `pool_eval.py` with `--pool` = the 14 + opp-meta1/2 + main-v5/v6 (324 games): main-v8 308, main-v7 274. Per-map search: `tools/map_tune.py` (7i).
-> - **Next ideas (ranked, not started):** score-aware play, carrier hunting (a kill takes the bag + 50g; an enemy's gem_count is visible), wards for early warning, learning from the strong teams' replays, a refreshed opponent pool, and a trio search on 3-champion maps.
+> - **Next:** run the evolve.py islands (README: Distributed parameter search; run ev1 = mac seed 1 + win seed 2), then the paired validation vs main-v8 (7k). Strong-team replays (games 14–24) are still to be downloaded.
 
 | Milestone | Deliverable | Exit criterion |
 |---|---|---|
@@ -464,7 +464,7 @@ What M1 added:
      - Telemetry games: `matches/v7-meta{1,2}-3p`.
      - 80 stuck events on packs, collision and expanse: 74 while walking, 6 engaged.
      - Most follow a tribute (38), bank (14), recall (15) or lock action within the previous 16 rounds. The 15-turn progress clock keeps running while banking, so most "stuck" events are false positives right after a bank trip.
-     - Fix tried: `stuck_reset = 1` restarts the clock after any turn the check didn't run. **Worse:** 265 vs 274 out of 324, with v5 10/18 vs 15/18. The false stuck seems to act as a useful re-plan (target dropped, 30-round avoid) after banking, so the flag stays off. Real pathing jams are rare.
+     - Fix tried (code removed in the cleanup): `stuck_reset = 1` restarted the clock after any turn the check didn't run. **Worse:** 265 vs 274 out of 324, with v5 10/18 vs 15/18. The false stuck seems to act as a useful re-plan (target dropped, 30-round avoid) after banking, so the flag stays off. Real pathing jams are rare.
    - **Steps 6–7 skipped.**
      - A two-pass altar choice (unlocked first) would rarely trigger, because two altars are seldom in range at once.
      - The rows co-op rework is a large job.
@@ -483,7 +483,7 @@ What M1 added:
        - Offline the policy looked good: CV reward 6.8 vs always-stay 5.7 and always-leave 2.6. It leaves when carrying gems, when not engaged on a camp, early in the game, and when outnumbered.
        - **In real games it was worse:** dev-L0/20/40/80 scored 85–89/126 against main-v7's 98 (meta pool + v6), about v6 level.
      - **lx2** (the rule *added* to v7's disengage): the CV policy reward is no better than always-stay (7.9 vs 8.3 at death_cost 0, 5.3 vs 5.5 at 20, 2.8 vs 2.6 at 40). **v7's disengage rule already captures what this linear feature set can learn** from a 25-round local reward.
-     - The code stays, off by default (`leave_mode = 0`; main-bot = v7 behaviour). Possible fixes: a reward that counts team outcome and kills (no kill telemetry yet), per-turn rather than per-encounter decisions, a non-linear model.
+     - **Removed in the 2026-10-15 cleanup** (leave_mode code, tools/leave_fit.py and its data). Reconstruct it from main-v8's source or git history if needed. Possible fixes, if revisited: a reward that counts team outcome and kills, per-turn decisions, a non-linear model, ward-extended vision.
    - **Change 2: ES over the PvP parameters (done, no gain).**
      - `train_es.py --space pvp` searches 11 knobs, with defaults = v7: fight_ratio, flee_frac, retreat_frac, recall_frac, bag_cap, bank_detour, threat_radius, disengage_ratio, disengage_min_dist, join_radius, join_ratio. Every other key comes from main-bot's `params_gen.hpp` (`base_lines()`), so build 8 stays fixed.
      - Command: `python3 tools/train_es.py --tag es-pvp1 --space pvp --gens 15 --patience 5 --sigma 0.15 --race 3 --opponents opp-meta2 opp-meta1 main-v6 main-v5 opp-hunter opp-locker main-v4`. Log in `matches/es-pvp1.out`, results in `matches/es/es-pvp1/`.
@@ -529,6 +529,69 @@ What M1 added:
        - Per-map early stopping (`--patience 3`; a stopped map shows `*`).
        - Skipping identical rebuilds.
        - Sharding: disjoint `--maps` subsets per machine (or `--cand-prefix` on one machine), then `--tag X --merge A B`.
+7j. **Harder pool, new behaviours, unused mechanics (2026-10-15):**
+   - **Pool v2** (`pool_eval.py --set v2`, 216 games/bot): main-v5..v8, opp-locker, opp-hunter, opp-meta1..4, opp-k2, d-tsr.
+     - `opp-meta3`/`opp-meta4` = main-v8 code (no map table) + hunting + the meta1/meta2 decks.
+     - main-v8 187/216 (+396), main-v7 164. The v1 pool (v8 308/324) no longer separated bots.
+     - `pool_eval` now shards: `--shard i/n` per machine, copy `matches/pool/<bot>/`, then `--report`.
+     - **Always build before `--no-build`:** `cambc run` builds unbuilt bots on demand from 8 parallel games and corrupts them (seen: build failures, a bot scoring 11/216).
+   - **New behaviours** (main-bot params, all default off; with all off main-bot plays exactly like v8):
+     - `ward_mode`: ward up to 2 tiles toward the enemy spawn every `ward_every` turns (mapcache `enemy_field()`).
+     - `hunt_bag`/`hunt_radius`/`hunt_hp`/`hunt_share`: chase visible carriers with a local strength edge; in-reach targets prefer carriers.
+     - `endgame_bank`: tribute at once if score + bag ≥ 1000.
+     - `endgame_guard`: relaxed fight/hunt limits against an enemy whose bag would win them the game.
+   - **Results on pool v2** (main-v8 = 187, +396, 4.66 deaths):
+
+     | Feature | Wins | Margin | Deaths |
+     |---|---|---|---|
+     | endgame_bank | 186 | | |
+     | endgame_bank + guard | 186 | | |
+     | hunt_bag 15 / 25 / 15 + share 0.45 | 179 / 178 / 178 | | |
+     | **ward (every 2)** | **191** | +414 | 4.43 |
+     | ward every 1 / every 4 | 188 / 189 | | |
+     | ward + disengage_min_dist 4 | 194 | +391 | 4.74 |
+     | ward + min dist 5, radius 7 | 191 | | |
+     | ward + strict hunt (bag 30, share 0.7, r 4, hp 0.7) | 191 | | |
+     | ward + endgame | 192 | +410 | |
+
+     - Hunting costs more farming than the stolen bags return, at least against local bots, which carry small bags (bag_cap ~16).
+     - The endgame features rarely trigger.
+     - **Wards are a small, consistent gain** (all 7 variants ≥ 188), near noise level on their own. They are expected to matter more once allies share what they see (next).
+   - **Unused mechanics** (agreed with the user: do 1–3):
+     1. Shared-memory danger broadcast: vision isn't shared, and 3 of the 8 bytes are free on 5-champion maps.
+     2. Tribute ignores damage (only a stun, death or a new lock cancels it), so tribute under fire when the channel (bag/10 turns) beats the threat.
+     3. Aggro redirection onto enemies (wake an Elk or Monolith that an enemy is closest to).
+     - Later: respawn blocking, `set_priority` (tank first), capture + 1-tick tribute (needs a camp next to an altar), bump scouting, tp_crystal / Home emblem escapes.
+   - **Cleanup:** removed `danger_avoid`, `stuck_reset`, `leave_mode` and `tools/leave_fit.py` from main-bot (still in main-v5..v8); generated bots, `games/` directories, pool results of deleted bots, and the visualiser JS in `.cache/`. matches/ went from 2.1 GB to 80 MB, bots/ from 743 MB to 94 MB.
+7k. **Danger broadcast, tribute under fire, aggro redirection; evolve.py (2026-10-15):**
+   - **Features** (main-bot params, default off; with everything off main-bot plays exactly like v8):
+     - `share_danger`: the nearest visible enemy outside their spawn goes into shared-memory bytes 6–7 as (x/2 + 1) << 10 | (y/2) << 4 | (2+ enemies) << 3 | (round & 7). The newest sighting wins, and the writer clears its own once the area is in view and empty. Camp groups within `danger_radius` of a fresh sighting (≤ `danger_fresh` rounds old, with ≥ `danger_min_enemies` enemies) get their score × `danger_penalty` (0 = skip). `danger_leave` abandons the current target if fewer than `danger_allies` allies are near.
+     - `fire_tribute`: in the flee and disengage branches, tribute at an adjacent unlocked altar if HP > enemy damage per turn (within 4) × (ticks + 1) × `fire_margin`, and no stunner (Ryth, Prism, Tavi, Ren, Cassi, Marcella) is within 4 unless ticks ≤ `fire_stun_ticks`.
+     - `aggro_redirect`: cast a range-4 damage or cc spell on a camp member (strength ≥ `aggro_min_str`) exactly 4 tiles away that has an enemy within 3 and no closer ally.
+     - The enemy-spawn field is computed on the setup turn (peak fuel 81.7k vs v8's 78.6k).
+     - **Bug fixed:** aggro read camps killed earlier the same turn, causing about 1,000 error-97 aborts in 36 games. It now uses the start-of-turn (tile, HP) snapshot.
+   - **Trigger rates** (all on, 36 games): danger_leave about 30 per game, aggro 1.4 per game, fire_tribute 0.1 per game (2 of 3 banked).
+   - **Screening, pool v2** (main-v8 = 187, ward = 191):
+
+     | Variant | Wins |
+     |---|---|
+     | share_danger (hard skip, radius 6) | 182 |
+     | + danger_leave | **144** |
+     | ward + share | 179 |
+     | ward + share + leave | **140** |
+     | fire_tribute | 188 |
+     | aggro_redirect | 188 |
+     | ward + share + fire + aggro | 182 |
+
+     After the rework (2+ enemies, score penalty): share (min 2, penalty 0.5, radius 4) 187; + ward 189; ward + share with penalty 0 and radius 5 187. **danger_leave as built is very harmful.** Hard-skipping near any sighting hurt; the reworked danger is neutral. Fire and aggro are neutral (rare).
+   - **`tools/evolve.py`** (standard library only):
+     - Island GA over 23 genes in 8 blocks (ward, danger, fire, aggro, endgame, hunt, pvp). Defaults = v8 behaviour; no map-table keys.
+     - Each generation uses a fresh map variant per map (v00–v13 train range), racing (2 opponents first, top 40% get all 8 + the hall of fame), and a hall of fame of the last 2 winners as opponents.
+     - Elitism 2, tournament 3, uniform crossover per block, mutation (Gaussian with a step shrinking 0.93× per generation, flips, choice swaps). `--algo cma` is the fallback.
+     - Migration via `search/<run>/<island>/migrants.json` (tracked in git). Paired validation (v14–v19 + originals × pool v2 × sides; sign test on discordant pairs) shards through `search/<run>/validate/*.json`.
+     - The candidate is the most frequent generation winner over the last 3 generations.
+     - Smoke-tested: search, resume, migration import, best, export, 2-shard validate + report.
+     - Instructions: README "Distributed parameter search". `maps_var/` is now committed (no node needed on Windows).
 8. **A stronger co-op protocol:** one rendezvous group per team (the lowest help-claimed id), with joiners committed until it is cleared. This is needed for rows-like maps.
 9. **Calibrate the estimator:** compare `cleared` telemetry (`hp_lost` vs `pred`) and fit `sim_dmg_fudge` per camp type.
 10. **Opponent pool:** partly done. `opp-locker` and `opp-hunter` exist, and every frozen `main-vN` is kept. Meta-deck bots `opp-meta1` and `opp-meta2` now exist (7g) but are not yet in `POOL`.

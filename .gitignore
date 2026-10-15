@@ -19,7 +19,8 @@ __pycache__/
 /bots/roster-*/
 /bots/lomo-*/
 /bots/dev-*/
-/bots/mt-*/
+/bots/mt*-*/
+/bots/evo-*/
 
 # --- match output: replays and per-game dirs are huge (~0.5 GB) ---
 /replays/
@@ -37,5 +38,4 @@ __pycache__/
 # decoded-replay engine cache (tools/replay_stats.py)
 .cache/
 
-# generated map variants (tools/map_variants.py, deterministic from --seed)
-/maps_var/
+# map variants (tools/map_variants.py) ARE committed: evolve.py/map_tune.py on the Windows laptop need them
