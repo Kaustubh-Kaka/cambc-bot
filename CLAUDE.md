@@ -21,6 +21,7 @@ python3 tools/pool_maps.py <bot> .. --opp <opp> ..   # per-map breakdown of fini
 python3 tools/deaths.py <match-tag> ..                # classify deaths from death/pre telemetry
 python3 tools/platform_games.py --classify replays/real  # platform downloads: extract, decode, one line per match
 python3 tools/replay_stats.py <dir|replay>            # decode any replay: winner, scores, both drafts, score timeline (needs node)
+python3 tools/replay_units.py replays/real/extracted [--per-match --deaths] [--version v8]  # per-round state of BOTH teams -> tributes, deaths, locks, wards, builds; us vs them (STRATEGY 7l)
 python3 tools/train_es.py --tag <t> [--resume] [--race 5 --opponents <hardest first> ..]  # CMA-ES over cfg::Params; --race = early rejection, --cand-prefix for a 2nd concurrent run, --space pvp = PvP knobs only
 python3 tools/map_variants.py --n 20                  # near-copies of each map (engine MapBuilder via node) -> maps_var/
 ~/miniconda3/envs/battlecode/bin/python tools/map_tune.py --tag <t> [--maps ..shard] [--resume]  # per-map CMA-ES on variants (racing, per-map patience) -> map_table_gen.hpp; --merge <tags> joins shards (STRATEGY 7i)
@@ -38,26 +39,27 @@ Results go to `matches/<tag>/` (results.csv, telemetry.jsonl, replay zips). Ther
 - **Lifecycle:** `main.cpp` runs one persistent process per champion, plus a separate draft process from the same binary (`cambc::is_draft()`). State persists between turns.
 - **`bot.cpp`:** the per-turn priority chain is shop → heal → fight champions → recall → bank gems → choose and fight a camp target.
   - Targets are scored by gems per turn, gated by `champ::estimate`, a closed-form clear simulator.
-  - Shared-memory byte i belongs to champion i (ranked by champion type) and holds a claimed camp group; bit 7 means "help wanted" for a co-op clear.
+  - Shared-memory bytes 0–5: byte i belongs to champion i (ranked by champion type; Cassi & Issac make six bodies) and holds a claimed camp group; bit 7 means "help wanted" for a co-op clear. Bytes 6–7: the team's latest enemy sighting (`share_danger`, see STRATEGY 7k).
 - **`champ.hpp`:** the champion kit, read from the ability API rather than hardcoded. `simulate()` exists but costs about 15k fuel, so it is for offline use only.
 - **`mapcache.hpp`:** static map cache with deterministic camp-group ids, distance fields warmed with spare fuel each turn, and `step_along`.
 - **`config.hpp`:** every tunable value and the deck. Generated headers override them when present:
-  - `params_gen.hpp` (from train_es)
+  - `params_gen.hpp` (from train_es / evolve export; `cfg::P` is a mutable `inline Params` initialised from it)
   - `deck_gen.hpp` (from roster tools)
   - `draft_model_gen.hpp` (from fit_draft, used by the model-driven `draft.hpp`)
   - `map_table_gen.hpp` (from map_tune: per-map param overrides and decks, selected at runtime by `mapcache::Cache::id()`; `cfg::P` is mutable)
 - **Telemetry:** lines of the form `T|round|champion|event|k=v ...` on stdout. They are stored inside the replay zip, padded with NUL bytes, and parsed by `harness.read_stdout`.
 
 ## Bot directories
-- `main-bot`: the working copy, currently main-v8 plus experiments that are switched off by default in config.hpp (`join_radius`, `pack_discount`; plus the 7j features `ward_mode`, `hunt_bag`, `endgame_bank`, `endgame_guard`).
+- `main-bot`: the working copy, currently main-v8 plus feature flags that are off by default in config.hpp, so with defaults it plays exactly like v8: `join_radius`, `pack_discount`, `ward_mode`, `hunt_*`, `endgame_bank/guard` (7j), `share_danger`/`danger_*`, `fire_tribute`, `aggro_redirect` (7k). `tools/evolve.py` searches these.
 - `main-vN`: frozen baselines; **main-v8 is the latest** (main-v7 + per-map table for 6 maps; submitted as platform version 4; main-v7 = version 3). **Every candidate must beat the latest one** (and be checked on maps held out of training) before adoption. Then freeze it as the next `main-vN`.
 - `main-dev`: unmerged work (model-driven draft, PvP retreat/targeting, Willow heal). See STRATEGY.md for status.
-- `d-tsr`: a sparring deck. `opp-*`: evaluation-pool opponents (keep them fixed so pool scores stay comparable). `opp-locker` places altar locks, a platform tactic that main-v3 couldn't handle. `opp-hunter` chases champions. `opp-meta1` and `opp-meta2` are v5 code plus hunting, with platform meta decks; they are the closest local stand-in for platform opponents (pass them with `--pool`).
-- `cand-*`, `rd-*`, `roster-*`, `lomo-*`, `dev-*`, `mt-*`: generated and disposable (gitignored; delete freely, the tools rebuild them). `starter-cpp` is the SDK starter, the baseline opponent.
+- `d-tsr`: a sparring deck. `opp-*`: evaluation-pool opponents (keep them fixed so pool scores stay comparable). `opp-locker` places altar locks, a platform tactic that main-v3 couldn't handle. `opp-hunter` chases champions. `opp-meta1`/`opp-meta2` (v5 code) and `opp-meta3`/`opp-meta4` (v8 code, no map table) add hunting to the platform meta decks Vendetta+Stellar+Ryth+Varg+Willow and Cassi+Stellar+Varg+Tavi+Ryth; they are the closest local stand-in for platform opponents. All four are in `pool_eval --set v2`.
+- `cand-*`, `rd-*`, `roster-*`, `lomo-*`, `dev-*`, `mt-*`, `evo-*`: generated and disposable (gitignored; delete freely, the tools rebuild them). `starter-cpp` is the SDK starter, the baseline opponent.
 - `probe`: rule and fuel probes.
 
 ## Replays
 - `.repl26a` is the engine's own event log; `tools/replay_decode.js` runs the engine wasm (fetched once from `cambc mapeditor --no-browser` into `.cache/`) headlessly. Seek to position `size`, not `size-1`, for the final state. Validated 18/18 exact against stats.json.
+- `--units` walks the timeline with `ReplayNext` (seeking each position is quadratic) and records per-round unit state. Snapshot offsets are documented in the decoder. If the engine version changes, the size check fails: re-derive the offsets from the visualiser bundle (`cambc mapeditor --no-browser`, `assets/index-*.js`, tables `Nt`/`Jt`).
 - Platform bundles contain only our stdout (no draft-process lines) plus the replay. The map file is embedded in the replay at byte 14.
 
 ## Non-obvious constraints (details in SUMMARY.md §11–12)
@@ -68,5 +70,8 @@ Results go to `matches/<tag>/` (results.csv, telemetry.jsonl, replay zips). Ther
 - **Matches are deterministic.** One (map, side) pair is one sample; repeats add nothing.
 - **Altar locks decide platform games.** Opponents lock altars; you must `attack()` an enemy lock (3 hits) rather than skip the altar. Placing our own lock first denies theirs (one lock per altar). Keep `opp-locker` in every evaluation.
 - **The local pool is not the platform.** Real opponents favour Ryth (39/45 games), Varg, Ren, Vendetta and Stellar and fight harder than our bots. Confirm results on platform replays (`platform_games.py --classify`).
-- **Python:** well-known libraries (numpy, scikit-learn) are fine. Prioritise execution speed, but avoid obscure libraries. Tools that need them run with the conda env `battlecode` (`~/miniconda3/envs/battlecode/bin/python`), never a venv. The older tools are standard-library only and run with plain `python3`. Replay decoding and map variants need `node`.
-- **Don't edit `bots/main-bot/src` while `train_es.py` or `roster_data.py` is running.** They copy it for every batch. Use `bots/main-dev` instead.
+- **Python:** well-known libraries (numpy, scikit-learn) are fine. Prioritise execution speed, but avoid obscure libraries. Tools that need them run with the conda env `battlecode` (`~/miniconda3/envs/battlecode/bin/python`), never a venv. The older tools are standard-library only and run with plain `python3`. Replay decoding and generating map variants need `node` (variants are committed, so using them doesn't).
+- **Don't edit `bots/main-bot/src` while `train_es.py`, `evolve.py`, `map_tune.py` or `roster_data.py` is running.** They copy it for every candidate. Make a `bots/dev-*` copy instead.
+- **Build bots before playing them in parallel.** `cambc run` builds an unbuilt bot on demand, and 8 parallel games then build the same directory at once and corrupt it (seen: build failures, a bot scoring 11/216). The tools build first; with `pool_eval --no-build`, build fresh copies yourself.
+- **Speed:** about 6 games/s on this Mac (8 cores). Per-map search mt1 took about 3 h, a 216-game pool run takes about 1 min per bot. **Design compute-heavy work to split across machines:** the other machine is the teammate's Windows laptop (Ryzen AI 7 350, 8 cores/16 threads), synced only through git. Tools: `pool_eval --shard i/n` + `--report`, `map_tune --maps` subsets + `--merge`, `evolve.py` islands + `validate --shard`.
+- **Git-tracked results vs local:** `search/<run>/` (evolve islands, migrants, validation shards) and `maps_var/` are committed. `matches/` is gitignored except `matches/roster` and `matches/es` summaries. The user runs all git commands; give them exact commands.

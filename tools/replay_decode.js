@@ -95,16 +95,135 @@ function decode(E, bytes, timelinePoints) {
   }
 }
 
+// --- per-round unit state (--units) ---------------------------------------------------------------
+// Snapshot record layouts (visualiser bundle, table `Nt` and reader `Jt`):
+//   champions: count @120, records @140 stride 456 (16 max); per-entity extras: kda @184504 + idx*12
+//   camps:     count @124, records @7436 stride 232;  groups: count @128, records @123436 stride 20
+//   wards:     count @132, records @133436 stride 40
+// Champion record: entity idx @4, team @8 (0 = side a), type @12 (UNIT_TYPES), pos @20/24, hp f32 @28,
+// max hp @32, alive @224, respawn @228, gold @232, gems @236, item counts @240 (ITEMS order),
+// consumables @412 (CONSUMABLES order), channel timer @436, channel type @440 (1 recall, 2 tribute).
+const UNIT_TYPES = ['ryth', 'vesper_vale', 'vendetta', 'cassi', 'issac', 'stellar', 'prism', 'marcella',
+                    'willow', 'ren', 'varg', 'tavi'];
+const CAMP_TYPES = ['wolf', 'elk', 'gem_cluster', 'gold_cluster', 'monolith'];
+const ITEMS = [];
+for (const fam of ['monster', 'power', 'durability', 'treasure', 'jungle', 'home', 'bruiser'])
+  for (const stat of ['strength', 'focus', 'health'])
+    ITEMS.push(`${fam}_shard_of_${stat}`, `${fam}_emblem_of_${stat}`);
+const CONSUMABLES = ['crystal', 'control_ward', 'altar_lock', 'teleport'];
+
+// Walks the main timeline one engine step at a time (a whole game takes ~2 s; seeking per position is
+// quadratic) and records the state at the start of every round.
+//   champs[k] = {idx, team, type}; rounds[r] = round number; sub[r] = [gems a, gems b]
+//   state[k][r] = [x, y, hp, alive, gems, gold, channel type, channel timer, kills, deaths, assists]
+//   items[k] = [[round, {item: count}], ...] whenever item or consumable counts change
+//   camps = [{group, type, x, y}]; groups[r] = [[state, capture team], ...] per group
+//   wards = [[round, team, owner idx, x, y], ...] when a ward appears; locks[r] = [[x, y, team, hits]]
+//   final = {round, outcome, sub, state[k]} after the last resolution (the winning tribute)
+function units(E, bytes) {
+  const { x, view, check, outBuf } = E;
+  const src = x.Engine_Malloc(bytes.length);
+  new Uint8Array(x.memory.buffer, src, bytes.length).set(bytes);
+  try { check(x.Game_FromReplayFileBytes(src, bytes.length, outBuf)); } finally { x.Engine_Free(src); }
+  const game = view().getBigUint64(outBuf, true);
+  const snap = x.Engine_Malloc(SNAPSHOT_SIZE), args = x.Engine_Malloc(128), LOCK_CAP = 64;
+  const lockBuf = x.Engine_Malloc(LOCK_CAP * 28);
+  try {
+    check(x.Game_Visualiser_Timeline_GetMain(game, outBuf));
+    const main = view().getBigUint64(outBuf, true);
+    check(x.Game_Visualiser_Timeline_Seek(game, main, 0, 0));
+    const persp = args + 48;
+    const setPersp = () => { view().setUint32(persp, OBSERVER.team, true); view().setUint32(persp + 4, OBSERVER.champion, true); };
+    const out = { champs: [], rounds: [], sub: [], state: [], items: [], camps: [], groups: [], wards: [], locks: [] };
+    const lastItems = [], seenWards = new Set();
+    let last = -1;
+    for (;;) {
+      setPersp();
+      check(x.Game_Visualiser_ReadState(game, persp, snap));
+      const v = view(), u = o => v.getUint32(snap + o, true), i = o => v.getInt32(snap + o, true);
+      const round = u(8), phase = u(24);
+      if (round !== last && phase !== 12) {  // 12 = draft
+        last = round;
+        out.rounds.push(round);
+        out.sub.push([Number(v.getBigUint64(snap + 32, true)), Number(v.getBigUint64(snap + 40, true))]);
+        const n = u(120);
+        for (let k = 0; k < n; k++) {
+          const b = 140 + k * 456, idx = u(b + 4);
+          if (!out.champs[k]) {
+            out.champs[k] = { idx, team: u(b + 8), type: UNIT_TYPES[u(b + 12)] ?? `#${u(b + 12)}` };
+            out.state[k] = []; out.items[k] = []; lastItems[k] = '';
+          }
+          const kda = [0, 1, 2].map(j => u(184504 + idx * 12 + j * 4));
+          out.state[k].push([i(b + 20), i(b + 24), Math.round(v.getFloat32(snap + b + 28, true)), u(b + 224),
+                             u(b + 236), u(b + 232), u(b + 440), i(b + 436), ...kda]);
+          const inv = {};
+          ITEMS.forEach((name, j) => { const c = u(b + 240 + j * 4); if (c) inv[name] = c; });
+          CONSUMABLES.forEach((name, j) => { const c = u(b + 412 + j * 4); if (c) inv[name] = c; });
+          inv.max_hp = Math.round(v.getFloat32(snap + b + 32, true));
+          const key = JSON.stringify(inv);
+          if (key !== lastItems[k]) { out.items[k].push([round, inv]); lastItems[k] = key; }
+        }
+        if (!out.camps.length) {
+          for (let k = 0; k < u(124); k++) {
+            const b = 7436 + k * 232;
+            out.camps.push({ group: u(b + 224), type: CAMP_TYPES[u(b + 12)] ?? `#${u(b + 12)}`, x: i(b + 20), y: i(b + 24) });
+          }
+        }
+        const groups = [];
+        for (let k = 0; k < u(128); k++) groups.push([u(123436 + k * 20), u(123436 + k * 20 + 8)]);
+        out.groups.push(groups);
+        for (let k = 0; k < u(132); k++) {
+          const b = 133436 + k * 40, key = `${u(b + 4)}:${i(b + 20)}:${i(b + 24)}`;
+          if (!seenWards.has(key)) { seenWards.add(key); out.wards.push([round, u(b + 16), u(b + 12), i(b + 20), i(b + 24)]); }
+        }
+        setPersp();
+        const locks = [];
+        if (x.Game_API_GetAltarLocks(game, persp, lockBuf, LOCK_CAP, args) === 0) {
+          const w = view(), cnt = Math.min(w.getUint32(args, true), LOCK_CAP);
+          for (let k = 0; k < cnt; k++) {
+            const b = lockBuf + k * LOCK_STRIDE;
+            locks.push([w.getInt32(b + 12, true), w.getInt32(b + 16, true), w.getUint32(b + 8, true), w.getUint32(b + 20, true)]);
+          }
+        }
+        out.locks.push(locks);
+      }
+      if (u(28) !== 0) break;  // outcome decided
+      if (x.Game_Visualiser_Timeline_ReplayNext(game, 1) !== 0) break;
+    }
+    // Final resolution (the winning tribute lands after the last round start), as in decode().
+    check(x.Game_Visualiser_Timeline_Info(game, main, args, args + 8, args + 16));
+    const size = view().getUint32(args, true);
+    if (x.Game_Visualiser_Timeline_Seek(game, main, size, 0) !== 0) check(x.Game_Visualiser_Timeline_Seek(game, main, size - 1, 0));
+    setPersp();
+    check(x.Game_Visualiser_ReadState(game, persp, snap));
+    const v = view(), u = o => v.getUint32(snap + o, true), i = o => v.getInt32(snap + o, true);
+    out.final = { round: u(8), outcome: u(28),
+                  sub: [Number(v.getBigUint64(snap + 32, true)), Number(v.getBigUint64(snap + 40, true))],
+                  state: out.champs.map((c, k) => {
+                    const b = 140 + k * 456;
+                    return [i(b + 20), i(b + 24), Math.round(v.getFloat32(snap + b + 28, true)), u(b + 224), u(b + 236),
+                            u(b + 232), u(b + 440), i(b + 436), ...[0, 1, 2].map(j => u(184504 + c.idx * 12 + j * 4))];
+                  }) };
+    return out;
+  } finally {
+    x.Engine_Free(snap); x.Engine_Free(args); x.Engine_Free(lockBuf); x.Game_Destroy(game);
+  }
+}
+const LOCK_STRIDE = 24;
+
 function main() {
   const argv = process.argv.slice(2);
   let tl = 0;
   const ti = argv.indexOf('--timeline');
   if (ti >= 0) { tl = parseInt(argv[ti + 1], 10); argv.splice(ti, 2); }
+  const ui = argv.indexOf('--units');
+  if (ui >= 0) argv.splice(ui, 1);
   const [enginePath, ...files] = argv;
   const E = loadEngine(enginePath);
   for (const f of files) {
     try {
-      console.log(JSON.stringify({ file: f, ...decode(E, fs.readFileSync(f), tl) }));
+      const bytes = fs.readFileSync(f);
+      console.log(JSON.stringify({ file: f, ...(ui >= 0 ? units(E, bytes) : decode(E, bytes, tl)) }));
     } catch (e) {
       console.log(JSON.stringify({ file: f, error: String(e.message || e) }));
     }

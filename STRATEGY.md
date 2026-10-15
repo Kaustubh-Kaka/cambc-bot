@@ -189,10 +189,18 @@ Record the answers in `SUMMARY.md`. Several tactics depend on them.
 > - **Latest bot:** `main-v8` = main-v7 + per-map table (`map_table_gen.hpp` from map_tune mt1: corners, elkring, expanse, interlock, monolith, rows). **Submitted as platform version 4.** Versions so far: 1 = main-v3, 2 = main-v5, 3 = main-v7, 4 = main-v8.
 >   - Generic deck: Tavi, Stellar, Ryth, Prism, Varg (per-map decks on expanse and rows). Params: es1 + build 8 + disengage 0.6 / min dist 3, then per-map overrides.
 >   - Altar locks: attacks enemy locks and places its own.
-> - **`bots/main-bot` = main-v8 plus switched-off experiments:** `join_radius` (0 = off), `pack_discount` (1 = off), and the 7j features `ward_mode`, `hunt_bag`, `endgame_bank`, `endgame_guard` (0 = off). `danger_avoid`, `stuck_reset` and `leave_mode` were removed in the cleanup (still in main-v5..v8).
+> - **`bots/main-bot` = main-v8 plus feature flags, all off by default (= v8 behaviour):** `join_radius`, `pack_discount`, 7j (`ward_mode`, `hunt_*`, `endgame_bank`, `endgame_guard`), and 7k (`share_danger` + `danger_*`, `fire_tribute`, `aggro_redirect`). `danger_avoid`, `stuck_reset` and `leave_mode` were removed in the cleanup (still in main-v5..v8).
 > - **Platform:** v5 16/20 early, then 4 losses in a row as Elo rose (games 14–24 not yet downloaded). `platform_games.py` tags v8 games by their `mapid` lines and v7 games from game25 or a `disengage` event.
-> - **Evaluation:** `pool_eval.py` with `--pool` = the 14 + opp-meta1/2 + main-v5/v6 (324 games): main-v8 308, main-v7 274. Per-map search: `tools/map_tune.py` (7i).
-> - **Next:** run the evolve.py islands (README: Distributed parameter search; run ev1 = mac seed 1 + win seed 2), then the paired validation vs main-v8 (7k). Strong-team replays (games 14–24) are still to be downloaded.
+> - **Evaluation:** `pool_eval.py --set v2` (12 opponents, 216 games/bot; main-v8 187, main-v7 164) is the standard now. The v1 pool + meta (324 games) is saturated: main-v8 308, main-v7 274. Per-map search: `tools/map_tune.py` (7i). Parameter search: `tools/evolve.py` (7k).
+> - **Running (started 2026-10-15 night):** evolve run **ev1**.
+>   - Mac island: `python3 tools/evolve.py search --run ev1 --island mac --seed 1 --gens 15`, log `matches/ev1-mac.out`; resume with `--resume`.
+>   - Windows island `win` (seed 2) starts on the teammate's laptop after the user pushes.
+>   - **Don't edit bots/main-bot/src until ev1 and its validation are done** (candidates copy it; both machines must use the same code).
+> - **Next:**
+>   1. When both islands finish (pushed to git): `evolve.py best --run ev1`, pick a candidate.
+>   2. Validate split: `validate --from <island> --shard 0/2` on the Mac, `1/2` on Windows. The Windows side pushes `search/ev1/validate/`; then run `--report` on the Mac.
+>   3. If ADOPT: `export` into main-bot's params_gen.hpp, freeze main-v9, and submit only with user approval.
+>   4. Then: per-map search round 2 (collision, packs, lanes, with trio decks), and learning from strong-team replays (games 14–24 still to be downloaded).
 
 | Milestone | Deliverable | Exit criterion |
 |---|---|---|
@@ -592,6 +600,16 @@ What M1 added:
      - The candidate is the most frequent generation winner over the last 3 generations.
      - Smoke-tested: search, resume, migration import, best, export, 2-shard validate + report.
      - Instructions: README "Distributed parameter search". `maps_var/` is now committed (no node needed on Windows).
+
+7l. **Full replay decoding: both teams' play (2026-10-15):**
+   - `replay_decode.js --units` steps the engine timeline (ReplayNext, about 3 s per game; seeking per position is quadratic). At every round start it records each champion's position, HP, alive, bag, gold, channel (1 = recall, 2 = tribute), K/D/A and items/consumables, plus camp groups, wards and altar locks (`Game_API_GetAltarLocks`, 24-byte records). The struct layout comes from the visualiser bundle (`Nt`/`Jt`; documented in the decoder).
+   - `tools/replay_units.py` turns that into per-side metrics (tributes and bag sizes, deaths and gems lost, ganked vs camp, locks, ward moves, recalls, the 250/500/750 rounds, contact, time in the enemy half, item builds), plus an us-vs-them aggregate split by result. Platform games know our side from the stdout name; `--version` filters.
+   - **Validated** on 216 local games against stats.json: 9242/9250 per-champion fields exact (K/D/A, final bag, gold, consumables, gems tributed per champion). The misses are consumables bought on the final round and one same-round double tribute.
+   - **First read of the 60 platform games (v3 and v5 only; no v7/v8 downloads yet):**
+     - In our 33 losses we lose 300 gems per game on death (45 in wins), with 10 deaths per game against 5. 56 of those deaths carried bags of 40 or more (7,450 gems in total), mostly with 2 or more enemies within 4 tiles.
+     - Opponents who beat us tribute bigger bags (mean 50, max 111) than we do (31–36).
+     - Opponents build Durability-on-health on Ren, Ryth and Varg, and many re-place wards almost every round (we never do).
+   - **Next, once the newer games download:** split by version and opponent, and build replica opponents from the patterns (pool v3).
 8. **A stronger co-op protocol:** one rendezvous group per team (the lowest help-claimed id), with joiners committed until it is cleared. This is needed for rows-like maps.
 9. **Calibrate the estimator:** compare `cleared` telemetry (`hp_lost` vs `pred`) and fit `sim_dmg_fudge` per camp type.
 10. **Opponent pool:** partly done. `opp-locker` and `opp-hunter` exist, and every frozen `main-vN` is kept. Meta-deck bots `opp-meta1` and `opp-meta2` now exist (7g) but are not yet in `POOL`.
