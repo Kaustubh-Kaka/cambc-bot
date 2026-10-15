@@ -185,6 +185,16 @@ Record the answers in `SUMMARY.md`. Several tactics depend on them.
 
 ## 4. Implementation roadmap
 
+> **Current status (2026-10-15)**
+> - **Latest bot:** `main-v5`, submitted to the platform as **version 2** (version 1 was main-v3).
+>   - Deck: Tavi, Stellar, Ryth, Prism, Varg; 3-champion maps take Tavi, Stellar, Ryth. Params: es1 (`params_gen.hpp`, same as v3).
+>   - Altar locks: it attacks enemy locks (`bank_gems`) and places its own (`place_locks = 1` default).
+>   - Ally lookups use `vision::champions`. Death telemetry (`pre` lines) is on.
+> - **`bots/main-bot` = main-v5 plus switched-off experiments:** `disengage_ratio`, `join_radius`, `danger_avoid` (0 = off), and `pack_discount` (1 = off). Defaults live in config.hpp; `params_gen.hpp` only overrides the es1 keys.
+> - **Platform:** v5 11/15, v3 11/40. Workflow: user drops downloads in `replays/real/gameN/`, then run `python3 tools/platform_games.py --classify replays/real` (needs node). One line per match with the real score, opponent draft and map; results in `replays/real/extracted/summary.json`.
+> - **Evaluation:** `tools/pool_eval.py`, 14 opponents, 252 games (main-v5 213/252 +540, main-v4 195/252). Only main-v4, opp-locker and opp-hunter can break locks, so read those columns separately.
+> - **Next:** the plan in item 7f (meta opponents first).
+
 | Milestone | Deliverable | Exit criterion |
 |---|---|---|
 | **M0 Infra** (2–3 days) | Harness, telemetry, `FuelGuard`, rule probes answered | `run-batch` over all maps runs end to end; §12 questions resolved |
@@ -354,9 +364,35 @@ What M1 added:
      - Against the lock-breaking opponents it is never worse: vs main-v4 10/18 +82, locker 13 vs 12, hunter 14 vs 13.
      - Deaths rise from 5.5 to 8.1, from fights at the altars. **Adopted and frozen as `bots/main-v5`.**
    - **Platform submission:** main-v5 was submitted as **bot version 2** on 2026-10-15.
+7e. **Platform replay decoding (2026-10-15):** `tools/replay_stats.py` and `replay_decode.js` run the engine's wasm (from the visualiser) in Node and read the final round, the winner, both scores, both drafts and a score timeline. They are validated 18/18 exact against stats.json. `platform_games.py --classify` gives real results; output goes to `replays/real/extracted/summary.json`.
+   - **45 unique matches (games 1–10):**
+     - **v3: 11/40.** 15 losses are lock-outs and 14 are farming losses, only 3 of them within 80 gems.
+     - Per map: collision 0/4, monolith 0/4, rows 0/4, elkring 1/6, interlock 1/6, corners 1/4, packs 1/4, expanse 4/5, lanes 3/3.
+     - **v5: 5/5** (game10: elkring, lanes, monolith, packs, rows).
+   - **Opponent meta** (picks across 45 matches): Ryth 39, Varg 24, Ren 22, Tavi 19, Vendetta 19, Stellar 17, Cassi&Issac 15, Prism 11, Willow 11, Vesper 6, Marcella 3.
+7f. **Platform games 11–12 (main-v5) and the next plan (2026-10-15):**
+   - **main-v5 on the platform: 11/15** (main-v3 was 11/40). **No lock-outs**: the longest gap without a tribute is 135 rounds, against 200–1,000 for v3. Lock handling works as designed, in this order: 3 `unlock` hits, `placelock`, `tribute`.
+   - **Losses:**
+     - **corners** 284–1014 in 388 rounds, vs Vendetta, Stellar, Ryth, Varg, Willow. We led 214–0 at round 70, then scored only 70 gems in 318 rounds. 11 deaths, 9 of them fled-too-late, all while farming camp groups 14–19 (game3's corners loss died at groups 16–20).
+     - **collision** 654–1008, vs Vendetta, Stellar, Ryth. Level at round 661 (654–652), then the enemy scored 334 in 80 rounds while we scored 0. 6 of 10 deaths were ganks while farming, two of them carrying 58 and 36 gems.
+     - **packs** 896–1016 vs Vendetta, Stellar, Ryth (14 stuck events), and 732–1012 vs Cassi&Issac, Varg, Stellar (even until round 356; 18 stuck events).
+   - **Patterns:**
+     1. **3-champion maps are the weak spot**: v5 is 1/4 on packs and collision and 10/11 on the rest. Its trio there is Tavi, Stellar, Ryth, and the deck search was scored against our own v3-code bots, not meta trios.
+     2. **Late-game collapse**: level past mid-game, then out-scaled. Our build is PvE (Jungle, then Monster), against PvP-heavy comps.
+     3. **Fled too late** is still the top death cause: 9/11 on corners, 8/12 even in the elkring win. Strong PvP comps farm our side and we walk back into them.
+     4. **Each enemy lock costs 3–6 turns** at the altar, a gank spot.
+     5. **Stuck pathing on packs and collision**: 14–18 stuck events per game on a 31×31 map.
+   - **Next steps, in order (none started):**
+     1. **Meta opponents in the local pool.** Our code with real platform decks: Vendetta+Stellar+Ryth(+Varg+Willow) and Cassi+Varg+Stellar(+Ren+Tavi), optionally with hunter and locker behaviour. Then re-score main-v5. Earlier PvP experiments (disengage, danger memory) were neutral partly because nothing in the pool fights like these teams. Everything below needs this to be measured.
+     2. **Re-pick the 3-champion trio** against the meta bots on packs, collision and expanse. Maybe reorder the deck so 3-champion maps get a fighting trio while 4–5-champion maps keep v5's team.
+     3. **Late-game builds:** Durability emblem or Power after the first emblem (`build_variant` / the `builds` table in config.hpp), judged against the meta pool.
+     4. **Leave before contact on contested camps** (`disengage_ratio`, `threat_radius`, `disengage_min_dist`, `danger_avoid` already exist and are off), re-tuned against a pool that punishes staying.
+     5. **Packs and collision pathing:** diagnose the stuck events (telemetry `stuck group= engaged=`).
+     6. **Smaller altar improvements:** batch or escort tributes, and prefer an unlocked altar when one is about as close.
+     7. **Rows co-op rework** (item 8 below): v3 0/4, v5 1/1 but slow (1,084 rounds).
 8. **A stronger co-op protocol:** one rendezvous group per team (the lowest help-claimed id), with joiners committed until it is cleared. This is needed for rows-like maps.
 9. **Calibrate the estimator:** compare `cleared` telemetry (`hp_lost` vs `pred`) and fit `sim_dmg_fudge` per camp type.
-10. **Opponent pool:** write the scripted ganker and altar-camper bots, and keep a frozen baseline for every adopted version.
+10. **Opponent pool:** partly done. `opp-locker` and `opp-hunter` exist, and every frozen `main-vN` is kept. Still missing: bots with the platform meta decks (7f step 1).
 
 ### Engineering rules
 - Wrap each turn in try/catch, and check `can_*` before every action.

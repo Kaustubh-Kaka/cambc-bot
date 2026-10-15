@@ -7,6 +7,7 @@ C++ bot for **CAMBC 2026a**, a MOBA-style game (draft champions, farm camps, tri
 ## Read first
 - **SUMMARY.md** is the condensed rules + API reference. §12 lists engine-verified rules and fuel costs. Use it instead of `GameRules.md` / `BotAPICpp.md`, which are large (grep them for edge cases only).
 - **STRATEGY.md** holds the architecture, roadmap and a running log of experiment results, with every adopted version and why. Update it when you finish an experiment.
+  - **Start with its "Current status" block (§4)**: the latest bot, what is on or off in main-bot, the platform record, and the next-step plan (item 7f).
 - `report-v3.md` is an older external analysis, trimmed to its verified parts.
 
 ## Commands
@@ -17,7 +18,8 @@ Run everything from this directory: `./cambc` needs `cambc.toml`.
 python3 tools/harness.py <A> <B> [--maps ..] [--tag t] [--telemetry]    # all 9 maps x both sides, ~7 s
 python3 tools/pool_eval.py <bot> [<bot> ..]            # 14-opponent pool, 252 games/bot: use this to judge changes
 python3 tools/deaths.py <match-tag> ..                # classify deaths from death/pre telemetry
-python3 tools/platform_games.py replays/real/gameN    # summarize platform downloads (our stdout only; map from goal lines)
+python3 tools/platform_games.py --classify replays/real  # platform downloads: extract, decode, one line per match
+python3 tools/replay_stats.py <dir|replay>            # decode any replay: winner, scores, both drafts, score timeline (needs node)
 python3 tools/train_es.py --tag <t> [--resume] [--race 5 --opponents <hardest first> ..]  # CMA-ES over cfg::Params; --race = early rejection, --cand-prefix for a 2nd concurrent run
 python3 tools/roster_check.py                         # per-champion competency check
 python3 tools/roster_data.py --decks N [--shard i/n]  # random-deck dataset for the draft model
@@ -42,11 +44,16 @@ Results go to `matches/<tag>/` (results.csv, telemetry.jsonl, replay zips). Ther
 - **Telemetry:** lines of the form `T|round|champion|event|k=v ...` on stdout. They are stored inside the replay zip, padded with NUL bytes, and parsed by `harness.read_stdout`.
 
 ## Bot directories
-- `main-vN`: frozen baselines; **main-v5 is the latest**. **Every candidate must beat the latest one** (and be checked on maps held out of training) before adoption. Then freeze it as the next `main-vN`.
+- `main-bot`: the working copy, currently main-v5 plus experiments that are switched off by default in config.hpp (`disengage_ratio`, `join_radius`, `danger_avoid`, `pack_discount`).
+- `main-vN`: frozen baselines; **main-v5 is the latest** (submitted to the platform as version 2). **Every candidate must beat the latest one** (and be checked on maps held out of training) before adoption. Then freeze it as the next `main-vN`.
 - `main-dev`: unmerged work (model-driven draft, PvP retreat/targeting, Willow heal). See STRATEGY.md for status.
 - `d-tsr`: a sparring deck. `opp-*`: evaluation-pool opponents (keep them fixed so pool scores stay comparable). `opp-locker` places altar locks, a platform tactic that main-v3 couldn't handle. `opp-hunter` chases champions.
 - `cand-*`, `rd-*`, `roster-*`, `lomo-*`, `dev-*`: generated and disposable.
 - `probe`: rule and fuel probes.
+
+## Replays
+- `.repl26a` is the engine's own event log; `tools/replay_decode.js` runs the engine wasm (fetched once from `cambc mapeditor --no-browser` into `.cache/`) headlessly. Seek to position `size`, not `size-1`, for the final state. Validated 18/18 exact against stats.json.
+- Platform bundles contain only our stdout (no draft-process lines) plus the replay. The map file is embedded in the replay at byte 14.
 
 ## Non-obvious constraints (details in SUMMARY.md §11–12)
 - **Fuel:** 100k per turn. Every SDK call that reaches the engine costs about 70 fuel (`bitboard::is_set`, `distance_field::get`, `shared_memory[i]`, unit getters). Copy data locally once per turn instead. The global `cambc::champions(team)` costs **25–40k**, so use `vision::champions`.
@@ -54,4 +61,7 @@ Results go to `matches/<tag>/` (results.csv, telemetry.jsonl, replay zips). Ther
   - Running out of fuel suspends the bot mid-turn, and it resumes next round on stale state.
 - **First play turn** (2× fuel): setup only. **Draft turns after the first** have only 100k, and running out there makes the engine pick a **random** champion.
 - **Matches are deterministic.** One (map, side) pair is one sample; repeats add nothing.
+- **Altar locks decide platform games.** Opponents lock altars; you must `attack()` an enemy lock (3 hits) rather than skip the altar. Placing our own lock first denies theirs (one lock per altar). Keep `opp-locker` in every evaluation.
+- **The local pool is not the platform.** Real opponents favour Ryth (39/45 games), Varg, Ren, Vendetta and Stellar and fight harder than our bots. Confirm results on platform replays (`platform_games.py --classify`).
+- **Python:** the tools are standard-library only (plain `python3`, so the Windows laptop and a teammate can run them). `draft_ml.py` needs numpy and sklearn from the conda env `battlecode`. Replay decoding needs `node`.
 - **Don't edit `bots/main-bot/src` while `train_es.py` or `roster_data.py` is running.** They copy it for every batch. Use `bots/main-dev` instead.

@@ -93,6 +93,15 @@ This is a MOBA-style game on a grid. Each team drafts **3–5 champions**, depen
 
 - **Consumables:** 10g each, carry at most 1 of each.
   - `altar_lock`: place on an altar within 2 tiles. It blocks enemy tributes, cancels their channels, and breaks after 3 basic attacks.
+    - It costs 10g and you carry at most 1. There is **one lock per altar** (`invalid_action_altar_lock_already_locked`, error 120), and the owner's team can still tribute through its own lock.
+    - So our own lock on an altar keeps it usable for us, unusable for the enemy, and unlockable by them until they break it.
+    - API:
+      - `me.buy(cambc::consumable_type::altar_lock)` at spawn;
+      - `me.consumables()[altar_lock].use(altar)` to place it;
+      - `vision::altar_locks(team)` / `vision::altar_lock_tiles()` to see locks;
+      - `me.attack(lock)` to break one.
+    - GameRules says a tribute into a locked altar is "converted to an attack". The SDK nevertheless has `invalid_action_submit_gems_altar_locked` (error 125), so we attack the lock explicitly.
+    - **Platform opponents use locks heavily.** A bot that skips locked altars, as main-v3 did, is locked out of banking for the rest of the game.
   - `tp_crystal`: teleport within range 3 after a 3-tick channel.
 - **Selling:** only Tavi can sell, on spawn, at full price.
 - **Health shards:** bought on spawn they heal by the amount gained. Tavi's field purchases raise max HP without healing.
@@ -160,16 +169,22 @@ This is a MOBA-style game on a grid. Each team drafts **3–5 champions**, depen
 python3 tools/harness.py <A> <B> [--maps ..] [--tag t] [--telemetry]   # our harness (all maps, both sides)
 ```
 - Bots live in `bots/<name>/src/*.cpp` and build as C++20 to wasm32-wasip1. Exceptions work. Create a new bot with `./cambc new <name> --lang cpp`.
-- Current bots:
-  - `main-bot`: our bot.
-  - `probe`: answers the rule questions and profiles fuel.
-  - `starter-cpp`: the reference bot.
-  - `my-bot`: a starter copy, unused.
+- Bot directories and their roles are listed in CLAUDE.md. The current state is in the "Current status" block of STRATEGY.md §4.
 - **Run `cambc` from inside the project**, because it needs `cambc.toml`. Manifest paths are relative to the manifest file.
 - **A match takes about 1–2 s.** 18 games (9 maps × 2 sides) run in about 7 s with 8 jobs.
 - **Matches are fully deterministic.** The same bots, map and side always give the same result, so one (map, side) pair is one sample. Variance has to come from seeds chosen inside the bot.
 - **`--statistics` JSON** (schema v2) gives `outcome` (teamA/teamB), `round`, `botFaults[2]`, and `teams[]` with `submittedGems` and `draftPicks`. `champions[]` gives per champion: `type`, `team`, `deaths`, `kills`, `collectedGems`, `submittedGems`, `earnedGold`, `spentGold`, `monsterDamageDone`, `monsterDamageTaken`, `championDamageDone`, `championDamageTaken`, `healingDone`, `shieldingDone`, `items[42]`, `consumables`. `run-batch` gives no statistics, which is why the harness launches parallel `run` processes.
 - **A replay `.repl26a` is a zip** containing `replay.repl26a` (binary), `team-{a,b}.stdout` and `team-{a,b}.debug`. The stdout is padded with NUL bytes, so strip them. Each line does not say which champion wrote it; our telemetry lines `T|round|champ|event|k=v` carry that.
+- **Decoding replays:** the inner `replay.repl26a` is the engine's own input/event log (header `a62per`, a version, then the map file embedded at byte 14, which gives an exact map match). It holds no stored score.
+  - The platform visualiser's engine wasm (served by `cambc mapeditor --no-browser` as `assets/v0_0_1-*.wasm`) decodes it.
+  - Procedure:
+    1. `Game_FromReplayFileBytes` on the bare replay (not the zip);
+    2. `Timeline_GetMain` / `Timeline_Info` (gives `size`);
+    3. `Timeline_Seek(size)`, since `size-1` stops before the winning tribute;
+    4. `Game_Visualiser_ReadState` with the observer perspective {team 2, champion 0xFFFFFFFF} into a 184,696-byte snapshot.
+  - Snapshot fields: ABI value 1 at offset 0, round at 8, outcome at 28 (1 = team A, 2 = team B), team gems as u64 at 32 and 40, drafts at 179516 (counts at +4 and +8, picks as int32 at +12 + team·20, in the draft order of `harness.DRAFT_PICKS`).
+  - Implemented in `tools/replay_decode.js` and `tools/replay_stats.py`.
+- **Platform match downloads** come as `<id>.zip` (replay plus our stdout) and `<id>-logs.zip` (our stdout only). **Only our team's stdout is included**, and the draft process's stdout is dropped. The opponent's logs are hidden by design. The winner, scores and both drafts come from decoding the replay.
 - **Baseline:** starter vs starter reaches 1000 gems in about 500–1450 rounds depending on the map (mean 894). Almost every death is to camps.
 
 ## 12. Engine-verified rules (probe bot, 2026-10-14)

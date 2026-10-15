@@ -32,3 +32,6 @@ __pycache__/
 /matches/es/*/games/
 /matches/es/smoke/
 *.out
+
+# decoded-replay engine cache (tools/replay_stats.py)
+.cache/

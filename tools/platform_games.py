@@ -5,6 +5,14 @@ The platform bundle holds only our team's stdout (team-a or team-b = our side) a
 replay, no statistics. Map is identified from our draft bot's mapfeat line.
 
   python3 tools/platform_games.py replays/real/game1 replays/real/game2 [--deaths]
+  python3 tools/platform_games.py --classify replays/real          # extract + dedupe + one line per match
+
+--classify extracts every bundle once into <root>/extracted/<match-id>/ (index.json maps ids to source
+folders; the same match often appears in several downloads) and labels each match:
+  WIN / LOSS / LOSS-lockout (a gap of more than 200 rounds without a tribute: enemy altar locks)
+The real result, both scores and both drafts come from decoding the replay with the engine wasm
+(tools/replay_stats.py, needs node); the map from the map file embedded in the replay.
+Writes <root>/extracted/summary.json.
 """
 from __future__ import annotations
 
@@ -50,11 +58,82 @@ def lines_of(z: Path) -> tuple[str, list[str]]:
     return name[5], txt.splitlines()  # 'a' or 'b'
 
 
+def extract(root: Path) -> Path:
+    out = root / "extracted"
+    out.mkdir(exist_ok=True)
+    index: dict = {}
+    for z in sorted(root.glob("game*/*.zip")):
+        mid = z.name.replace("-logs.zip", "").replace(".zip", "")
+        d = out / mid
+        d.mkdir(exist_ok=True)
+        with zipfile.ZipFile(z) as zf:
+            for n in zf.namelist():
+                if "/" in n or n.startswith(".") or (d / n).exists():
+                    continue  # flat bundle members only
+                (d / n).write_bytes(zf.read(n))
+        index.setdefault(mid, []).append(str(z.relative_to(root)))
+    (out / "index.json").write_text(json.dumps(index, indent=1))
+    return out
+
+
+def map_of_replay(replay: Path, maps: dict) -> str:
+    """Replays embed the map file (at byte 14): exact identification."""
+    b = replay.read_bytes()
+    return next((m for m, mb in maps.items() if mb in b), "?")
+
+
+def classify(root: Path) -> None:
+    """One line per match. Uses the replay decoder (tools/replay_stats.py) for the real result and
+    the opponent's draft, the embedded map for the map, and our stdout for lock-out gaps."""
+    import replay_stats  # noqa: E402  (needs node)
+    out = extract(root)
+    todo = [r for r in sorted(out.glob("*/replay.repl26a")) if not (r.parent / "result.json").exists()]
+    for r in replay_stats.decode(todo):
+        (Path(r["file"]).parent / "result.json").write_text(json.dumps(r, indent=1))
+    maps = {p.stem: p.read_bytes() for p in (ROOT / "maps").glob("*.map26a")}
+    rows = []
+    for d in sorted(p for p in out.iterdir() if p.is_dir()):
+        so = next(d.glob("*.stdout"), None)
+        res_p = d / "result.json"
+        if so is None or not res_p.exists():
+            continue
+        res = json.loads(res_p.read_text())
+        us = so.name[5]  # team-a.stdout / team-b.stdout: our side
+        ui = "ab".index(us)
+        T = [ln.split("|", 4) for ln in so.read_text(errors="replace").replace("\x00", "").splitlines()
+             if ln.startswith("T|")]
+        end = res.get("round", 0)
+        tr = [int(p[1]) for p in T if p[3] == "tribute"]
+        gap = max((b - a for a, b in zip([0] + tr, tr + [end])), default=end)
+        gems = res.get("gems", [0, 0])
+        drafts = res.get("drafts", [[], []])
+        won = res.get("winner") == us
+        kind = "WIN" if won else ("LOSS-lockout" if gap > 200 else "LOSS")
+        # v3 deck: tavi stellar varg cassi ryth; v4/v5 deck: tavi stellar ryth prism varg (varg 5th).
+        version = "v3" if "varg" in drafts[ui][:3] else "v5"
+        rows.append(dict(map=map_of_replay(d / "replay.repl26a", maps), result=kind, us=gems[ui],
+                         them=gems[1 - ui], round=end, gap=gap, deaths=sum(p[3] == "death" for p in T),
+                         version=version, opp="+".join(drafts[1 - ui]), id=d.name[:8],
+                         sources=",".join(sorted({s.split("/")[0] for s in
+                                                  json.loads((out / "index.json").read_text()).get(d.name, [])}))))
+    for r in sorted(rows, key=lambda r: (r["version"], r["map"], r["result"])):
+        print(f"{r['version']} {r['map']:<10} {r['result']:<12} {r['us']:>5}-{r['them']:<5} r{r['round']:<5} "
+              f"gap {r['gap']:>4} deaths {r['deaths']:>3}  vs {r['opp']:<40} {r['id']} ({r['sources']})")
+    (out / "summary.json").write_text(json.dumps(rows, indent=1))
+    for v in sorted({r["version"] for r in rows}):
+        c = collections.Counter(r["result"] for r in rows if r["version"] == v)
+        print(f"{v}: {sum(c.values())} matches  " + ", ".join(f"{k} {n}" for k, n in c.most_common()))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("dirs", nargs="+")
+    ap.add_argument("--classify", action="store_true", help="dirs[0] is the root holding game*/ folders")
     ap.add_argument("--deaths", action="store_true", help="print each death's 5-turn lead-up")
     args = ap.parse_args()
+    if args.classify:
+        classify(Path(args.dirs[0]))
+        return
     groups = map_groups()
     for d in args.dirs:
         for z in sorted(Path(d).glob("*.zip")):
