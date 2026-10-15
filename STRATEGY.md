@@ -294,6 +294,66 @@ What M1 added:
    - **Round 2 (started 2026-10-15):** `tools/round2_decks.py` ranks every team per (map, side) with the data1 model and keeps the top 16 per map, plus 50 random decks for coverage: 191 decks × 27 games ≈ 5,150 games (`--tag data2 --decks-file`). Fit and test on the merged set with `--tag data1+data2`.
      - **Result: round 2 made the draft worse.** Merged data (13,257 games), real-game leave-one-map-out vs main-v3: **3/18 at λ=3000, 5/18 at λ=1000, 5/18 at λ=10000**. data1 alone reproduces 11/18 +92 at λ=3000, but gives 7/18 at λ=1000. So the earlier 11/18 is within noise of λ choice. CV R² on the merged set is 0.239 (λ=10000, sign 71%). It is not comparable to round 1, because focused decks are harder to separate.
      - **Verdict:** a model draft is **not reliably better than main-v3's fixed deck**. Every variant converges on a Tavi+Stellar core, which v3 already has, and the remaining swaps are noise at 18 games. The draft line is parked. The leverage is in play quality (PvP deaths, co-op, estimator calibration, items 8–10).
+7b. **Death analysis and PvP behaviour (2026-10-15):**
+   - **Telemetry:** the bot logs its last 5 alive turns as `pre` lines on death. `tools/deaths.py <tags>` classifies the deaths.
+   - **Deaths:** 532 deaths over 90 games: 29% fled too late, 23% camps, 22% PvP while outnumbered, 18% ganked while farming, 8% even PvP. At the first sighting it is typically about 500 HP against 2 enemies with about 1,500 HP.
+   - **Tried** (all on the main-bot code; params off by default):
+     - disengage when allies' HP nearby < ratio × enemies' HP (`disengage_ratio`, `threat_radius`, `disengage_min_dist`);
+     - joining an ally's fight (`join_radius`, `join_ratio`);
+     - never fleeing (`flee_frac` 0).
+   - **Results:** the opponent pool (`tools/pool_eval.py`, 11 opponents, 198 games each) gives **main-v3 148 wins, +220; best variant 144; disengage 133; never flee 127**. Disengaging cuts deaths, 6.5 against 7.3 per game, but loses more farm than it saves. Move speed is equal, so fleeing after contact just gives free hits. **Nothing adopted.**
+   - **Fuel find:** global `cambc::champions(team)` costs 25–40k per call. choose_target paid this every turn, and it is now replaced by `vision::champions` (fuel peak down from 89k to 75k). On the pool this is 140 vs 148 wins, within noise (about ±6). It is kept for the fuel headroom.
+   - **Estimator calibration:** `cleared` telemetry shows the raw estimate over-predicts pack damage: 3 wolves cost 0.53× the estimate, 2 wolves 0.67×, a single wolf 0.86×. A `pack_discount` weight on the 2nd and later damaging monsters fits this at about 0.45, but on the pool it scores 128–138 against 140: farming more boldly means more deaths. The over-prediction works as a safety margin that ES tuned jointly with `safety_frac`.
+   - **Platform submission:** main-v3 was submitted as **bot version 1** on 2026-10-15 (`./cambc submit main-v3`).
+   - **es3 (started 2026-10-15):** joint CMA-ES over the old params plus `pack_discount`, `threat_radius`, `disengage_*` and `join_*` (all off by default), with `flee_frac` allowed down to 0. Fitness is the 11-opponent pool on 7 maps (corners and packs held out). The defaults score 68% wins. Log: `matches/es3.out`.
+     - Gens 1–4 ran without racing, about 6–7 min per generation. Gen 4 best is 0.807 (70% wins, +211), against 0.767 for the defaults. Gens 1–4 are backed up in `matches/es/es3-backup-gen4/` and their log in `matches/es3-part1.out`.
+     - From gen 5: **racing** (`--race 5`). Stage 1 is the 5 hardest opponents (main-v3, d-tsr, d-tsv, opp-k3, opp-k1). The generation's top 3, plus anything within 0.03 of the best's stage-1 score, play the other 6. Stopped candidates are ranked by stage-1 score plus the mean offset. The cache is now per opponent, and state.json saves the RNG and the stale counter.
+     - **Result:** it stopped after gen 9 (patience 5), and racing gens took 266–293 s against about 430 s unraced. The best (gen 4) sets **disengage_ratio 0 and join_radius 0**, so the search rejects both features. It has pack_discount 0.68, sim_dmg_fudge 1.33, bag_cap 5 and bank_detour 0. Pool: **143/198 +231, 6.5 deaths, vs main-v3 148/198 +220** (fitness 0.838 vs 0.857). Head-to-head vs main-v3 11/18, held-out maps 3/4. **Not adopted**; parameter tuning around this code is saturated.
+   - **Evaluation lesson:** an 18-game match swings by ±3 wins from any code change, because results are chaotic though deterministic. Judge candidates on the pool.
+7c. **Draft model, numpy lab (2026-10-15):**
+   - **Tool:** `tools/draft_ml.py` runs under the conda env `battlecode` (numpy, sklearn). It compares model families on data1+data2 (13,257 games) with leave-one-map-out CV, standardizing map features on the training maps only, so its ridge R² is lower than fit_draft's.
+   - **CV results:**
+
+     | Model | R² | Sign accuracy | Rows sign accuracy |
+     |---|---|---|---|
+     | ridge | 0.146 | 69.8% | |
+     | gbm | 0.252 | 70.5% | |
+     | fm (factorization machine) | −0.26 | | 34% |
+     | setnet (MLP over summed champion embeddings) | −0.36 | | 37% |
+     | **fm-nomap** | **0.252** | | 66% |
+     | ridge-nomap | 0.241 | | |
+     | ridge-nomap without matchups | 0.252 | | |
+
+     The gradients were checked numerically (relative error < 1e-6).
+   - **Lesson 1:** with 9 maps, **map-conditioned champion values don't transfer to unseen maps**. The flexible models collapse on rows and lanes, and map-free models do as well or better.
+   - **Lesson 2:** matchup (counter-pick) terms hurt CV slightly. The model says best-response counter-picking is worth only about 5–8 gems over the best static deck, so **the draft question reduces to choosing a static deck**.
+   - **Model-suggested static decks** (v3 code, pool):
+     - **dk2** = Tavi, Stellar, Ryth, Prism, Varg: **153/198 +240, 5.0 deaths** (vs main-v3 12/18);
+     - dk1 = Stellar, Prism, Tavi, Ryth, Ren: 150/198;
+     - dk4 = Stellar, Tavi, Prism, Ryth, Cassi&Issac: 149/198;
+     - main-v3: 148/198 +220, 7.3 deaths.
+
+     Prism replacing Cassi&Issac cuts deaths sharply.
+   - **Neighbourhood search** around dk2 (34 decks: every single swap plus adjacent reorders, on the pool) is in `matches/deck-nbrs.out`.
+7d. **Platform losses and main-v4 (2026-10-15):**
+   - **Platform replays** (`replays/real/`, read with `tools/platform_games.py`): the bundles hold only our stdout plus the binary replay. The draft process's stdout is missing, so the map is identified from goal-line camp groups.
+   - **Collision game:** we banked about 88 gems in 664 rounds. After round 71 there are **zero tribute attempts**; bags reach 116–196 and Stellar dies holding 196.
+   - **Cause:** the opponent places **altar locks** (10 gold each; 3 basic attacks clear one). `bank_gems` *skipped* enemy-locked altars, so we were locked out of banking for good.
+   - **Fix:** attack the lock (`attack(altar_lock)`), with `unlock`, `unlockfail` and `tributefail` telemetry.
+   - **Test opponent `opp-locker`** (v3 code that buys a lock at spawn and places it on any altar within 2): **main-v3 3/18 −467 (collision 0/2 −1033), fixed bot 9/18 +71 (collision 2/2 +563)**. It is now part of the pool.
+   - **Neighbourhood deck search:** 34 decks around dk2. dk2 (Tavi, Stellar, Ryth, Prism, Varg) is a local optimum, and every swap scores worse.
+   - **main-v4** = main-bot code (lock fix, `vision::champions`, death telemetry, new PvP features off), v3 params, dk2 deck.
+     - Pool plus locker: **main-v4 173/216 +295, 4.95 deaths, vs main-v3 151/216 +163, 7.7 deaths**. The original 198-game pool alone gives 161 vs 148.
+     - Head-to-head vs main-v3 12/18. **Adopted and frozen as `bots/main-v4`.**
+   - **All 25 platform games** (game1–5): **12 show a tribute lock-out**, a gap of more than 200 rounds with no tribute, and every one of them tributed under 720, so they are likely losses. The worst: game4 corners lost 1,278 gems on death, and game5 collision 2,742 in a 1,109-round game with a single tribute. That is the dominant platform loss, and main-v4's fix covers it. game3's opponent is also strong at PvP: corners had 37 deaths, almost all one turn after a flee.
+   - **Tried and not adopted:**
+     - `danger_avoid`: skip a camp group after dying or fleeing on the way to it. Pool 175–184 vs main-v4 186.
+     - `opp-hunter`: v4 code that chases any enemy champion within 8 while above 60% HP. Added to the pool as an opponent: v4 13/18, v3 9/18.
+   - **main-v5 = main-v4 plus our own altar locks** (`place_locks`, now on by default in config.hpp). Buy a lock at spawn and place it on any unlocked altar within 2. There is one lock per altar and the owner's team can still tribute, so the enemy can't lock us out there, and bots that skip locked altars can't bank there at all.
+     - Pool (now 14 opponents, 252 games, with main-v4 and opp-hunter added): **main-v5 213/252 +540 vs main-v4 195/252 +257**.
+     - Against the lock-breaking opponents it is never worse: vs main-v4 10/18 +82, locker 13 vs 12, hunter 14 vs 13.
+     - Deaths rise from 5.5 to 8.1, from fights at the altars. **Adopted and frozen as `bots/main-v5`.**
+   - **Platform submission:** main-v5 was submitted as **bot version 2** on 2026-10-15.
 8. **A stronger co-op protocol:** one rendezvous group per team (the lowest help-claimed id), with joiners committed until it is cleared. This is needed for rows-like maps.
 9. **Calibrate the estimator:** compare `cleared` telemetry (`hp_lost` vs `pred`) and fit `sim_dmg_fudge` per camp type.
 10. **Opponent pool:** write the scripted ganker and altar-camper bots, and keep a frozen baseline for every adopted version.

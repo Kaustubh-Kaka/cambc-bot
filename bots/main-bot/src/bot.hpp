@@ -1,6 +1,7 @@
 #pragma once
 // Per-champion controller. One instance lives for the whole match in each champion process.
 #include <cambc.h>
+#include <array>
 #include <cstdint>
 #include <optional>
 #include <vector>
@@ -29,6 +30,12 @@ class Bot {
     int last_strike = -1;              // last round we struck the target
     cambc::vec2 last_pos{-1, -1};
 
+    // Last few alive turns, dumped as "pre" lines on death (telemetry only).
+    struct Snap { int round, hp, x, y, enemies, enemy_dist, enemy_hp, camps, bag; const char* phase; };
+    std::array<Snap, 5> history{};
+    int history_n = 0;
+    void record_snapshot();
+
     // Economy.
     int shards_bought = 0;
 
@@ -36,6 +43,7 @@ class Bot {
     void observe();
     void act();
     void shop();
+    void place_lock(bool home);
     bool fight_champions();
     bool fight_champions_inner();
     bool bank_gems(bool force);

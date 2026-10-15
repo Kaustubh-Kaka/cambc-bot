@@ -25,6 +25,7 @@ struct Seen {
     cambc::bitboard visible{cambc::uninitialized};
     cambc::bitboard camp_tiles{cambc::uninitialized};
     std::vector<cambc::champion> enemies;
+    std::vector<cambc::champion> allies;  // only fetched when a team-fight feature is on (~4k fuel)
     std::vector<std::pair<vec2, float>> camp_hp;  // visible camps: spawn tile -> live HP (one host call each)
     // Local row-major copies: bitboard::is_set() is a ~70-fuel host call.
     std::vector<std::uint8_t> vis, camp;
@@ -38,6 +39,7 @@ struct Seen {
         cambc::vision::visible_tiles_into(visible);
         cambc::vision::camp_tiles_into(camp_tiles);
         enemies = cambc::vision::champions(team::enemy);
+        if (cfg::P.join_radius > 0 || cfg::P.disengage_ratio > 0) allies = cambc::vision::champions(team::ally);
         width = cambc::map::width();
         vis.resize(cambc::bitboard::linear_buffer_size());
         camp.resize(vis.size());
@@ -246,6 +248,16 @@ void Bot::observe() {
         ++deaths;
         tel::emit("death", "gems", last_gems, "n", deaths, "target", target,
             "enemies_seen", int(S().enemies.size()));
+        const int n = std::min<int>(history_n, int(history.size()));
+        for (int i = n; i >= 1; --i) {  // oldest first
+            const auto& s = history[(history_n - i) % history.size()];
+            tel::emit("pre", "ago", i, "r", s.round, "hp", s.hp, "x", s.x, "y", s.y, "en", s.enemies,
+                "ed", s.enemy_dist, "ehp", s.enemy_hp, "camps", s.camps, "bag", s.bag, "ph", s.phase);
+        }
+        history_n = 0;
+        // Platform games: we died again and again walking back to the same contested camps.
+        if (cfg::P.danger_avoid > 0 && target >= 0)
+            avoid_until[target] = int(cambc::round_number()) + 60 + cfg::P.danger_avoid;  // 60 = respawn wait
         target = -1;
         engage_round = -1;
     }
@@ -263,7 +275,50 @@ void Bot::observe() {
             "fuel_first", meter.first, "fuel_worst", meter.worst, "fuel_worst_round", meter.worst_round);
 }
 
+// State at the end of an alive turn: own HP, nearby enemies (sum of HP, nearest distance), camps in reach.
+void Bot::record_snapshot() {
+    auto& me = cambc::self();
+    if (!me.is_alive()) return;
+    const vec2 p = me.position();
+    int en = 0, ed = 99, ehp = 0, camps = 0;
+    for (const auto& e : S().enemies) {
+        if (!e.is_visible() || !e.is_alive()) continue;
+        const int d = dist(p, e.position());
+        if (d > 8) continue;
+        ++en;
+        ed = std::min(ed, d);
+        ehp += int(e.health());
+    }
+    for (const auto& [tile, hp] : S().camp_hp) camps += hp > 0 && dist(p, tile) <= 3;
+    history[history_n++ % history.size()] = {int(cambc::round_number()), int(me.health()), p.x, p.y,
+        en, ed, ehp, camps, int(me.gem_count()), tel::phase};
+}
+
 // ---------------------------------------------------------------- behaviours
+
+// Our own lock on an altar keeps it usable for us (owner's team can tribute) and unusable for the
+// enemy, who also can't place their lock on it (one lock per altar) until they break ours (3 hits).
+void Bot::place_lock(bool home) {
+    auto& me = cambc::self();
+    const auto lock_t = cambc::consumable_type::altar_lock;
+    if (home && me.can_buy(lock_t)) me.buy(lock_t);
+    if (me.consumables()[lock_t].count() == 0) return;
+    const auto locked = cambc::vision::altar_lock_tiles();
+    std::vector<std::uint8_t> bits(cambc::bitboard::linear_buffer_size());
+    locked.export_linear_buffer(bits);
+    for (auto altar : mapcache::get().altars) {
+        if (dist(me.position(), altar) > 2) continue;
+        if (Seen::bit(bits, std::size_t(altar.y) * S().width + altar.x)) continue;
+        try {
+            me.consumables()[lock_t].use(altar);
+            tel::emit("placelock", "x", altar.x, "y", altar.y);
+        } catch (const cambc::error& e) {
+            tel::emit("placelockfail", "code", int(e.code()));
+        }
+        return;
+    }
+}
+
 
 void Bot::shop() {
     auto& me = cambc::self();
@@ -295,15 +350,81 @@ bool Bot::fight_champions_inner() {
         if (dist(me.position(), e.position()) > std::max(me.attack_range(), 4)) continue;
         if (!best || e.health() < best->health()) best = &e;
     }
+    const bool can_finish = best && best->health() <= me.strength() * 2 + me.focus() * 2;
+    // Outmatched locally (counting every ally and enemy nearby, not just the weakest enemy): leave
+    // now, at any HP, unless a kill is available this turn. Also covers farming with enemies close.
+    if (cfg::P.disengage_ratio > 0 && !can_finish) {
+        const int r = cfg::P.threat_radius;
+        float ehp = 0, ahp = 0;
+        int nearest = 99;
+        for (const auto& e : S().enemies) {
+            if (!e.is_visible() || !e.is_alive()) continue;
+            const int d = dist(me.position(), e.position());
+            if (d <= r) { ehp += e.health(); nearest = std::min(nearest, d); }
+        }
+        // Equal move speed: once an enemy is in reach, running only gives it free hits. Leave early or not at all.
+        if (ehp > 0 && nearest >= cfg::P.disengage_min_dist) {
+            ahp = me.health();
+            for (const auto& a : S().allies)
+                if (a.is_visible() && a.is_alive() && !(a.position() == me.position())
+                    && dist(me.position(), a.position()) <= r) ahp += a.health();
+            if (ahp < ehp * cfg::P.disengage_ratio) {
+                tel::phase = "disengage";
+                if (target >= 0) { avoid_until[target] = int(cambc::round_number()) + 20; claim(-1); }
+                target = -1;
+                engage_round = -1;
+                tel::emit("disengage", "hp", me.health(), "ally_hp", ahp, "enemy_hp", ehp, "d", nearest);
+                mapcache::step_along(mapcache::get().spawn_field());
+                return true;
+            }
+        }
+    }
+    // Join a teammate's fight nearby when the combined side is favourable (kills pay bag + gold).
+    if (!best && cfg::P.join_radius > 0) {
+        const cambc::champion* pick = nullptr;
+        int pick_d = 99;
+        for (const auto& e : S().enemies) {
+            if (!e.is_visible() || !e.is_alive()) continue;
+            const int d = dist(me.position(), e.position());
+            if (d > cfg::P.join_radius || d >= pick_d) continue;
+            bool contested = false;
+            for (const auto& a : S().allies)
+                contested |= a.is_visible() && a.is_alive() && !(a.position() == me.position())
+                    && dist(a.position(), e.position()) <= 3;
+            if (contested) { pick = &e; pick_d = d; }
+        }
+        if (pick) {
+            const vec2 at = pick->position();
+            float ahp = dist(me.position(), at) <= cfg::P.join_radius ? me.health() : 0.0f, ehp = 0;
+            for (const auto& a : S().allies)
+                if (a.is_visible() && a.is_alive() && !(a.position() == me.position())
+                    && dist(a.position(), at) <= cfg::P.join_radius) ahp += a.health();
+            for (const auto& e : S().enemies)
+                if (e.is_visible() && e.is_alive() && dist(e.position(), at) <= cfg::P.join_radius) ehp += e.health();
+            if (ahp >= ehp * cfg::P.join_ratio) {
+                tel::phase = "join";
+                const bool moved = approach(*pick);
+                if (dist(me.position(), pick->position()) <= me.attack_range()) strike(*pick, moved, pick->strength());
+                return true;
+            }
+        }
+    }
     if (!best) return false;
-    const bool winning = me.health() >= best->health() * cfg::P.fight_ratio
-        || best->health() <= me.strength() * 2 + me.focus() * 2;
+    const bool winning = me.health() >= best->health() * cfg::P.fight_ratio || can_finish;
     if (!winning && me.health() < me.max_health() * cfg::P.flee_frac) {
+        tel::phase = "flee";
         mapcache::step_along(mapcache::get().spawn_field());
         tel::emit("flee", "hp", me.health(), "enemy_hp", best->health());
+        if (cfg::P.danger_avoid > 0 && target >= 0) {
+            avoid_until[target] = int(cambc::round_number()) + cfg::P.danger_avoid / 2;
+            claim(-1);
+            target = -1;
+            engage_round = -1;
+        }
         return true;
     }
     if (!winning) return false;
+    tel::phase = "pvp";
     strike(*best, false, best->strength());
     return !me.can_attack();
 }
@@ -317,14 +438,28 @@ bool Bot::bank_gems(bool force) {
     if (!force && d > cfg::P.bank_detour) return false;
     for (auto altar : map.altars) {
         if (dist(me.position(), altar) > cambc::constants::submit_gems_range) continue;
-        bool locked_by_enemy = false;
-        for (const auto& l : cambc::vision::altar_locks(team::enemy)) locked_by_enemy |= l.position() == altar;
-        if (locked_by_enemy) continue;
+        // An enemy altar lock blocks tributes until it takes 3 basic attacks. Skipping locked altars
+        // (as v3 did) let platform opponents lock us out of banking for the rest of the game.
+        const auto locks = cambc::vision::altar_locks(team::enemy);
+        const auto lock = std::find_if(locks.begin(), locks.end(), [&](const auto& l) { return l.position() == altar; });
+        if (lock != locks.end()) {
+            if (!me.can_attack()) return true;  // hold position; hit it next turn
+            try {
+                me.attack(*lock);
+                tel::emit("unlock", "x", altar.x, "y", altar.y, "bag", me.gem_count());
+                return true;
+            } catch (const cambc::error& e) {
+                tel::emit("unlockfail", "code", int(e.code()));
+                continue;
+            }
+        }
         try {
             me.submit_gems(altar);
             tel::emit("tribute", "gems", me.gem_count());
             return true;
-        } catch (const cambc::error&) {}
+        } catch (const cambc::error& e) {
+            tel::emit("tributefail", "code", int(e.code()));
+        }
     }
     return mapcache::step_along(field);
 }
@@ -365,6 +500,7 @@ bool Bot::fight_camp() {
     // Retreat once engaged and hurt: stepping out of range resets aggro and camps never regenerate.
     if (engage_round >= 0 && me.health() < me.max_health() * cfg::P.retreat_frac) {
         avoid_until[target] = now + 40;
+        tel::phase = "retreat";
         tel::emit("retreat", "group", target, "hp", me.health(), "turns", now - engage_round);
         target = -1;
         engage_round = -1;
@@ -413,7 +549,8 @@ void Bot::choose_target() {
     // Pass 1: solo-safe groups, plus joining allies who asked for help. Pass 2 (nothing found): ask for help.
     const float floor_hp = me.max_health() * cfg::P.safety_frac;
     int allies = 0;
-    for (const auto& c : cambc::champions(team::ally)) allies += c.is_alive();
+    // vision::champions costs ~3k fuel; the global champions() costs 25-40k (measured).
+    for (const auto& c : cambc::vision::champions(team::ally)) allies += c.is_visible() && c.is_alive();
     const int team_help = std::clamp(allies, 1, 3);
 
     for (int pass = 0; pass < 2; ++pass) {
@@ -451,7 +588,7 @@ void Bot::choose_target() {
             } else {
                 auto& ms = monsters_of(g);
                 const int helpers = (join || pass == 1) ? team_help : 1;  // requester and joiner must agree
-                est = champ::estimate(ms, str, focus, mitigation(), dpt, helpers);
+                est = champ::estimate(ms, str, focus, mitigation(), dpt, helpers, cfg::P.pack_discount);
             }
             const float dmg = est.damage * cfg::P.sim_dmg_fudge;
             if (!est.finished || me.health() - dmg < floor_hp) continue;
@@ -482,6 +619,7 @@ void Bot::act() {
     if (me.is_recalling() || me.is_submitting_gems() || me.is_teleporting()) return;
 
     const bool home = at_spawn();
+    if (cfg::P.place_locks) place_lock(home);
     if (home) shop();
 
     mark("champions");
@@ -568,6 +706,7 @@ void Bot::play_turn() {
     S().refresh();
     observe();
     if (fuel::can_spend(0)) act();
+    record_snapshot();
     mark("warm");
     mapcache::get().warm(45'000);  // a field costs up to ~12k; keep the turn well under budget
     mark("end");

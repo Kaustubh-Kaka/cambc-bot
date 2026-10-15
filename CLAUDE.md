@@ -15,14 +15,18 @@ Run everything from this directory: `./cambc` needs `cambc.toml`.
 ./cambc build <bot>                                   # bots/<bot>/src/*.cpp -> wasm (~3 s)
 ./cambc run <A> <B> --map <m> [--rounds N] [--statistics s.json] [-o dir]
 python3 tools/harness.py <A> <B> [--maps ..] [--tag t] [--telemetry]    # all 9 maps x both sides, ~7 s
-python3 tools/train_es.py --tag <t> [--resume] [--maps ..]              # CMA-ES over cfg::Params
+python3 tools/pool_eval.py <bot> [<bot> ..]            # 14-opponent pool, 252 games/bot: use this to judge changes
+python3 tools/deaths.py <match-tag> ..                # classify deaths from death/pre telemetry
+python3 tools/platform_games.py replays/real/gameN    # summarize platform downloads (our stdout only; map from goal lines)
+python3 tools/train_es.py --tag <t> [--resume] [--race 5 --opponents <hardest first> ..]  # CMA-ES over cfg::Params; --race = early rejection, --cand-prefix for a 2nd concurrent run
 python3 tools/roster_check.py                         # per-champion competency check
 python3 tools/roster_data.py --decks N [--shard i/n]  # random-deck dataset for the draft model
 python3 tools/round2_decks.py                         # focused decks from a fitted model -> roster_data --decks-file
 python3 tools/fit_draft.py --tag <t> --synergy --matchups [--export bots/<bot>/src]
+~/miniconda3/envs/battlecode/bin/python tools/draft_ml.py [--models ..]  # numpy model lab (LOMO CV); needs the conda env 'battlecode'
 python3 tools/draft_lomo.py --tag <t>                 # (tags merge: data1+data2) leave-one-map-out draft test in real games
 ```
-Results go to `matches/<tag>/` (results.csv, telemetry.jsonl, replay zips). There is no unit-test suite; a harness run against the current baseline is the test.
+Results go to `matches/<tag>/` (results.csv, telemetry.jsonl, replay zips). There is no unit-test suite. A single 18-game harness run swings by ±3 wins from any code change (chaotic but deterministic), so judge candidates with `pool_eval.py`.
 
 ## Architecture (bots/main-bot/src)
 - **Lifecycle:** `main.cpp` runs one persistent process per champion, plus a separate draft process from the same binary (`cambc::is_draft()`). State persists between turns.
@@ -38,14 +42,14 @@ Results go to `matches/<tag>/` (results.csv, telemetry.jsonl, replay zips). Ther
 - **Telemetry:** lines of the form `T|round|champion|event|k=v ...` on stdout. They are stored inside the replay zip, padded with NUL bytes, and parsed by `harness.read_stdout`.
 
 ## Bot directories
-- `main-vN`: frozen baselines. **Every candidate must beat the latest one** (and be checked on maps held out of training) before adoption. Then freeze it as the next `main-vN`.
+- `main-vN`: frozen baselines; **main-v5 is the latest**. **Every candidate must beat the latest one** (and be checked on maps held out of training) before adoption. Then freeze it as the next `main-vN`.
 - `main-dev`: unmerged work (model-driven draft, PvP retreat/targeting, Willow heal). See STRATEGY.md for status.
-- `d-tsr`: a sparring deck.
+- `d-tsr`: a sparring deck. `opp-*`: evaluation-pool opponents (keep them fixed so pool scores stay comparable). `opp-locker` places altar locks, a platform tactic that main-v3 couldn't handle. `opp-hunter` chases champions.
 - `cand-*`, `rd-*`, `roster-*`, `lomo-*`, `dev-*`: generated and disposable.
 - `probe`: rule and fuel probes.
 
 ## Non-obvious constraints (details in SUMMARY.md §11–12)
-- **Fuel:** 100k per turn. Every SDK call that reaches the engine costs about 70 fuel (`bitboard::is_set`, `distance_field::get`, `shared_memory[i]`, unit getters). Copy data locally once per turn instead.
+- **Fuel:** 100k per turn. Every SDK call that reaches the engine costs about 70 fuel (`bitboard::is_set`, `distance_field::get`, `shared_memory[i]`, unit getters). Copy data locally once per turn instead. The global `cambc::champions(team)` costs **25–40k**, so use `vision::champions`.
   - `bitboard::export_linear_buffer` returns **packed bits** (LSB first, index `y*w+x`), despite the SDK comment.
   - Running out of fuel suspends the bot mid-turn, and it resumes next round on stale state.
 - **First play turn** (2× fuel): setup only. **Draft turns after the first** have only 100k, and running out there makes the engine pick a **random** champion.

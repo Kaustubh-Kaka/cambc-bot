@@ -185,6 +185,7 @@ python3 tools/harness.py <A> <B> [--maps ..] [--tag t] [--telemetry]   # our har
 | `group.state()` | **3.9k** each (it runs a vision query internally) |
 | `distance_field::compute` (full map) / `compute_to` | 12k / 12k (7k / 8k) |
 | `vision::champions()` | 4.0k (4.8k) |
+| global `champions(team)` | **25–40k** (measured on lanes, 2026-10-15). Use `vision::champions(team::ally)`: allies are always visible |
 | `move_towards(far)` | 3.7k, cheaper than our own full field |
 | `std::ostringstream` log line | 4.3k. Replaced with a `to_chars` buffer. |
 | `bitboard::positions()` | 3.0k |

@@ -153,13 +153,16 @@ inline SimResult simulate(std::vector<Monster> ms, float str, float focus, std::
 // Closed-form clear estimate, O(monsters): ~50x cheaper than simulate(). Kill order as in order().
 // Monster i (cumulative HP H_i) dies at T_i = ceil(H_i / dpt); it hits us T_i - 1 times (first hit free).
 // Each stun slot cancels one hit of the strongest live monster per 9-turn cycle; shields absorb per cycle.
+// pack: weight of the 2nd+ damaging monster. Telemetry shows packs hurt about half as much as the
+// all-in-range sum (not every monster reaches us at once): 3 wolves cost 0.53x, 2 wolves 0.67x of raw.
 inline SimResult estimate(std::vector<Monster>& ms, float str, float focus, float mitigation, float dpt_all,
-                          int helpers = 1) {
+                          int helpers = 1, float pack = 1.0f) {
     const Kit& k = kit();
     order(ms);
     SimResult r;
     float cum = 0, raw = 0, max_str = 0;
     int danger_turns = 0;  // turns while at least one damaging monster lives
+    int damaging = 0;
     const int n = int(ms.size());
     const float team_dpt = dpt_all * float(helpers);
     for (int i = 0; i < n; ++i) {
@@ -167,8 +170,12 @@ inline SimResult estimate(std::vector<Monster>& ms, float str, float focus, floa
         // Splash effectively adds damage while two or more monsters live.
         const float eff = (n - i >= 2 && k.splash) ? team_dpt + str * 0.8f : team_dpt;
         const int t = int(cum / std::max(1.0f, eff)) + 1;
-        raw += ms[i].str * float(std::max(0, t - 1));
-        if (ms[i].str > 0) { max_str = std::max(max_str, ms[i].str); danger_turns = t; }
+        raw += ms[i].str * float(std::max(0, t - 1)) * (damaging > 0 ? pack : 1.0f);
+        if (ms[i].str > 0) {
+            ++damaging;
+            max_str = std::max(max_str, ms[i].str);
+            danger_turns = t;
+        }
         r.turns = t;
     }
     // Stuns cancel one hit per 9-turn cycle; a shield absorbs at most 5 hits per cast. Only while in danger.

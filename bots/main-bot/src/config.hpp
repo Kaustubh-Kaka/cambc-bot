@@ -47,10 +47,18 @@ struct Params {
     int bank_detour = 12;            // bank any bag if an altar is within this many steps
     int capture_turns = 5;           // capture timer (constants::capture_time)
     float sim_dmg_fudge = 1.15f;     // inflate estimated damage taken
+    float pack_discount = 1.0f;      // estimate weight of the 2nd+ damaging monster in a group (1 = off)
     float coop_bonus = 1.5f;         // score multiplier for answering a teammate's help call
     float fight_ratio = 0.8f;        // engage an enemy champion if our HP >= ratio * theirs
     float flee_frac = 0.5f;          // when losing a fight, flee below this HP fraction
     int build_variant = 0;           // index into builds
+    int threat_radius = 5;           // allies/enemies within this many tiles count toward local strength
+    float disengage_ratio = 0.0f;    // leave when ally HP nearby < ratio * enemy HP nearby (0 = off)
+    int disengage_min_dist = 4;      // ...but only while the nearest such enemy is at least this far
+    int join_radius = 0;             // walk to an enemy within this range that is fighting an ally (0 = off)
+    float join_ratio = 1.0f;         // ...if ally HP >= ratio * enemy HP around it
+    int place_locks = 1;             // 1: buy an altar lock at spawn and lock unlocked altars within 2 (ours stay usable)
+    int danger_avoid = 0;            // after dying (flee: half) on a camp group's way, skip it this many rounds (0 = off)
 };
 
 #if __has_include("params_gen.hpp")

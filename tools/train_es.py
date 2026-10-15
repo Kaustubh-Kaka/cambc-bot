@@ -9,6 +9,7 @@ deterministic, so a parameter vector always gets the same score and results are 
   python3 tools/train_es.py --gens 20 --tag es1
   python3 tools/train_es.py --gens 20 --tag es1 --resume         # continue from state.json
   python3 tools/train_es.py --eval-defaults                      # score the defaults only
+  python3 tools/train_es.py --tag es3 --resume --race 5 --opponents <hardest 5 first> <rest>
 
 Outputs under matches/es/<tag>/: log.jsonl (one line per generation), state.json (resume),
 best_params_gen.hpp (copy into bots/main-bot/src/ to adopt).
@@ -72,8 +73,15 @@ SPACE = [
     Spec("sim_dmg_fudge", 0.6, 2.0, 1.2043),
     Spec("coop_bonus", 1.0, 4.0, 2.1199),
     Spec("fight_ratio", 0.05, 1.6, 0.4),
-    Spec("flee_frac", 0.2, 0.8, 0.5426),
+    Spec("flee_frac", 0.0, 0.8, 0.5426),
     Spec("build_variant", 0, 3, 0, "choice"),
+    # es3 additions (default = off): estimator pack discount, threat-aware disengage, joining fights.
+    Spec("pack_discount", 0.3, 1.0, 1.0),
+    Spec("threat_radius", 3, 9, 5, "int"),
+    Spec("disengage_ratio", 0.0, 1.2, 0.0),
+    Spec("disengage_min_dist", 2, 7, 4, "int"),
+    Spec("join_radius", 0, 8, 0, "int"),
+    Spec("join_ratio", 0.5, 1.5, 1.0),
 ]
 
 
@@ -98,9 +106,12 @@ def key(p: dict) -> str:
 
 # ---------------------------------------------------------------- evaluation
 
+CAND_PREFIX = "cand"  # --cand-prefix: lets a second search run without clobbering bots/cand-*
+
+
 def prepare(k: int, p: dict) -> str:
-    """Write bots/cand-<k>/src = main-bot src + params header, then build. Returns bot name."""
-    name = f"cand-{k}"
+    """Write bots/<prefix>-<k>/src = main-bot src + params header, then build. Returns bot name."""
+    name = f"{CAND_PREFIX}-{k}"
     dst = ROOT / "bots" / name / "src"
     dst.mkdir(parents=True, exist_ok=True)
     for f in SRC.iterdir():
@@ -111,39 +122,73 @@ def prepare(k: int, p: dict) -> str:
     return name
 
 
-def fitness(games: list) -> dict:
+def opp_stats(games: list) -> dict:
     ok = [g for g in games if g.ok]
-    n = max(len(ok), 1)
-    win = sum(g.outcome == "win" for g in ok) / n
-    margin = sum(g.our_gems - g.opp_gems for g in ok) / n
+    return {"n": len(ok), "w": sum(g.outcome == "win" for g in ok),
+            "m": sum(g.our_gems - g.opp_gems for g in ok), "d": sum(g.our_deaths for g in ok),
+            "failed": len(games) - len(ok)}
+
+
+def combine(per_opp: dict, opps: list[str]) -> dict:
+    """Fitness over a subset of opponents from per-opponent totals."""
+    n = max(sum(per_opp[o]["n"] for o in opps), 1)
+    win = sum(per_opp[o]["w"] for o in opps) / n
+    margin = sum(per_opp[o]["m"] for o in opps) / n
     # Win rate dominates; margin (per 1000 gems) breaks ties and rewards near-misses.
     return {"fitness": win + 0.5 * margin / 1000.0, "win": win, "margin": margin,
-            "deaths": sum(g.our_deaths for g in ok) / n, "failed": len(games) - len(ok)}
+            "deaths": sum(per_opp[o]["d"] for o in opps) / n,
+            "failed": sum(per_opp[o]["failed"] for o in opps)}
 
 
-def evaluate(cands: list[dict], opponents: list[str], maps: list[str], tag: str, jobs: int,
-             cache: dict) -> list[dict]:
-    todo = [(i, p) for i, p in enumerate(cands) if key(p) not in cache]
-    results: dict[int, dict] = {}
-    if todo:
-        with ThreadPoolExecutor(max_workers=4) as pool:  # builds are mostly single-threaded
-            names = list(pool.map(lambda ip: prepare(ip[0], ip[1]), todo))
-        games = []
-        out = ROOT / "matches" / "es" / tag / "games"
-        for (i, _), name in zip(todo, names):
-            for opp in opponents:
-                for m in maps:
-                    for side in (0, 1):
-                        games.append((i, harness.Game(m, side, 0, out / f"c{i}-{opp}-{m}-s{side}"), name, opp))
-        with ThreadPoolExecutor(max_workers=jobs) as pool:
-            futures = [(i, pool.submit(harness.play, g, name, opp, None, None, 300, False))
-                       for i, g, name, opp in games]
-            per: dict[int, list] = {}
-            for i, f in futures:
-                per.setdefault(i, []).append(f.result())
-        for i, p in todo:
-            cache[key(p)] = fitness(per[i])
-    return [cache[key(p)] for p in cands]
+class Evaluator:
+    """Plays (candidate, opponent) pairs on demand; caches per-opponent results by parameter key.
+
+    Entries written before racing existed hold only the aggregate over the full opponent list;
+    they still answer full-list queries and are upgraded if a subset is ever needed.
+    """
+
+    def __init__(self, opponents: list[str], maps: list[str], tag: str, jobs: int, cache: dict):
+        self.opponents, self.maps, self.tag, self.jobs, self.cache = opponents, maps, tag, jobs, cache
+        self.games_played = 0
+
+    def known(self, p: dict, opps: list[str]) -> dict | None:
+        e = self.cache.get(key(p))
+        if not e:
+            return None
+        per = e.get("per_opp", {})
+        if all(o in per for o in opps):
+            return combine(per, opps)
+        if "per_opp" not in e and "fitness" in e and sorted(opps) == sorted(self.opponents):
+            return e
+        return None
+
+    def run(self, cands: list[dict], opps: list[str]) -> list[dict]:
+        """Make sure every candidate has results against opps; return fitness over opps."""
+        need = []
+        for i, p in enumerate(cands):
+            if self.known(p, opps) is None:
+                per = self.cache.get(key(p), {}).get("per_opp", {})
+                need.append((i, p, [o for o in opps if o not in per]))
+        if need:
+            with ThreadPoolExecutor(max_workers=4) as pool:  # builds are mostly single-threaded
+                names = list(pool.map(lambda t: prepare(t[0], t[1]), need))
+            out = ROOT / "matches" / "es" / self.tag / "games"
+            games = [(i, opp, harness.Game(m, side, 0, out / f"c{i}-{opp}-{m}-s{side}"), name)
+                     for (i, _, missing), name in zip(need, names)
+                     for opp in missing for m in self.maps for side in (0, 1)]
+            self.games_played += len(games)
+            with ThreadPoolExecutor(max_workers=self.jobs) as pool:
+                futures = [(i, opp, pool.submit(harness.play, g, name, opp, None, None, 300, False))
+                           for i, opp, g, name in games]
+                per: dict = {}
+                for i, opp, f in futures:
+                    per.setdefault((i, opp), []).append(f.result())
+            for i, p, missing in need:
+                e = self.cache.setdefault(key(p), {})
+                if "per_opp" not in e:
+                    e.clear()  # legacy aggregate-only entry: replaced by per-opponent data
+                e.setdefault("per_opp", {}).update({o: opp_stats(per[(i, o)]) for o in missing})
+        return [self.known(p, opps) for p in cands]
 
 
 # ---------------------------------------------------------------- separable CMA-ES
@@ -218,8 +263,16 @@ def main() -> None:
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--patience", type=int, default=5, help="stop after this many generations without a new best")
     ap.add_argument("--eval-defaults", action="store_true")
+    ap.add_argument("--cand-prefix", default="cand", help="candidate bot dir prefix (bots/<prefix>-k)")
+    ap.add_argument("--race", type=int, default=0,
+                    help="racing: number of leading --opponents in stage 1 (0 = off)")
+    ap.add_argument("--race-top", type=int, default=3, help="racing: always fully evaluate this many per gen")
+    ap.add_argument("--race-delta", type=float, default=0.03,
+                    help="racing: also fully evaluate candidates within this of the best's stage-1 fitness")
     args = ap.parse_args()
 
+    global CAND_PREFIX
+    CAND_PREFIX = args.cand_prefix
     maps = args.maps or sorted(p.stem for p in (ROOT / "maps").glob("*.map26a"))
     out = ROOT / "matches" / "es" / args.tag
     out.mkdir(parents=True, exist_ok=True)
@@ -229,35 +282,64 @@ def main() -> None:
     cache_path = out / "cache.json"
     cache = json.loads(cache_path.read_text()) if cache_path.exists() else {}
     defaults = {s.name: s.default for s in SPACE}
+    ev = Evaluator(args.opponents, maps, args.tag, args.jobs, cache)
 
     if args.eval_defaults:
-        r = evaluate([defaults], args.opponents, maps, args.tag, args.jobs, cache)[0]
+        r = ev.run([defaults], args.opponents)[0]
         cache_path.write_text(json.dumps(cache))
         print(json.dumps(r))
         return
 
     es = SepCMA([s.encode(s.default) for s in SPACE], args.sigma, args.lam, args.seed)
     state_path = out / "state.json"
-    best = {"fitness": -1e9}
+    stale = 0
     if args.resume and state_path.exists():
         st = json.loads(state_path.read_text())
         es.load(st["es"])
         best = st["best"]
+        stale = st.get("stale", 0)
+        if "rng" in st:
+            es.rng.setstate((st["rng"][0], tuple(st["rng"][1]), st["rng"][2]))
+        else:  # state from before the RNG was saved: don't replay generation 1's samples
+            es.rng.seed(args.seed * 1000 + es.gen)
+        print(f"resumed at gen {es.gen}, best {best['fitness']:.3f}", flush=True)
     else:
-        r = evaluate([defaults], args.opponents, maps, args.tag, args.jobs, cache)[0]
+        r = ev.run([defaults], args.opponents)[0]
         best = {**r, "params": defaults}
         print(f"defaults: fitness {r['fitness']:.3f} win {r['win']:.2f} margin {r['margin']:+.0f}", flush=True)
 
-    stale = 0
+    # Racing: stage 1 = the first --race opponents (put the hardest first). Only the generation's
+    # top --race-top candidates, or those within --race-delta of the best's stage-1 score, play the
+    # rest. Stopped candidates are ranked by stage-1 score plus the generation's mean full-minus-
+    # stage-1 offset; only fully evaluated candidates can become the best.
+    s1 = args.opponents[:args.race] if 0 < args.race < len(args.opponents) else args.opponents
+    s2 = [o for o in args.opponents if o not in s1]
+    if s2:
+        print(f"racing: stage 1 {s1}, stage 2 {s2}", flush=True)
+
     with open(out / "log.jsonl", "a") as log:
         for _ in range(args.gens):
             t0 = time.time()
+            ev.games_played = 0
             xs, zs = es.ask()
             cands = [decode(x) for x in xs]
-            res = evaluate(cands, args.opponents, maps, args.tag, args.jobs, cache)
-            scores = [r["fitness"] for r in res]
+            if s2:
+                r1 = ev.run(cands, s1)
+                best_s1 = ev.run([best["params"]], s1)[0]["fitness"]
+                sc1 = [r["fitness"] for r in r1]
+                order = sorted(range(len(cands)), key=lambda j: -sc1[j])
+                promoted = sorted({j for rank, j in enumerate(order)
+                                   if rank < args.race_top or sc1[j] >= best_s1 - args.race_delta})
+                full = dict(zip(promoted, ev.run([cands[j] for j in promoted], args.opponents)))
+                offset = sum(full[j]["fitness"] - sc1[j] for j in promoted) / len(promoted)
+                scores = [full[j]["fitness"] if j in full else sc1[j] + offset for j in range(len(cands))]
+                res = [full.get(j, {**r1[j], "stage1_only": True}) for j in range(len(cands))]
+            else:
+                promoted = list(range(len(cands)))
+                res = ev.run(cands, args.opponents)
+                scores = [r["fitness"] for r in res]
             es.tell(zs, scores)
-            i = max(range(len(res)), key=lambda j: scores[j])
+            i = max(promoted, key=lambda j: scores[j])
             if scores[i] > best["fitness"] + 1e-6:
                 best = {**res[i], "params": cands[i]}
                 (out / "best_params_gen.hpp").write_text(params_header(cands[i]))
@@ -267,14 +349,17 @@ def main() -> None:
             mean_p = decode(es.mean)
             rec = {"gen": es.gen, "sigma": es.sigma, "gen_best": res[i], "gen_best_params": cands[i],
                    "gen_mean_fitness": sum(scores) / len(scores), "best": best, "mean_params": mean_p,
-                   "seconds": time.time() - t0}
+                   "promoted": len(promoted), "games": ev.games_played, "seconds": time.time() - t0}
             log.write(json.dumps(rec) + "\n")
             log.flush()
-            state_path.write_text(json.dumps({"es": es.state(), "best": best}))
+            rng = es.rng.getstate()
+            state_path.write_text(json.dumps({"es": es.state(), "best": best, "stale": stale,
+                                              "rng": [rng[0], list(rng[1]), rng[2]]}))
             cache_path.write_text(json.dumps(cache))
             print(f"gen {es.gen:>2}  sigma {es.sigma:.3f}  gen-best {scores[i]:.3f} "
                   f"(win {res[i]['win']:.2f} margin {res[i]['margin']:+.0f})  "
-                  f"best {best['fitness']:.3f}  {time.time() - t0:.0f}s", flush=True)
+                  f"best {best['fitness']:.3f}  full {len(promoted)}/{len(cands)}  "
+                  f"{ev.games_played} games  {time.time() - t0:.0f}s", flush=True)
             if stale >= args.patience:
                 print(f"no new best for {stale} generations: stopping early", flush=True)
                 break
