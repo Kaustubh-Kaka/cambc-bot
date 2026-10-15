@@ -21,7 +21,10 @@ python3 tools/pool_maps.py <bot> .. --opp <opp> ..   # per-map breakdown of fini
 python3 tools/deaths.py <match-tag> ..                # classify deaths from death/pre telemetry
 python3 tools/platform_games.py --classify replays/real  # platform downloads: extract, decode, one line per match
 python3 tools/replay_stats.py <dir|replay>            # decode any replay: winner, scores, both drafts, score timeline (needs node)
-python3 tools/train_es.py --tag <t> [--resume] [--race 5 --opponents <hardest first> ..]  # CMA-ES over cfg::Params; --race = early rejection, --cand-prefix for a 2nd concurrent run
+python3 tools/train_es.py --tag <t> [--resume] [--race 5 --opponents <hardest first> ..]  # CMA-ES over cfg::Params; --race = early rejection, --cand-prefix for a 2nd concurrent run, --space pvp = PvP knobs only
+python3 tools/leave_fit.py data|fit --tag <t>          # learned leave/stay rule: exploration data, then ridge fit (STRATEGY 7h)
+python3 tools/map_variants.py --n 20                  # near-copies of each map (engine MapBuilder via node) -> maps_var/
+~/miniconda3/envs/battlecode/bin/python tools/map_tune.py --tag <t> [--maps ..shard] [--resume]  # per-map CMA-ES on variants (racing, per-map patience) -> map_table_gen.hpp; --merge <tags> joins shards (STRATEGY 7i)
 python3 tools/roster_check.py                         # per-champion competency check
 python3 tools/roster_data.py --decks N [--shard i/n]  # random-deck dataset for the draft model
 python3 tools/round2_decks.py                         # focused decks from a fitted model -> roster_data --decks-file
@@ -42,11 +45,12 @@ Results go to `matches/<tag>/` (results.csv, telemetry.jsonl, replay zips). Ther
   - `params_gen.hpp` (from train_es)
   - `deck_gen.hpp` (from roster tools)
   - `draft_model_gen.hpp` (from fit_draft, used by the model-driven `draft.hpp`)
+  - `map_table_gen.hpp` (from map_tune: per-map param overrides and decks, selected at runtime by `mapcache::Cache::id()`; `cfg::P` is mutable)
 - **Telemetry:** lines of the form `T|round|champion|event|k=v ...` on stdout. They are stored inside the replay zip, padded with NUL bytes, and parsed by `harness.read_stdout`.
 
 ## Bot directories
-- `main-bot`: the working copy, currently main-v7 plus experiments that are switched off by default in config.hpp (`join_radius`, `danger_avoid`, `stuck_reset`, `pack_discount`).
-- `main-vN`: frozen baselines; **main-v7 is the latest** (build 8 + leave-before-contact; not yet submitted. The platform runs main-v5 as version 2). **Every candidate must beat the latest one** (and be checked on maps held out of training) before adoption. Then freeze it as the next `main-vN`.
+- `main-bot`: the working copy, currently main-v8 plus experiments that are switched off by default in config.hpp (`join_radius`, `danger_avoid`, `stuck_reset`, `leave_mode`, `pack_discount`).
+- `main-vN`: frozen baselines; **main-v8 is the latest** (main-v7 + per-map table for 6 maps; submitted as platform version 4; main-v7 = version 3). **Every candidate must beat the latest one** (and be checked on maps held out of training) before adoption. Then freeze it as the next `main-vN`.
 - `main-dev`: unmerged work (model-driven draft, PvP retreat/targeting, Willow heal). See STRATEGY.md for status.
 - `d-tsr`: a sparring deck. `opp-*`: evaluation-pool opponents (keep them fixed so pool scores stay comparable). `opp-locker` places altar locks, a platform tactic that main-v3 couldn't handle. `opp-hunter` chases champions. `opp-meta1` and `opp-meta2` are v5 code plus hunting, with platform meta decks; they are the closest local stand-in for platform opponents (pass them with `--pool`).
 - `cand-*`, `rd-*`, `roster-*`, `lomo-*`, `dev-*`: generated and disposable.
@@ -64,5 +68,5 @@ Results go to `matches/<tag>/` (results.csv, telemetry.jsonl, replay zips). Ther
 - **Matches are deterministic.** One (map, side) pair is one sample; repeats add nothing.
 - **Altar locks decide platform games.** Opponents lock altars; you must `attack()` an enemy lock (3 hits) rather than skip the altar. Placing our own lock first denies theirs (one lock per altar). Keep `opp-locker` in every evaluation.
 - **The local pool is not the platform.** Real opponents favour Ryth (39/45 games), Varg, Ren, Vendetta and Stellar and fight harder than our bots. Confirm results on platform replays (`platform_games.py --classify`).
-- **Python:** the tools are standard-library only (plain `python3`, so the Windows laptop and a teammate can run them). `draft_ml.py` needs numpy and sklearn from the conda env `battlecode`. Replay decoding needs `node`.
+- **Python:** well-known libraries (numpy, scikit-learn) are fine. Prioritise execution speed, but avoid obscure libraries. Tools that need them run with the conda env `battlecode` (`~/miniconda3/envs/battlecode/bin/python`), never a venv. The older tools are standard-library only and run with plain `python3`. Replay decoding and map variants need `node`.
 - **Don't edit `bots/main-bot/src` while `train_es.py` or `roster_data.py` is running.** They copy it for every batch. Use `bots/main-dev` instead.

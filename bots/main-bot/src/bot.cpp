@@ -39,7 +39,7 @@ struct Seen {
         cambc::vision::visible_tiles_into(visible);
         cambc::vision::camp_tiles_into(camp_tiles);
         enemies = cambc::vision::champions(team::enemy);
-        if (cfg::P.join_radius > 0 || cfg::P.disengage_ratio > 0) allies = cambc::vision::champions(team::ally);
+        if (cfg::P.join_radius > 0 || cfg::P.disengage_ratio > 0 || cfg::P.leave_mode > 0) allies = cambc::vision::champions(team::ally);
         width = cambc::map::width();
         vis.resize(cambc::bitboard::linear_buffer_size());
         camp.resize(vis.size());
@@ -196,6 +196,9 @@ bool at_spawn() { return mapcache::get().ally_spawn.is_set(cambc::self().positio
 
 void Bot::init() {
     auto& map = mapcache::get();
+    const std::uint32_t id = map.id();
+    cfg::select_map(id);
+    tel::emit("mapid", "id", id, "table", cfg::map_entry(id) != nullptr);
     empty_until.assign(map.groups.size(), 0);
     avoid_until.assign(map.groups.size(), 0);
     state_checked.assign(map.groups.size(), -100);
@@ -353,6 +356,8 @@ bool Bot::fight_champions_inner() {
     const bool can_finish = best && best->health() <= me.strength() * 2 + me.focus() * 2;
     // Outmatched locally (counting every ally and enemy nearby, not just the weakest enemy): leave
     // now, at any HP, unless a kill is available this turn. Also covers farming with enemies close.
+    // leave_mode adds an encounter-level leave decision on top of this rule.
+    if (cfg::P.leave_mode > 0 && leave_decision(can_finish)) return true;
     if (cfg::P.disengage_ratio > 0 && !can_finish) {
         const int r = cfg::P.threat_radius;
         float ehp = 0, ahp = 0;
@@ -427,6 +432,73 @@ bool Bot::fight_champions_inner() {
     tel::phase = "pvp";
     strike(*best, false, best->strength());
     return !me.can_attack();
+}
+
+// Leave-or-stay at encounter level. Features (all O(1) in scale, order fixed: leave_fit.py mirrors it):
+//  0 bias  1 hp_frac  2 strength share (ally hp*dmg / (ally + enemy))  3 enemies  4 allies (incl. me)
+//  5 nearest enemy / radius  6 bag / 20  7 engaged on a camp  8 round / 1000
+//  9 turns we survive focused (/10, cap 3)  10 turns to kill them all (/10, cap 3)  11 path to spawn / 20
+bool Bot::leave_decision(bool can_finish) {
+    auto& me = cambc::self();
+    const int now = int(cambc::round_number());
+    const int r = cfg::P.threat_radius;
+    const vec2 p = me.position();
+    float ehp = 0, edmg = 0, ahp = me.health(), admg = me.strength() + me.focus();
+    int ne = 0, na = 1, nearest = 99;
+    for (const auto& e : S().enemies) {
+        if (!e.is_visible() || !e.is_alive()) continue;
+        const int d = dist(p, e.position());
+        if (d > r) continue;
+        ++ne;
+        ehp += e.health();
+        edmg += e.strength() + e.focus();
+        nearest = std::min(nearest, d);
+    }
+    if (ne == 0) {
+        if (now - last_enemy_round > 3) { enc_active = false; enc_n = 0; }
+        leave_until = -1;
+        return false;
+    }
+    last_enemy_round = now;
+    if (!enc_active || ne > enc_n) {
+        enc_active = true;
+        enc_n = ne;
+        for (const auto& a : S().allies)
+            if (a.is_visible() && a.is_alive() && !(a.position() == p) && dist(p, a.position()) <= r) {
+                ++na;
+                ahp += a.health();
+                admg += a.strength() + a.focus();
+            }
+        const float ours = ahp * admg, theirs = ehp * edmg;
+        const std::array<float, 12> f{1.0f, me.health() / me.max_health(), ours / std::max(ours + theirs, 1.0f),
+            float(ne), float(na), float(nearest) / float(r), float(me.gem_count()) / 20.0f,
+            engage_round >= 0 ? 1.0f : 0.0f, float(now) / 1000.0f,
+            std::min(3.0f, me.health() / std::max(edmg, 1.0f) / 10.0f),
+            std::min(3.0f, ehp / std::max(admg, 1.0f) / 10.0f),
+            float(mapcache::get().spawn_field().get(p)) / 20.0f};
+        bool leave;
+        if (cfg::P.leave_mode == 2) {
+            std::uint64_t h = (std::uint64_t(cfg::P.leave_seed) << 40) ^ (std::uint64_t(now) << 8) ^ std::uint64_t(my_slot + 1);
+            h += 0x9e3779b97f4a7c15ull; h = (h ^ (h >> 30)) * 0xbf58476d1ce4e5b9ull;
+            h = (h ^ (h >> 27)) * 0x94d049bb133111ebull; h ^= h >> 31;
+            leave = float(h >> 40) / float(1u << 24) < cfg::P.leave_explore;
+        } else {
+            float score = 0;
+            for (std::size_t i = 0; i < f.size(); ++i) score += cfg::P.leave_w[i] * f[i];
+            leave = score > 0;
+        }
+        auto m = [&](int i) { return int(f[i] * 1000.0f); };  // telemetry prints integers: features x1000
+        tel::emit("ctx", "a", int(leave), "f1", m(1), "f2", m(2), "f3", m(3), "f4", m(4), "f5", m(5), "f6", m(6),
+            "f7", m(7), "f8", m(8), "f9", m(9), "f10", m(10), "f11", m(11), "bag", me.gem_count());
+        leave_until = leave ? now + cfg::P.leave_commit : -1;
+    }
+    if (now >= leave_until || can_finish) return false;
+    tel::phase = "leave";
+    if (target >= 0) { avoid_until[target] = now + 20; claim(-1); }
+    target = -1;
+    engage_round = -1;
+    mapcache::step_along(mapcache::get().spawn_field());
+    return true;
 }
 
 bool Bot::bank_gems(bool force) {

@@ -7,6 +7,7 @@
 // da/de = path distance from our/enemy spawn. tools/roster_data.py turns these into features.
 #include <cambc.h>
 #include <algorithm>
+#include <span>
 #include <string_view>
 #include "config.hpp"
 #include "log.hpp"
@@ -69,7 +70,10 @@ inline void play_draft() {
             return;
         }
     };
-    if (cambc::draft::team_size() == 3) pick_from(cfg::deck3);
+    // First draft turn has 10x fuel: building the map cache (~100k) for the per-map deck is safe there.
+    static const cfg::MapEntry* entry = cfg::map_entry(mapcache::get().id());
+    if (entry && entry->deck_n > 0) pick_from(std::span(entry->deck.data(), std::size_t(entry->deck_n)));
+    else if (cambc::draft::team_size() == 3) pick_from(cfg::deck3);
     else pick_from(cfg::deck);
     if (!logged) {
         logged = true;  // set first: an exception must not retry this on later (100k) draft turns

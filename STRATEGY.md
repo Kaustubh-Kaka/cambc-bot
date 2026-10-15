@@ -185,14 +185,14 @@ Record the answers in `SUMMARY.md`. Several tactics depend on them.
 
 ## 4. Implementation roadmap
 
-> **Current status (2026-10-15, evening)**
-> - **Latest bot:** `main-v7` = main-v5 + build_variant 8 (main-v6) + leave-before-contact on (`disengage_ratio 0.6`, `disengage_min_dist 3`). **Not submitted yet.** The platform has main-v5 as **version 2** (version 1 was main-v3).
->   - Deck: Tavi, Stellar, Ryth, Prism, Varg; 3-champion maps take Tavi, Stellar, Ryth (`cfg::deck3` exists but defaults to the main deck). Params: es1 + the overrides above in `params_gen.hpp`.
->   - Altar locks: it attacks enemy locks (`bank_gems`) and places its own (`place_locks = 1` default).
-> - **`bots/main-bot` = main-v7 plus switched-off experiments:** `join_radius`, `danger_avoid`, `stuck_reset` (0 = off), and `pack_discount` (1 = off).
-> - **Platform:** v5 16/20, v3 11/40. Workflow: user drops downloads in `replays/real/gameN/`, then run `python3 tools/platform_games.py --classify replays/real` (needs node). One line per match with the real score, opponent draft and map; results in `replays/real/extracted/summary.json`.
-> - **Evaluation:** `tools/pool_eval.py` (14 opponents, 252 games), plus the meta bots `opp-meta1` and `opp-meta2` via `--pool`. Meta pool: `--pool opp-meta1 opp-meta2 opp-hunter opp-locker main-v4 main-v5` (108 games). Scores in 7g.
-> - **Next:** see the end of 7g.
+> **Current status (2026-10-15, night)**
+> - **Latest bot:** `main-v8` = main-v7 + per-map table (`map_table_gen.hpp` from map_tune mt1: corners, elkring, expanse, interlock, monolith, rows). **Submitted as platform version 4.** Versions so far: 1 = main-v3, 2 = main-v5, 3 = main-v7, 4 = main-v8.
+>   - Generic deck: Tavi, Stellar, Ryth, Prism, Varg (per-map decks on expanse and rows). Params: es1 + build 8 + disengage 0.6 / min dist 3, then per-map overrides.
+>   - Altar locks: attacks enemy locks and places its own.
+> - **`bots/main-bot` = main-v8 plus switched-off experiments:** `join_radius`, `danger_avoid`, `stuck_reset`, `leave_mode` (0 = off), and `pack_discount` (1 = off).
+> - **Platform:** v5 16/20 early, then 4 losses in a row as Elo rose (games 14–24 not yet downloaded). `platform_games.py` tags v8 games by their `mapid` lines and v7 games from game25 or a `disengage` event.
+> - **Evaluation:** `pool_eval.py` with `--pool` = the 14 + opp-meta1/2 + main-v5/v6 (324 games): main-v8 308, main-v7 274. Per-map search: `tools/map_tune.py` (7i).
+> - **Next ideas (ranked, not started):** score-aware play, carrier hunting (a kill takes the bag + 50g; an enemy's gem_count is visible), wards for early warning, learning from the strong teams' replays, a refreshed opponent pool, and a trio search on 3-champion maps.
 
 | Milestone | Deliverable | Exit criterion |
 |---|---|---|
@@ -469,10 +469,66 @@ What M1 added:
      - A two-pass altar choice (unlocked first) would rarely trigger, because two altars are seldom in range at once.
      - The rows co-op rework is a large job.
    - **Next:**
-     1. Submit main-v7 when the user approves, then collect platform games and compare with v5's 16/20.
+     1. ✅ main-v7 submitted (platform version 3). Collect its games (game25+) and compare with v5's 16/20.
      2. Add opp-meta1/2 to `POOL` (this breaks comparability with older pool scores, so re-score main-v5..v7).
      3. Maybe a short racing ES over the PvP parameters (`disengage_*`, `threat_radius`, `fight_ratio`, `flee_frac`, `build_variant`) with the meta bots as the hardest stage-1 opponents.
      4. Rebuild opp-meta bots from v7 code, since the pool should keep up with the platform.
+7h. **Learned leave/stay rule and PvP ES (2026-10-15):**
+   - **Change 1: offline-fitted leave rule. Built, no gain over v7.**
+     - New `Params` keys: `leave_mode` (0 off, 1 linear score, 2 random exploration), `leave_explore`, `leave_seed`, `leave_commit` (6 turns), and `leave_w[12]`.
+     - `Bot::leave_decision`: at each decision point (an enemy enters `threat_radius`, or more enemies arrive), log a `ctx` line with 11 features ×1000 and the action. Leave for `leave_commit` turns if `w·f > 0`.
+     - The features are: hp fraction, strength share (ally hp×dmg vs enemy), enemy count, ally count, nearest/r, bag/20, engaged on a camp, round/1000, turns to die, turns to kill, path to spawn.
+     - `tools/leave_fit.py data` runs the exploration bots (`bots/dev-lx<seed>`) against 9 opponents and labels each decision with the next 25 rounds (gems picked up, death, bag lost). `fit` regresses R = gained − died×(lost + death_cost) on [f, a·f]. Because a was a coin flip, the a·f weights are the advantage of leaving. It also prints a CV check split by game.
+     - **lx1** (the leave rule *replaced* disengage), 648 games, 34k decisions:
+       - Offline the policy looked good: CV reward 6.8 vs always-stay 5.7 and always-leave 2.6. It leaves when carrying gems, when not engaged on a camp, early in the game, and when outnumbered.
+       - **In real games it was worse:** dev-L0/20/40/80 scored 85–89/126 against main-v7's 98 (meta pool + v6), about v6 level.
+     - **lx2** (the rule *added* to v7's disengage): the CV policy reward is no better than always-stay (7.9 vs 8.3 at death_cost 0, 5.3 vs 5.5 at 20, 2.8 vs 2.6 at 40). **v7's disengage rule already captures what this linear feature set can learn** from a 25-round local reward.
+     - The code stays, off by default (`leave_mode = 0`; main-bot = v7 behaviour). Possible fixes: a reward that counts team outcome and kills (no kill telemetry yet), per-turn rather than per-encounter decisions, a non-linear model.
+   - **Change 2: ES over the PvP parameters (done, no gain).**
+     - `train_es.py --space pvp` searches 11 knobs, with defaults = v7: fight_ratio, flee_frac, retreat_frac, recall_frac, bag_cap, bank_detour, threat_radius, disengage_ratio, disengage_min_dist, join_radius, join_ratio. Every other key comes from main-bot's `params_gen.hpp` (`base_lines()`), so build 8 stays fixed.
+     - Command: `python3 tools/train_es.py --tag es-pvp1 --space pvp --gens 15 --patience 5 --sigma 0.15 --race 3 --opponents opp-meta2 opp-meta1 main-v6 main-v5 opp-hunter opp-locker main-v4`. Log in `matches/es-pvp1.out`, results in `matches/es/es-pvp1/`.
+     - **Result: not adopted.** It stopped at gen 6 on patience. Its best (0.965 vs v7's 0.933 on the training pool) has fight_ratio 0.31, flee_frac 0.77, retreat 0.19, recall 0.62, bag_cap 14, bank_detour 1, disengage_ratio 0.50, min_dist 4.
+     - Full pool + meta + v5/v6 (out of 324): dev-pvp 276 (+480, 5.3 deaths) vs main-v7 274 (+490, 4.1), and 31 vs 33 against meta1+meta2. That is noise, with more deaths. **The PvP parameters are saturated around v7.** Further gains need new behaviour (score awareness, carrier hunting, wards), not re-tuning.
+7i. **Per-map optimisation with generated map variants (2026-10-15):**
+   - **Why:** the platform map pool is fixed (`cambc maps`), so a deck or parameter set only needs to work on its own map. Earlier draft work judged map-conditioned choices by leave-one-map-out CV, which is the wrong test for fixed maps. One (map, side, opponent) game is a single deterministic sample, so per-map tuning on originals alone would fit exact trajectories.
+   - **Map variants:**
+     - The engine wasm exports a full `MapBuilder_*` API: FromFileBytes, Add/Remove Wall/Bush/Hole/Altar, AddCamp, VerifyIntegrity, Encode. Edits are mirrored by the builder according to the map's symmetry. `GetCamp` takes a handle from `GetCampHandle(h, i)`.
+     - `tools/map_variants.js` (node) applies about 4 random edits per variant (bush add/blob/remove, wall add/remove) at least 3 tiles from camps, altars and spawns, verified by the engine. `tools/map_variants.py --n 20` writes `maps_var/<map>/<map>-vNN.map26a` (deterministic from `--seed`, gitignored). `cambc run --map <path>` plays them.
+     - **Check:** v7 vs opp-meta2, original vs 20 variants per map (win%, margin mean±sd). Means match the originals on every map: collision +768 / +811±110, corners +569 / +510±305, expanse +76 / +86±212, rows −72 / −22±182, and so on. Variants keep a map's character but give a spread of outcomes, so a variant-averaged score measures the map rather than one replay.
+   - **Per-map table in the bot** (merged into main-bot; with no `map_table_gen.hpp` it plays identically to v7: 9/18, margin +0 mirror):
+     - `mapcache::Cache::id()` is an FNV-1a hash of size, altars and camp tiles. It is identical across a map's variants and distinct across the 9 maps (ids in `tools/map_tune.py MAP_IDS`), and logged as `mapid` telemetry.
+     - `cfg::P` is now a mutable `inline Params` initialised from `params_gen.hpp` (wrapped in `cfg::gen`). `cfg::select_map(id)` applies the `map_table_gen.hpp` entry (an override lambda) in `Bot::init`. The draft picks from the entry's deck (the first draft turn has 10× fuel for the map cache).
+     - Unknown maps keep the generic params and deck, so a pool change can't break the bot.
+   - **`tools/map_tune.py`** (numpy, conda env):
+     - Runs one SepCMA per map in lockstep. Candidate k of every map is packed into one bot `bots/mt-<k>` via the map table, so a generation costs lam builds rather than lam × 9.
+     - Space: deck (6 options, incl. the meta decks), build (8/4/7/0), bag_cap, bank_detour, coop_bonus, recall_frac, retreat_frac, fight_ratio, flee_frac, threat_radius, disengage_ratio. Defaults are read from main-bot `params_gen.hpp`.
+     - Train: variants v00–v07 × opp-meta2, opp-meta1, main-v6 × 2 sides (48 games per candidate per map). Validation: variants v08–v15 plus the original × opp-meta2, opp-hunter, main-v5, opp-locker. A map's best is accepted only if its validation fitness beats the defaults by `--accept-delta` 0.03.
+     - Output: `matches/maptune/<tag>/map_table_gen.hpp`, plus best.json.
+     - **mt1 run:** 10 generations (stopped by the user on a plateau). About 14 min per generation: ~3,500 games at ~6 games/s on 8 cores. The earlier 50 games/s estimate was wrong.
+       - Training best vs defaults: rows 0.55→1.13, expanse 0.59→1.03, collision 1.12→1.34, elkring 1.01→1.20, interlock 0.99→1.16, corners 1.12→1.34, packs 0.98→1.16, monolith 0.95→1.11, lanes 0.99→1.10.
+       - These are the max over candidates on the same 48 games, so they are optimistic. Validation decides.
+       - Resume: `--resume --gens N`. State backups: state-gen10.json and cache-gen10.json; the new version's game cache is games.json.
+     - **mt1 validation** (held-out variants v08–v15 + original × opp-meta2, opp-hunter, main-v5, opp-locker; accept if > default + 0.03):
+
+       | Map | Tuned | Default | Verdict | Main changes |
+       |---|---|---|---|---|
+       | rows | 1.01 | 0.39 | **accept** | meta2 deck, build 4, bag_cap 60, threat_radius 9 |
+       | expanse | 0.97 | 0.53 | **accept** | Varg-first deck, flee 0.8 |
+       | monolith | 1.13 | 0.97 | **accept** | |
+       | interlock | 1.21 | 1.09 | **accept** | |
+       | corners | 1.37 | 1.28 | **accept** | |
+       | elkring | 1.29 | 1.21 | **accept** | |
+       | collision | 1.36 | 1.36 | reject (tie) | |
+       | packs | 1.06 | 1.15 | reject (worse) | |
+       | lanes | 0.80 | 0.95 | reject (worse) | |
+
+     - **main-v8 = main-v7 + mt1's map table (6 maps).** On the original maps, full pool + meta + v5/v6 (out of 324): **308 (+560, 4.0 deaths) vs main-v7's 274 (+490, 4.1).** Meta bots 36/36, v6 16/18, v5 18/18; head-to-head 11/18 vs v7. `mapid` telemetry confirms table=1 on exactly the 6 accepted maps. **Submitted as platform version 4.**
+     - **Speed-ups added after mt1:**
+       - Racing: stage 1 = `--race-variants 3` variants vs the first opponent for every candidate, and only the `--race-top 3` per map get the full 48 games. About 2.2× fewer games.
+       - A per-game cache, so stage-1 and validation games are reused.
+       - Per-map early stopping (`--patience 3`; a stopped map shows `*`).
+       - Skipping identical rebuilds.
+       - Sharding: disjoint `--maps` subsets per machine (or `--cand-prefix` on one machine), then `--tag X --merge A B`.
 8. **A stronger co-op protocol:** one rendezvous group per team (the lowest help-claimed id), with joiners committed until it is cleared. This is needed for rows-like maps.
 9. **Calibrate the estimator:** compare `cleared` telemetry (`hp_lost` vs `pred`) and fit `sim_dmg_fudge` per camp type.
 10. **Opponent pool:** partly done. `opp-locker` and `opp-hunter` exist, and every frozen `main-vN` is kept. Meta-deck bots `opp-meta1` and `opp-meta2` now exist (7g) but are not yet in `POOL`.

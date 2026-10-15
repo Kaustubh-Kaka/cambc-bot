@@ -79,6 +79,19 @@ struct Cache {
         to_group_lin.resize(groups.size());
     }
 
+    // Map identity for per-map tables: FNV-1a over size, altars and camp tiles (absolute coordinates,
+    // so both teams agree). Bush/wall edits (tools/map_variants.py) keep it, so variants share the id.
+    std::uint32_t id() const {
+        std::uint32_t h = 2166136261u;
+        auto mix = [&](int v) { h = (h ^ std::uint32_t(v & 0xffff)) * 16777619u; };
+        mix(width); mix(height);
+        std::vector<vec2> a = altars;
+        std::sort(a.begin(), a.end(), [](vec2 p, vec2 q) { return p.y != q.y ? p.y < q.y : p.x < q.x; });
+        for (auto p : a) { mix(p.x); mix(p.y); }
+        for (const auto& g : groups) for (auto t : g.tiles) { mix(t.x); mix(t.y); }
+        return h;
+    }
+
     static std::unique_ptr<cambc::distance_field> field_to(const cambc::bitboard& walls, const cambc::bitboard& roots) {
         auto field = std::make_unique<cambc::distance_field>();
         cambc::bitboard visited;

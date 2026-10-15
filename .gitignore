@@ -19,6 +19,7 @@ __pycache__/
 /bots/roster-*/
 /bots/lomo-*/
 /bots/dev-*/
+/bots/mt-*/
 
 # --- match output: replays and per-game dirs are huge (~0.5 GB) ---
 /replays/
@@ -35,3 +36,6 @@ __pycache__/
 
 # decoded-replay engine cache (tools/replay_stats.py)
 .cache/
+
+# generated map variants (tools/map_variants.py, deterministic from --seed)
+/maps_var/

@@ -2,6 +2,7 @@
 // Tunable knobs in one place. tools/ will later generate params_gen.hpp to override these.
 #include <cambc.h>
 #include <array>
+#include <cstdint>
 
 namespace cfg {
 
@@ -85,13 +86,50 @@ struct Params {
     float join_ratio = 1.0f;         // ...if ally HP >= ratio * enemy HP around it
     int place_locks = 1;             // 1: buy an altar lock at spawn and lock unlocked altars within 2 (ours stay usable)
     int danger_avoid = 0;            // after dying (flee: half) on a camp group's way, skip it this many rounds (0 = off)
+    // Encounter-level leave/stay decision, on top of the disengage rule. At each decision point (an enemy
+    // enters threat_radius, or more enemies arrive) features are logged as `ctx` telemetry and the bot
+    // leaves for leave_commit turns if the score w . features > 0 (mode 1) or with probability
+    // leave_explore (mode 2: data collection for tools/leave_fit.py). 0 = off.
+    int leave_mode = 0;
+    float leave_explore = 0.5f;
+    int leave_seed = 0;
+    int leave_commit = 6;
+    std::array<float, 12> leave_w{};  // feature order: see Bot::leave_features
 };
 
+namespace gen {
 #if __has_include("params_gen.hpp")
 #include "params_gen.hpp"            // defines: inline constexpr Params P = ...;
 #else
 inline constexpr Params P{};
 #endif
+}  // namespace gen
+
+// Live parameters: the generated defaults, then the per-map overrides once the map is known (select_map).
+inline Params P = gen::P;
+
+// Per-map overrides (tools/map_tune.py writes map_table_gen.hpp). id = mapcache::Cache::id().
+struct MapEntry {
+    std::uint32_t id;
+    void (*apply)(Params&);                      // parameter overrides for this map
+    std::array<cambc::champion_draft, 5> deck;   // draft preference on this map (deck_n entries used)
+    int deck_n;
+};
+#if __has_include("map_table_gen.hpp")
+#include "map_table_gen.hpp"         // defines: inline constexpr MapEntry map_table[] = {...};
+#else
+inline constexpr MapEntry map_table[] = {{0u, nullptr, {}, 0}};
+#endif
+
+inline const MapEntry* map_entry(std::uint32_t id) {
+    for (const auto& e : map_table)
+        if (e.id == id && e.id != 0u) return &e;
+    return nullptr;
+}
+
+inline void select_map(std::uint32_t id) {
+    if (const auto* e = map_entry(id); e && e->apply) e->apply(P);
+}
 
 inline const Build& build() { return builds[std::size_t(P.build_variant) % builds.size()]; }
 

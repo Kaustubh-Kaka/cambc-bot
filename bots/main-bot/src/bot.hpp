@@ -37,6 +37,11 @@ class Bot {
     int history_n = 0;
     void record_snapshot();
 
+    // Encounter leave/stay decisions (cfg::P.leave_mode).
+    bool enc_active = false;
+    int enc_n = 0, last_enemy_round = -100, leave_until = -1;
+    bool leave_decision(bool can_finish);
+
     // Economy.
     int shards_bought = 0;
 

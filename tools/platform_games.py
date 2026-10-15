@@ -20,6 +20,7 @@ import argparse
 import collections
 import glob
 import json
+import re
 import sys
 import zipfile
 from pathlib import Path
@@ -82,6 +83,9 @@ def map_of_replay(replay: Path, maps: dict) -> str:
     return next((m for m, mb in maps.items() if mb in b), "?")
 
 
+V7_FIRST_GAME = 25  # replays/real/game25+ were played by main-v7 (game1-24: v3/v5)
+
+
 def classify(root: Path) -> None:
     """One line per match. Uses the replay decoder (tools/replay_stats.py) for the real result and
     the opponent's draft, the embedded map for the map, and our stdout for lock-out gaps."""
@@ -109,8 +113,18 @@ def classify(root: Path) -> None:
         drafts = res.get("drafts", [[], []])
         won = res.get("winner") == us
         kind = "WIN" if won else ("LOSS-lockout" if gap > 200 else "LOSS")
-        # v3 deck: tavi stellar varg cassi ryth; v4/v5 deck: tavi stellar ryth prism varg (varg 5th).
-        version = "v3" if "varg" in drafts[ui][:3] else "v5"
+        # v3 deck: tavi stellar varg cassi ryth; v4/v5/v7 deck: tavi stellar ryth prism varg (varg 5th).
+        # v7 (platform version 3) has v5's deck; only it emits `disengage`, and its games start at game25.
+        srcs = json.loads((out / "index.json").read_text()).get(d.name, [])
+        first_game = min((int(m.group(1)) for s in srcs if (m := re.match(r"game(\d+)", s))), default=0)
+        if "varg" in drafts[ui][:3] and not any(p[3] == "mapid" for p in T):
+            version = "v3"
+        elif any(p[3] == "mapid" for p in T):  # only main-v8+ (platform version 4) logs the map id
+            version = "v8"
+        elif any(p[3] == "disengage" for p in T) or first_game >= V7_FIRST_GAME:
+            version = "v7"
+        else:
+            version = "v5"
         rows.append(dict(map=map_of_replay(d / "replay.repl26a", maps), result=kind, us=gems[ui],
                          them=gems[1 - ui], round=end, gap=gap, deaths=sum(p[3] == "death" for p in T),
                          version=version, opp="+".join(drafts[1 - ui]), id=d.name[:8],
