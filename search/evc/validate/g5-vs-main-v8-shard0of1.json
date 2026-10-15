@@ -1,0 +1,10327 @@
+{
+"candidate": "g5",
+"genome": {
+"ward_mode": 1,
+"ward_every": 2,
+"share_danger": 1,
+"danger_radius": 8,
+"danger_fresh": 4,
+"danger_min_enemies": 2,
+"danger_penalty": 0.7733,
+"danger_leave": 0,
+"danger_allies": 1,
+"fire_tribute": 0,
+"fire_margin": 0.9253,
+"fire_stun_ticks": 2,
+"aggro_redirect": 0,
+"aggro_min_str": 200.0,
+"endgame_bank": 1,
+"endgame_guard": 0,
+"hunt_bag": 12,
+"hunt_share": 0.6488,
+"hunt_hp": 0.5,
+"hunt_radius": 5,
+"disengage_min_dist": 2,
+"join_radius": 0,
+"join_ratio": 0.9867
+},
+"baseline": "main-v8",
+"rows": [
+{
+"map": "collision/collision-v14.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+1,
+690
+],
+"base": [
+1,
+642
+]
+},
+{
+"map": "collision/collision-v14.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+0,
+-544
+],
+"base": [
+0,
+-28
+]
+},
+{
+"map": "collision/collision-v14.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+1,
+596
+],
+"base": [
+1,
+394
+]
+},
+{
+"map": "collision/collision-v14.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+0,
+-600
+],
+"base": [
+0,
+-394
+]
+},
+{
+"map": "collision/collision-v14.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+1,
+596
+],
+"base": [
+1,
+394
+]
+},
+{
+"map": "collision/collision-v14.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+0,
+-600
+],
+"base": [
+0,
+-394
+]
+},
+{
+"map": "collision/collision-v14.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+1,
+1004
+],
+"base": [
+1,
+1018
+]
+},
+{
+"map": "collision/collision-v14.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+1,
+1022
+],
+"base": [
+1,
+1016
+]
+},
+{
+"map": "collision/collision-v14.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+1,
+630
+],
+"base": [
+1,
+876
+]
+},
+{
+"map": "collision/collision-v14.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+1,
+714
+],
+"base": [
+1,
+584
+]
+},
+{
+"map": "collision/collision-v14.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+1,
+870
+],
+"base": [
+1,
+656
+]
+},
+{
+"map": "collision/collision-v14.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+594
+],
+"base": [
+1,
+570
+]
+},
+{
+"map": "collision/collision-v14.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+1,
+742
+],
+"base": [
+1,
+734
+]
+},
+{
+"map": "collision/collision-v14.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+1,
+950
+],
+"base": [
+1,
+296
+]
+},
+{
+"map": "collision/collision-v14.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+1,
+966
+],
+"base": [
+1,
+1140
+]
+},
+{
+"map": "collision/collision-v14.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+1068
+],
+"base": [
+1,
+954
+]
+},
+{
+"map": "collision/collision-v14.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+1,
+764
+],
+"base": [
+1,
+826
+]
+},
+{
+"map": "collision/collision-v14.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+1,
+440
+],
+"base": [
+1,
+334
+]
+},
+{
+"map": "collision/collision-v14.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+0,
+-476
+],
+"base": [
+0,
+-360
+]
+},
+{
+"map": "collision/collision-v14.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+1,
+572
+],
+"base": [
+0,
+-144
+]
+},
+{
+"map": "collision/collision-v14.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+1,
+850
+],
+"base": [
+1,
+878
+]
+},
+{
+"map": "collision/collision-v14.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+1,
+688
+],
+"base": [
+1,
+884
+]
+},
+{
+"map": "collision/collision-v15.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+1,
+618
+],
+"base": [
+1,
+552
+]
+},
+{
+"map": "collision/collision-v15.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+0,
+-156
+],
+"base": [
+0,
+-130
+]
+},
+{
+"map": "collision/collision-v15.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+1,
+250
+],
+"base": [
+1,
+742
+]
+},
+{
+"map": "collision/collision-v15.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+0,
+-536
+],
+"base": [
+0,
+-742
+]
+},
+{
+"map": "collision/collision-v15.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+1,
+250
+],
+"base": [
+1,
+742
+]
+},
+{
+"map": "collision/collision-v15.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+0,
+-536
+],
+"base": [
+0,
+-742
+]
+},
+{
+"map": "collision/collision-v15.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+1,
+1018
+],
+"base": [
+1,
+1132
+]
+},
+{
+"map": "collision/collision-v15.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+1,
+988
+],
+"base": [
+1,
+1010
+]
+},
+{
+"map": "collision/collision-v15.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+1,
+550
+],
+"base": [
+1,
+882
+]
+},
+{
+"map": "collision/collision-v15.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+0,
+-270
+],
+"base": [
+1,
+496
+]
+},
+{
+"map": "collision/collision-v15.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+1,
+840
+],
+"base": [
+1,
+420
+]
+},
+{
+"map": "collision/collision-v15.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+566
+],
+"base": [
+1,
+592
+]
+},
+{
+"map": "collision/collision-v15.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+1,
+800
+],
+"base": [
+1,
+994
+]
+},
+{
+"map": "collision/collision-v15.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+1,
+922
+],
+"base": [
+0,
+-164
+]
+},
+{
+"map": "collision/collision-v15.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+1,
+974
+],
+"base": [
+1,
+896
+]
+},
+{
+"map": "collision/collision-v15.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+986
+],
+"base": [
+1,
+942
+]
+},
+{
+"map": "collision/collision-v15.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+1,
+752
+],
+"base": [
+1,
+950
+]
+},
+{
+"map": "collision/collision-v15.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+0,
+-112
+],
+"base": [
+1,
+312
+]
+},
+{
+"map": "collision/collision-v15.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+1,
+348
+],
+"base": [
+0,
+-106
+]
+},
+{
+"map": "collision/collision-v15.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+1,
+304
+],
+"base": [
+1,
+68
+]
+},
+{
+"map": "collision/collision-v15.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+1,
+752
+],
+"base": [
+1,
+478
+]
+},
+{
+"map": "collision/collision-v15.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+1,
+608
+],
+"base": [
+1,
+676
+]
+},
+{
+"map": "collision/collision-v16.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+1,
+740
+],
+"base": [
+1,
+642
+]
+},
+{
+"map": "collision/collision-v16.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+0,
+-544
+],
+"base": [
+0,
+-504
+]
+},
+{
+"map": "collision/collision-v16.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+1,
+416
+],
+"base": [
+1,
+466
+]
+},
+{
+"map": "collision/collision-v16.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+0,
+-586
+],
+"base": [
+0,
+-466
+]
+},
+{
+"map": "collision/collision-v16.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+1,
+416
+],
+"base": [
+1,
+466
+]
+},
+{
+"map": "collision/collision-v16.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+0,
+-586
+],
+"base": [
+0,
+-466
+]
+},
+{
+"map": "collision/collision-v16.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+1,
+1004
+],
+"base": [
+1,
+1018
+]
+},
+{
+"map": "collision/collision-v16.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+1,
+1022
+],
+"base": [
+1,
+1140
+]
+},
+{
+"map": "collision/collision-v16.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+1,
+666
+],
+"base": [
+1,
+906
+]
+},
+{
+"map": "collision/collision-v16.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+1,
+578
+],
+"base": [
+1,
+518
+]
+},
+{
+"map": "collision/collision-v16.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+1,
+1000
+],
+"base": [
+1,
+744
+]
+},
+{
+"map": "collision/collision-v16.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+578
+],
+"base": [
+1,
+598
+]
+},
+{
+"map": "collision/collision-v16.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+1,
+690
+],
+"base": [
+1,
+906
+]
+},
+{
+"map": "collision/collision-v16.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+1,
+790
+],
+"base": [
+1,
+700
+]
+},
+{
+"map": "collision/collision-v16.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+1,
+966
+],
+"base": [
+1,
+964
+]
+},
+{
+"map": "collision/collision-v16.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+1024
+],
+"base": [
+1,
+954
+]
+},
+{
+"map": "collision/collision-v16.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+1,
+800
+],
+"base": [
+1,
+582
+]
+},
+{
+"map": "collision/collision-v16.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+1,
+104
+],
+"base": [
+1,
+270
+]
+},
+{
+"map": "collision/collision-v16.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+0,
+-156
+],
+"base": [
+1,
+10
+]
+},
+{
+"map": "collision/collision-v16.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+1,
+112
+],
+"base": [
+1,
+124
+]
+},
+{
+"map": "collision/collision-v16.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+1,
+848
+],
+"base": [
+1,
+870
+]
+},
+{
+"map": "collision/collision-v16.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+1,
+638
+],
+"base": [
+1,
+770
+]
+},
+{
+"map": "maps/collision.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+1,
+740
+],
+"base": [
+1,
+642
+]
+},
+{
+"map": "maps/collision.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+0,
+-544
+],
+"base": [
+0,
+-504
+]
+},
+{
+"map": "maps/collision.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+1,
+416
+],
+"base": [
+1,
+466
+]
+},
+{
+"map": "maps/collision.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+0,
+-586
+],
+"base": [
+0,
+-466
+]
+},
+{
+"map": "maps/collision.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+1,
+416
+],
+"base": [
+1,
+466
+]
+},
+{
+"map": "maps/collision.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+0,
+-586
+],
+"base": [
+0,
+-466
+]
+},
+{
+"map": "maps/collision.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+1,
+1004
+],
+"base": [
+1,
+1018
+]
+},
+{
+"map": "maps/collision.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+1,
+1022
+],
+"base": [
+1,
+1140
+]
+},
+{
+"map": "maps/collision.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+1,
+666
+],
+"base": [
+1,
+906
+]
+},
+{
+"map": "maps/collision.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+1,
+578
+],
+"base": [
+1,
+358
+]
+},
+{
+"map": "maps/collision.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+1,
+1000
+],
+"base": [
+1,
+924
+]
+},
+{
+"map": "maps/collision.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+686
+],
+"base": [
+1,
+598
+]
+},
+{
+"map": "maps/collision.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+1,
+690
+],
+"base": [
+1,
+696
+]
+},
+{
+"map": "maps/collision.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+1,
+470
+],
+"base": [
+1,
+834
+]
+},
+{
+"map": "maps/collision.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+1,
+966
+],
+"base": [
+1,
+964
+]
+},
+{
+"map": "maps/collision.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+1024
+],
+"base": [
+1,
+954
+]
+},
+{
+"map": "maps/collision.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+1,
+800
+],
+"base": [
+1,
+582
+]
+},
+{
+"map": "maps/collision.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+1,
+88
+],
+"base": [
+1,
+270
+]
+},
+{
+"map": "maps/collision.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+0,
+-220
+],
+"base": [
+1,
+10
+]
+},
+{
+"map": "maps/collision.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+1,
+112
+],
+"base": [
+1,
+124
+]
+},
+{
+"map": "maps/collision.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+1,
+848
+],
+"base": [
+1,
+870
+]
+},
+{
+"map": "maps/collision.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+1,
+682
+],
+"base": [
+1,
+928
+]
+},
+{
+"map": "corners/corners-v14.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+0,
+-544
+],
+"base": [
+1,
+726
+]
+},
+{
+"map": "corners/corners-v14.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+1,
+314
+],
+"base": [
+1,
+518
+]
+},
+{
+"map": "corners/corners-v14.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+1,
+178
+],
+"base": [
+0,
+-398
+]
+},
+{
+"map": "corners/corners-v14.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+0,
+-266
+],
+"base": [
+0,
+-152
+]
+},
+{
+"map": "corners/corners-v14.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+0,
+-364
+],
+"base": [
+1,
+378
+]
+},
+{
+"map": "corners/corners-v14.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+0,
+-60
+],
+"base": [
+0,
+-378
+]
+},
+{
+"map": "corners/corners-v14.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+1,
+1004
+],
+"base": [
+1,
+1004
+]
+},
+{
+"map": "corners/corners-v14.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+1,
+1028
+],
+"base": [
+1,
+946
+]
+},
+{
+"map": "corners/corners-v14.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+0,
+-440
+],
+"base": [
+1,
+450
+]
+},
+{
+"map": "corners/corners-v14.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+1,
+302
+],
+"base": [
+1,
+876
+]
+},
+{
+"map": "corners/corners-v14.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+1,
+902
+],
+"base": [
+1,
+968
+]
+},
+{
+"map": "corners/corners-v14.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+702
+],
+"base": [
+1,
+524
+]
+},
+{
+"map": "corners/corners-v14.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+1,
+204
+],
+"base": [
+0,
+-378
+]
+},
+{
+"map": "corners/corners-v14.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+1,
+500
+],
+"base": [
+1,
+706
+]
+},
+{
+"map": "corners/corners-v14.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+1,
+866
+],
+"base": [
+1,
+854
+]
+},
+{
+"map": "corners/corners-v14.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+994
+],
+"base": [
+1,
+992
+]
+},
+{
+"map": "corners/corners-v14.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+1,
+590
+],
+"base": [
+0,
+-304
+]
+},
+{
+"map": "corners/corners-v14.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+0,
+-712
+],
+"base": [
+0,
+-372
+]
+},
+{
+"map": "corners/corners-v14.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+1,
+584
+],
+"base": [
+1,
+630
+]
+},
+{
+"map": "corners/corners-v14.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+1,
+736
+],
+"base": [
+0,
+-238
+]
+},
+{
+"map": "corners/corners-v14.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+1,
+750
+],
+"base": [
+1,
+790
+]
+},
+{
+"map": "corners/corners-v14.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+1,
+578
+],
+"base": [
+1,
+1006
+]
+},
+{
+"map": "corners/corners-v15.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+0,
+-308
+],
+"base": [
+1,
+726
+]
+},
+{
+"map": "corners/corners-v15.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+1,
+314
+],
+"base": [
+1,
+308
+]
+},
+{
+"map": "corners/corners-v15.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+1,
+154
+],
+"base": [
+0,
+-398
+]
+},
+{
+"map": "corners/corners-v15.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+1,
+84
+],
+"base": [
+0,
+-396
+]
+},
+{
+"map": "corners/corners-v15.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+0,
+-408
+],
+"base": [
+1,
+326
+]
+},
+{
+"map": "corners/corners-v15.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+0,
+-60
+],
+"base": [
+0,
+-326
+]
+},
+{
+"map": "corners/corners-v15.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+1,
+1004
+],
+"base": [
+1,
+1004
+]
+},
+{
+"map": "corners/corners-v15.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+1,
+1150
+],
+"base": [
+1,
+1062
+]
+},
+{
+"map": "corners/corners-v15.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+1,
+114
+],
+"base": [
+1,
+764
+]
+},
+{
+"map": "corners/corners-v15.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+1,
+706
+],
+"base": [
+1,
+788
+]
+},
+{
+"map": "corners/corners-v15.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+1,
+1014
+],
+"base": [
+1,
+362
+]
+},
+{
+"map": "corners/corners-v15.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+576
+],
+"base": [
+1,
+622
+]
+},
+{
+"map": "corners/corners-v15.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+1,
+392
+],
+"base": [
+1,
+912
+]
+},
+{
+"map": "corners/corners-v15.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+1,
+744
+],
+"base": [
+1,
+504
+]
+},
+{
+"map": "corners/corners-v15.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+1,
+880
+],
+"base": [
+1,
+864
+]
+},
+{
+"map": "corners/corners-v15.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+972
+],
+"base": [
+1,
+992
+]
+},
+{
+"map": "corners/corners-v15.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+0,
+-342
+],
+"base": [
+1,
+530
+]
+},
+{
+"map": "corners/corners-v15.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+0,
+-664
+],
+"base": [
+0,
+-492
+]
+},
+{
+"map": "corners/corners-v15.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+1,
+242
+],
+"base": [
+1,
+630
+]
+},
+{
+"map": "corners/corners-v15.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+1,
+692
+],
+"base": [
+1,
+468
+]
+},
+{
+"map": "corners/corners-v15.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+1,
+730
+],
+"base": [
+1,
+826
+]
+},
+{
+"map": "corners/corners-v15.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+1,
+762
+],
+"base": [
+1,
+640
+]
+},
+{
+"map": "corners/corners-v16.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+0,
+-544
+],
+"base": [
+1,
+726
+]
+},
+{
+"map": "corners/corners-v16.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+1,
+314
+],
+"base": [
+1,
+518
+]
+},
+{
+"map": "corners/corners-v16.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+1,
+178
+],
+"base": [
+0,
+-398
+]
+},
+{
+"map": "corners/corners-v16.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+0,
+-266
+],
+"base": [
+1,
+274
+]
+},
+{
+"map": "corners/corners-v16.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+0,
+-364
+],
+"base": [
+1,
+378
+]
+},
+{
+"map": "corners/corners-v16.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+0,
+-60
+],
+"base": [
+0,
+-378
+]
+},
+{
+"map": "corners/corners-v16.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+1,
+1004
+],
+"base": [
+1,
+1004
+]
+},
+{
+"map": "corners/corners-v16.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+1,
+1028
+],
+"base": [
+1,
+946
+]
+},
+{
+"map": "corners/corners-v16.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+0,
+-440
+],
+"base": [
+1,
+450
+]
+},
+{
+"map": "corners/corners-v16.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+1,
+302
+],
+"base": [
+1,
+876
+]
+},
+{
+"map": "corners/corners-v16.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+1,
+902
+],
+"base": [
+1,
+968
+]
+},
+{
+"map": "corners/corners-v16.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+702
+],
+"base": [
+1,
+524
+]
+},
+{
+"map": "corners/corners-v16.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+1,
+204
+],
+"base": [
+0,
+-378
+]
+},
+{
+"map": "corners/corners-v16.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+1,
+500
+],
+"base": [
+1,
+706
+]
+},
+{
+"map": "corners/corners-v16.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+1,
+866
+],
+"base": [
+1,
+854
+]
+},
+{
+"map": "corners/corners-v16.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+994
+],
+"base": [
+1,
+992
+]
+},
+{
+"map": "corners/corners-v16.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+1,
+590
+],
+"base": [
+0,
+-304
+]
+},
+{
+"map": "corners/corners-v16.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+0,
+-712
+],
+"base": [
+0,
+-372
+]
+},
+{
+"map": "corners/corners-v16.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+1,
+584
+],
+"base": [
+1,
+630
+]
+},
+{
+"map": "corners/corners-v16.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+1,
+736
+],
+"base": [
+0,
+-238
+]
+},
+{
+"map": "corners/corners-v16.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+1,
+750
+],
+"base": [
+1,
+790
+]
+},
+{
+"map": "corners/corners-v16.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+1,
+578
+],
+"base": [
+1,
+1006
+]
+},
+{
+"map": "maps/corners.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+0,
+-544
+],
+"base": [
+1,
+726
+]
+},
+{
+"map": "maps/corners.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+1,
+314
+],
+"base": [
+1,
+518
+]
+},
+{
+"map": "maps/corners.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+1,
+178
+],
+"base": [
+0,
+-398
+]
+},
+{
+"map": "maps/corners.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+0,
+-266
+],
+"base": [
+0,
+-152
+]
+},
+{
+"map": "maps/corners.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+0,
+-364
+],
+"base": [
+1,
+378
+]
+},
+{
+"map": "maps/corners.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+0,
+-60
+],
+"base": [
+0,
+-378
+]
+},
+{
+"map": "maps/corners.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+1,
+1004
+],
+"base": [
+1,
+1004
+]
+},
+{
+"map": "maps/corners.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+1,
+1028
+],
+"base": [
+1,
+946
+]
+},
+{
+"map": "maps/corners.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+0,
+-440
+],
+"base": [
+1,
+450
+]
+},
+{
+"map": "maps/corners.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+1,
+302
+],
+"base": [
+1,
+876
+]
+},
+{
+"map": "maps/corners.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+1,
+902
+],
+"base": [
+1,
+968
+]
+},
+{
+"map": "maps/corners.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+702
+],
+"base": [
+1,
+524
+]
+},
+{
+"map": "maps/corners.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+1,
+204
+],
+"base": [
+0,
+-378
+]
+},
+{
+"map": "maps/corners.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+1,
+500
+],
+"base": [
+1,
+706
+]
+},
+{
+"map": "maps/corners.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+1,
+866
+],
+"base": [
+1,
+854
+]
+},
+{
+"map": "maps/corners.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+994
+],
+"base": [
+1,
+992
+]
+},
+{
+"map": "maps/corners.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+1,
+590
+],
+"base": [
+0,
+-304
+]
+},
+{
+"map": "maps/corners.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+0,
+-712
+],
+"base": [
+0,
+-372
+]
+},
+{
+"map": "maps/corners.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+1,
+584
+],
+"base": [
+1,
+630
+]
+},
+{
+"map": "maps/corners.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+1,
+736
+],
+"base": [
+0,
+-238
+]
+},
+{
+"map": "maps/corners.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+1,
+750
+],
+"base": [
+1,
+790
+]
+},
+{
+"map": "maps/corners.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+1,
+578
+],
+"base": [
+1,
+1006
+]
+},
+{
+"map": "elkring/elkring-v14.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+1,
+270
+],
+"base": [
+1,
+450
+]
+},
+{
+"map": "elkring/elkring-v14.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+1,
+342
+],
+"base": [
+1,
+270
+]
+},
+{
+"map": "elkring/elkring-v14.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+1,
+468
+],
+"base": [
+1,
+324
+]
+},
+{
+"map": "elkring/elkring-v14.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+1,
+144
+],
+"base": [
+0,
+-54
+]
+},
+{
+"map": "elkring/elkring-v14.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+1,
+216
+],
+"base": [
+0,
+-450
+]
+},
+{
+"map": "elkring/elkring-v14.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+1,
+396
+],
+"base": [
+1,
+450
+]
+},
+{
+"map": "elkring/elkring-v14.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+1,
+900
+],
+"base": [
+1,
+918
+]
+},
+{
+"map": "elkring/elkring-v14.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+1,
+702
+],
+"base": [
+1,
+936
+]
+},
+{
+"map": "elkring/elkring-v14.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+1,
+468
+],
+"base": [
+1,
+612
+]
+},
+{
+"map": "elkring/elkring-v14.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+1,
+666
+],
+"base": [
+1,
+612
+]
+},
+{
+"map": "elkring/elkring-v14.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+1,
+774
+],
+"base": [
+1,
+738
+]
+},
+{
+"map": "elkring/elkring-v14.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+360
+],
+"base": [
+1,
+486
+]
+},
+{
+"map": "elkring/elkring-v14.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+1,
+324
+],
+"base": [
+1,
+144
+]
+},
+{
+"map": "elkring/elkring-v14.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+1,
+414
+],
+"base": [
+1,
+216
+]
+},
+{
+"map": "elkring/elkring-v14.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+1,
+954
+],
+"base": [
+1,
+954
+]
+},
+{
+"map": "elkring/elkring-v14.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+936
+],
+"base": [
+1,
+882
+]
+},
+{
+"map": "elkring/elkring-v14.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+1,
+288
+],
+"base": [
+1,
+36
+]
+},
+{
+"map": "elkring/elkring-v14.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+0,
+-234
+],
+"base": [
+1,
+198
+]
+},
+{
+"map": "elkring/elkring-v14.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+0,
+-288
+],
+"base": [
+0,
+-234
+]
+},
+{
+"map": "elkring/elkring-v14.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+1,
+414
+],
+"base": [
+1,
+108
+]
+},
+{
+"map": "elkring/elkring-v14.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+1,
+648
+],
+"base": [
+1,
+684
+]
+},
+{
+"map": "elkring/elkring-v14.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+1,
+396
+],
+"base": [
+1,
+306
+]
+},
+{
+"map": "elkring/elkring-v15.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+1,
+288
+],
+"base": [
+1,
+270
+]
+},
+{
+"map": "elkring/elkring-v15.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+1,
+126
+],
+"base": [
+1,
+378
+]
+},
+{
+"map": "elkring/elkring-v15.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+1,
+504
+],
+"base": [
+1,
+252
+]
+},
+{
+"map": "elkring/elkring-v15.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+1,
+36
+],
+"base": [
+1,
+72
+]
+},
+{
+"map": "elkring/elkring-v15.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+0,
+-72
+],
+"base": [
+0,
+-126
+]
+},
+{
+"map": "elkring/elkring-v15.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+1,
+306
+],
+"base": [
+1,
+126
+]
+},
+{
+"map": "elkring/elkring-v15.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+1,
+1098
+],
+"base": [
+1,
+900
+]
+},
+{
+"map": "elkring/elkring-v15.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+1,
+702
+],
+"base": [
+1,
+918
+]
+},
+{
+"map": "elkring/elkring-v15.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+1,
+558
+],
+"base": [
+1,
+468
+]
+},
+{
+"map": "elkring/elkring-v15.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+1,
+630
+],
+"base": [
+1,
+666
+]
+},
+{
+"map": "elkring/elkring-v15.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+1,
+828
+],
+"base": [
+1,
+828
+]
+},
+{
+"map": "elkring/elkring-v15.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+612
+],
+"base": [
+1,
+396
+]
+},
+{
+"map": "elkring/elkring-v15.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+1,
+450
+],
+"base": [
+1,
+522
+]
+},
+{
+"map": "elkring/elkring-v15.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+1,
+558
+],
+"base": [
+1,
+216
+]
+},
+{
+"map": "elkring/elkring-v15.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+1,
+954
+],
+"base": [
+1,
+972
+]
+},
+{
+"map": "elkring/elkring-v15.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+954
+],
+"base": [
+1,
+936
+]
+},
+{
+"map": "elkring/elkring-v15.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+1,
+234
+],
+"base": [
+1,
+180
+]
+},
+{
+"map": "elkring/elkring-v15.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+0,
+-108
+],
+"base": [
+1,
+738
+]
+},
+{
+"map": "elkring/elkring-v15.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+1,
+108
+],
+"base": [
+1,
+72
+]
+},
+{
+"map": "elkring/elkring-v15.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+1,
+486
+],
+"base": [
+1,
+432
+]
+},
+{
+"map": "elkring/elkring-v15.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+1,
+486
+],
+"base": [
+1,
+378
+]
+},
+{
+"map": "elkring/elkring-v15.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+1,
+738
+],
+"base": [
+0,
+-216
+]
+},
+{
+"map": "elkring/elkring-v16.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+1,
+360
+],
+"base": [
+1,
+450
+]
+},
+{
+"map": "elkring/elkring-v16.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+1,
+180
+],
+"base": [
+1,
+558
+]
+},
+{
+"map": "elkring/elkring-v16.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+1,
+252
+],
+"base": [
+1,
+180
+]
+},
+{
+"map": "elkring/elkring-v16.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+1,
+108
+],
+"base": [
+1,
+216
+]
+},
+{
+"map": "elkring/elkring-v16.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+0,
+-180
+],
+"base": [
+1,
+90
+]
+},
+{
+"map": "elkring/elkring-v16.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+1,
+198
+],
+"base": [
+0,
+-90
+]
+},
+{
+"map": "elkring/elkring-v16.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+1,
+900
+],
+"base": [
+1,
+936
+]
+},
+{
+"map": "elkring/elkring-v16.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+1,
+720
+],
+"base": [
+1,
+864
+]
+},
+{
+"map": "elkring/elkring-v16.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+1,
+540
+],
+"base": [
+1,
+504
+]
+},
+{
+"map": "elkring/elkring-v16.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+1,
+630
+],
+"base": [
+1,
+486
+]
+},
+{
+"map": "elkring/elkring-v16.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+1,
+756
+],
+"base": [
+1,
+450
+]
+},
+{
+"map": "elkring/elkring-v16.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+558
+],
+"base": [
+1,
+576
+]
+},
+{
+"map": "elkring/elkring-v16.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+1,
+324
+],
+"base": [
+1,
+18
+]
+},
+{
+"map": "elkring/elkring-v16.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+0,
+-108
+],
+"base": [
+0,
+-36
+]
+},
+{
+"map": "elkring/elkring-v16.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+1,
+954
+],
+"base": [
+1,
+972
+]
+},
+{
+"map": "elkring/elkring-v16.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+936
+],
+"base": [
+1,
+936
+]
+},
+{
+"map": "elkring/elkring-v16.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+1,
+180
+],
+"base": [
+1,
+144
+]
+},
+{
+"map": "elkring/elkring-v16.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+0,
+-306
+],
+"base": [
+1,
+234
+]
+},
+{
+"map": "elkring/elkring-v16.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+1,
+54
+],
+"base": [
+0,
+-144
+]
+},
+{
+"map": "elkring/elkring-v16.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+1,
+270
+],
+"base": [
+1,
+540
+]
+},
+{
+"map": "elkring/elkring-v16.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+1,
+414
+],
+"base": [
+1,
+234
+]
+},
+{
+"map": "elkring/elkring-v16.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+1,
+432
+],
+"base": [
+1,
+234
+]
+},
+{
+"map": "maps/elkring.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+1,
+432
+],
+"base": [
+1,
+144
+]
+},
+{
+"map": "maps/elkring.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+1,
+450
+],
+"base": [
+1,
+414
+]
+},
+{
+"map": "maps/elkring.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+1,
+540
+],
+"base": [
+1,
+324
+]
+},
+{
+"map": "maps/elkring.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+1,
+126
+],
+"base": [
+0,
+-90
+]
+},
+{
+"map": "maps/elkring.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+1,
+144
+],
+"base": [
+0,
+-72
+]
+},
+{
+"map": "maps/elkring.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+1,
+144
+],
+"base": [
+1,
+72
+]
+},
+{
+"map": "maps/elkring.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+1,
+936
+],
+"base": [
+1,
+918
+]
+},
+{
+"map": "maps/elkring.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+1,
+702
+],
+"base": [
+1,
+918
+]
+},
+{
+"map": "maps/elkring.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+1,
+504
+],
+"base": [
+1,
+576
+]
+},
+{
+"map": "maps/elkring.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+1,
+666
+],
+"base": [
+1,
+828
+]
+},
+{
+"map": "maps/elkring.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+1,
+612
+],
+"base": [
+1,
+828
+]
+},
+{
+"map": "maps/elkring.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+576
+],
+"base": [
+1,
+378
+]
+},
+{
+"map": "maps/elkring.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+1,
+306
+],
+"base": [
+1,
+270
+]
+},
+{
+"map": "maps/elkring.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+1,
+486
+],
+"base": [
+1,
+180
+]
+},
+{
+"map": "maps/elkring.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+1,
+954
+],
+"base": [
+1,
+972
+]
+},
+{
+"map": "maps/elkring.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+936
+],
+"base": [
+1,
+918
+]
+},
+{
+"map": "maps/elkring.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+1,
+396
+],
+"base": [
+1,
+18
+]
+},
+{
+"map": "maps/elkring.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+0,
+-198
+],
+"base": [
+1,
+342
+]
+},
+{
+"map": "maps/elkring.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+0,
+-396
+],
+"base": [
+0,
+-342
+]
+},
+{
+"map": "maps/elkring.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+1,
+594
+],
+"base": [
+1,
+612
+]
+},
+{
+"map": "maps/elkring.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+1,
+522
+],
+"base": [
+1,
+666
+]
+},
+{
+"map": "maps/elkring.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+1,
+396
+],
+"base": [
+1,
+270
+]
+},
+{
+"map": "expanse/expanse-v14.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+1,
+206
+],
+"base": [
+1,
+72
+]
+},
+{
+"map": "expanse/expanse-v14.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+1,
+156
+],
+"base": [
+1,
+156
+]
+},
+{
+"map": "expanse/expanse-v14.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+1,
+132
+],
+"base": [
+1,
+132
+]
+},
+{
+"map": "expanse/expanse-v14.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+1,
+264
+],
+"base": [
+1,
+264
+]
+},
+{
+"map": "expanse/expanse-v14.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+0,
+-122
+],
+"base": [
+0,
+-122
+]
+},
+{
+"map": "expanse/expanse-v14.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+1,
+122
+],
+"base": [
+1,
+122
+]
+},
+{
+"map": "expanse/expanse-v14.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+0,
+-74
+],
+"base": [
+0,
+-48
+]
+},
+{
+"map": "expanse/expanse-v14.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+1,
+456
+],
+"base": [
+1,
+456
+]
+},
+{
+"map": "expanse/expanse-v14.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+1,
+158
+],
+"base": [
+1,
+158
+]
+},
+{
+"map": "expanse/expanse-v14.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+1,
+172
+],
+"base": [
+1,
+80
+]
+},
+{
+"map": "expanse/expanse-v14.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+1,
+214
+],
+"base": [
+1,
+214
+]
+},
+{
+"map": "expanse/expanse-v14.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+62
+],
+"base": [
+0,
+-124
+]
+},
+{
+"map": "expanse/expanse-v14.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+1,
+50
+],
+"base": [
+0,
+-186
+]
+},
+{
+"map": "expanse/expanse-v14.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+1,
+276
+],
+"base": [
+1,
+276
+]
+},
+{
+"map": "expanse/expanse-v14.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+1,
+304
+],
+"base": [
+1,
+356
+]
+},
+{
+"map": "expanse/expanse-v14.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+94
+],
+"base": [
+0,
+-124
+]
+},
+{
+"map": "expanse/expanse-v14.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+1,
+66
+],
+"base": [
+1,
+66
+]
+},
+{
+"map": "expanse/expanse-v14.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+1,
+122
+],
+"base": [
+1,
+122
+]
+},
+{
+"map": "expanse/expanse-v14.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+1,
+94
+],
+"base": [
+1,
+94
+]
+},
+{
+"map": "expanse/expanse-v14.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+1,
+204
+],
+"base": [
+1,
+70
+]
+},
+{
+"map": "expanse/expanse-v14.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+1,
+194
+],
+"base": [
+1,
+194
+]
+},
+{
+"map": "expanse/expanse-v14.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+1,
+154
+],
+"base": [
+1,
+154
+]
+},
+{
+"map": "expanse/expanse-v15.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+1,
+206
+],
+"base": [
+1,
+72
+]
+},
+{
+"map": "expanse/expanse-v15.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+1,
+142
+],
+"base": [
+1,
+142
+]
+},
+{
+"map": "expanse/expanse-v15.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+1,
+132
+],
+"base": [
+1,
+132
+]
+},
+{
+"map": "expanse/expanse-v15.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+1,
+320
+],
+"base": [
+1,
+320
+]
+},
+{
+"map": "expanse/expanse-v15.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+0,
+-122
+],
+"base": [
+0,
+-122
+]
+},
+{
+"map": "expanse/expanse-v15.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+1,
+122
+],
+"base": [
+1,
+122
+]
+},
+{
+"map": "expanse/expanse-v15.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+0,
+-74
+],
+"base": [
+0,
+-48
+]
+},
+{
+"map": "expanse/expanse-v15.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+1,
+456
+],
+"base": [
+1,
+456
+]
+},
+{
+"map": "expanse/expanse-v15.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+1,
+30
+],
+"base": [
+1,
+250
+]
+},
+{
+"map": "expanse/expanse-v15.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+1,
+172
+],
+"base": [
+1,
+112
+]
+},
+{
+"map": "expanse/expanse-v15.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+1,
+354
+],
+"base": [
+1,
+258
+]
+},
+{
+"map": "expanse/expanse-v15.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+62
+],
+"base": [
+0,
+-124
+]
+},
+{
+"map": "expanse/expanse-v15.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+1,
+252
+],
+"base": [
+1,
+252
+]
+},
+{
+"map": "expanse/expanse-v15.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+1,
+276
+],
+"base": [
+1,
+276
+]
+},
+{
+"map": "expanse/expanse-v15.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+1,
+260
+],
+"base": [
+1,
+356
+]
+},
+{
+"map": "expanse/expanse-v15.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+94
+],
+"base": [
+0,
+-124
+]
+},
+{
+"map": "expanse/expanse-v15.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+1,
+66
+],
+"base": [
+1,
+66
+]
+},
+{
+"map": "expanse/expanse-v15.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+1,
+122
+],
+"base": [
+1,
+122
+]
+},
+{
+"map": "expanse/expanse-v15.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+0,
+-120
+],
+"base": [
+0,
+-120
+]
+},
+{
+"map": "expanse/expanse-v15.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+1,
+204
+],
+"base": [
+1,
+130
+]
+},
+{
+"map": "expanse/expanse-v15.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+1,
+194
+],
+"base": [
+1,
+194
+]
+},
+{
+"map": "expanse/expanse-v15.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+1,
+106
+],
+"base": [
+1,
+106
+]
+},
+{
+"map": "expanse/expanse-v16.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+1,
+206
+],
+"base": [
+1,
+72
+]
+},
+{
+"map": "expanse/expanse-v16.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+1,
+142
+],
+"base": [
+1,
+142
+]
+},
+{
+"map": "expanse/expanse-v16.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+1,
+132
+],
+"base": [
+1,
+132
+]
+},
+{
+"map": "expanse/expanse-v16.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+1,
+320
+],
+"base": [
+1,
+320
+]
+},
+{
+"map": "expanse/expanse-v16.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+0,
+-122
+],
+"base": [
+0,
+-122
+]
+},
+{
+"map": "expanse/expanse-v16.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+1,
+122
+],
+"base": [
+1,
+122
+]
+},
+{
+"map": "expanse/expanse-v16.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+0,
+-74
+],
+"base": [
+0,
+-48
+]
+},
+{
+"map": "expanse/expanse-v16.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+1,
+456
+],
+"base": [
+1,
+456
+]
+},
+{
+"map": "expanse/expanse-v16.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+1,
+30
+],
+"base": [
+1,
+250
+]
+},
+{
+"map": "expanse/expanse-v16.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+1,
+172
+],
+"base": [
+1,
+112
+]
+},
+{
+"map": "expanse/expanse-v16.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+1,
+284
+],
+"base": [
+1,
+284
+]
+},
+{
+"map": "expanse/expanse-v16.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+62
+],
+"base": [
+0,
+-124
+]
+},
+{
+"map": "expanse/expanse-v16.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+1,
+252
+],
+"base": [
+1,
+252
+]
+},
+{
+"map": "expanse/expanse-v16.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+1,
+276
+],
+"base": [
+1,
+276
+]
+},
+{
+"map": "expanse/expanse-v16.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+1,
+260
+],
+"base": [
+1,
+356
+]
+},
+{
+"map": "expanse/expanse-v16.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+94
+],
+"base": [
+0,
+-124
+]
+},
+{
+"map": "expanse/expanse-v16.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+1,
+66
+],
+"base": [
+1,
+66
+]
+},
+{
+"map": "expanse/expanse-v16.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+1,
+122
+],
+"base": [
+1,
+122
+]
+},
+{
+"map": "expanse/expanse-v16.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+0,
+-120
+],
+"base": [
+0,
+-120
+]
+},
+{
+"map": "expanse/expanse-v16.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+1,
+204
+],
+"base": [
+1,
+322
+]
+},
+{
+"map": "expanse/expanse-v16.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+1,
+194
+],
+"base": [
+1,
+194
+]
+},
+{
+"map": "expanse/expanse-v16.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+1,
+106
+],
+"base": [
+1,
+106
+]
+},
+{
+"map": "maps/expanse.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+1,
+206
+],
+"base": [
+1,
+72
+]
+},
+{
+"map": "maps/expanse.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+1,
+142
+],
+"base": [
+1,
+142
+]
+},
+{
+"map": "maps/expanse.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+1,
+132
+],
+"base": [
+1,
+132
+]
+},
+{
+"map": "maps/expanse.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+1,
+320
+],
+"base": [
+1,
+320
+]
+},
+{
+"map": "maps/expanse.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+0,
+-122
+],
+"base": [
+0,
+-122
+]
+},
+{
+"map": "maps/expanse.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+1,
+122
+],
+"base": [
+1,
+122
+]
+},
+{
+"map": "maps/expanse.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+0,
+-74
+],
+"base": [
+0,
+-48
+]
+},
+{
+"map": "maps/expanse.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+1,
+456
+],
+"base": [
+1,
+456
+]
+},
+{
+"map": "maps/expanse.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+1,
+30
+],
+"base": [
+1,
+250
+]
+},
+{
+"map": "maps/expanse.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+1,
+172
+],
+"base": [
+1,
+112
+]
+},
+{
+"map": "maps/expanse.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+1,
+354
+],
+"base": [
+1,
+258
+]
+},
+{
+"map": "maps/expanse.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+62
+],
+"base": [
+0,
+-124
+]
+},
+{
+"map": "maps/expanse.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+1,
+252
+],
+"base": [
+1,
+252
+]
+},
+{
+"map": "maps/expanse.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+1,
+276
+],
+"base": [
+1,
+276
+]
+},
+{
+"map": "maps/expanse.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+1,
+260
+],
+"base": [
+1,
+356
+]
+},
+{
+"map": "maps/expanse.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+94
+],
+"base": [
+0,
+-124
+]
+},
+{
+"map": "maps/expanse.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+1,
+66
+],
+"base": [
+1,
+66
+]
+},
+{
+"map": "maps/expanse.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+1,
+122
+],
+"base": [
+1,
+122
+]
+},
+{
+"map": "maps/expanse.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+0,
+-120
+],
+"base": [
+0,
+-120
+]
+},
+{
+"map": "maps/expanse.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+1,
+204
+],
+"base": [
+1,
+22
+]
+},
+{
+"map": "maps/expanse.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+1,
+194
+],
+"base": [
+1,
+194
+]
+},
+{
+"map": "maps/expanse.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+1,
+106
+],
+"base": [
+1,
+106
+]
+},
+{
+"map": "interlock/interlock-v14.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+1,
+522
+],
+"base": [
+1,
+390
+]
+},
+{
+"map": "interlock/interlock-v14.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+0,
+-346
+],
+"base": [
+1,
+144
+]
+},
+{
+"map": "interlock/interlock-v14.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+1,
+14
+],
+"base": [
+1,
+600
+]
+},
+{
+"map": "interlock/interlock-v14.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+1,
+228
+],
+"base": [
+0,
+-752
+]
+},
+{
+"map": "interlock/interlock-v14.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+1,
+14
+],
+"base": [
+1,
+78
+]
+},
+{
+"map": "interlock/interlock-v14.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+0,
+-194
+],
+"base": [
+0,
+-78
+]
+},
+{
+"map": "interlock/interlock-v14.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+1,
+854
+],
+"base": [
+1,
+616
+]
+},
+{
+"map": "interlock/interlock-v14.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+1,
+182
+],
+"base": [
+1,
+244
+]
+},
+{
+"map": "interlock/interlock-v14.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+1,
+208
+],
+"base": [
+1,
+6
+]
+},
+{
+"map": "interlock/interlock-v14.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+1,
+240
+],
+"base": [
+1,
+182
+]
+},
+{
+"map": "interlock/interlock-v14.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+0,
+-254
+],
+"base": [
+1,
+652
+]
+},
+{
+"map": "interlock/interlock-v14.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+758
+],
+"base": [
+1,
+638
+]
+},
+{
+"map": "interlock/interlock-v14.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+1,
+480
+],
+"base": [
+1,
+252
+]
+},
+{
+"map": "interlock/interlock-v14.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+1,
+638
+],
+"base": [
+1,
+262
+]
+},
+{
+"map": "interlock/interlock-v14.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+1,
+616
+],
+"base": [
+1,
+774
+]
+},
+{
+"map": "interlock/interlock-v14.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+746
+],
+"base": [
+1,
+536
+]
+},
+{
+"map": "interlock/interlock-v14.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+0,
+-66
+],
+"base": [
+1,
+346
+]
+},
+{
+"map": "interlock/interlock-v14.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+0,
+-548
+],
+"base": [
+0,
+-620
+]
+},
+{
+"map": "interlock/interlock-v14.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+1,
+444
+],
+"base": [
+0,
+-100
+]
+},
+{
+"map": "interlock/interlock-v14.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+1,
+232
+],
+"base": [
+0,
+-238
+]
+},
+{
+"map": "interlock/interlock-v14.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+1,
+512
+],
+"base": [
+1,
+390
+]
+},
+{
+"map": "interlock/interlock-v14.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+1,
+460
+],
+"base": [
+1,
+464
+]
+},
+{
+"map": "interlock/interlock-v15.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+1,
+458
+],
+"base": [
+1,
+648
+]
+},
+{
+"map": "interlock/interlock-v15.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+0,
+-376
+],
+"base": [
+0,
+-144
+]
+},
+{
+"map": "interlock/interlock-v15.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+1,
+372
+],
+"base": [
+0,
+-102
+]
+},
+{
+"map": "interlock/interlock-v15.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+0,
+-274
+],
+"base": [
+0,
+-622
+]
+},
+{
+"map": "interlock/interlock-v15.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+1,
+144
+],
+"base": [
+1,
+218
+]
+},
+{
+"map": "interlock/interlock-v15.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+0,
+-216
+],
+"base": [
+0,
+-218
+]
+},
+{
+"map": "interlock/interlock-v15.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+1,
+586
+],
+"base": [
+1,
+310
+]
+},
+{
+"map": "interlock/interlock-v15.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+1,
+500
+],
+"base": [
+1,
+426
+]
+},
+{
+"map": "interlock/interlock-v15.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+1,
+450
+],
+"base": [
+1,
+426
+]
+},
+{
+"map": "interlock/interlock-v15.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+1,
+138
+],
+"base": [
+1,
+380
+]
+},
+{
+"map": "interlock/interlock-v15.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+1,
+218
+],
+"base": [
+0,
+-172
+]
+},
+{
+"map": "interlock/interlock-v15.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+354
+],
+"base": [
+1,
+528
+]
+},
+{
+"map": "interlock/interlock-v15.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+0,
+-166
+],
+"base": [
+1,
+22
+]
+},
+{
+"map": "interlock/interlock-v15.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+1,
+152
+],
+"base": [
+0,
+-434
+]
+},
+{
+"map": "interlock/interlock-v15.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+1,
+378
+],
+"base": [
+1,
+846
+]
+},
+{
+"map": "interlock/interlock-v15.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+610
+],
+"base": [
+1,
+882
+]
+},
+{
+"map": "interlock/interlock-v15.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+0,
+-360
+],
+"base": [
+1,
+94
+]
+},
+{
+"map": "interlock/interlock-v15.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+0,
+-534
+],
+"base": [
+0,
+-600
+]
+},
+{
+"map": "interlock/interlock-v15.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+0,
+-224
+],
+"base": [
+0,
+-478
+]
+},
+{
+"map": "interlock/interlock-v15.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+0,
+-318
+],
+"base": [
+0,
+-274
+]
+},
+{
+"map": "interlock/interlock-v15.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+0,
+-96
+],
+"base": [
+1,
+472
+]
+},
+{
+"map": "interlock/interlock-v15.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+0,
+-160
+],
+"base": [
+1,
+436
+]
+},
+{
+"map": "interlock/interlock-v16.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+0,
+-144
+],
+"base": [
+1,
+326
+]
+},
+{
+"map": "interlock/interlock-v16.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+1,
+184
+],
+"base": [
+0,
+-216
+]
+},
+{
+"map": "interlock/interlock-v16.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+0,
+-202
+],
+"base": [
+0,
+-44
+]
+},
+{
+"map": "interlock/interlock-v16.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+0,
+-492
+],
+"base": [
+0,
+-694
+]
+},
+{
+"map": "interlock/interlock-v16.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+0,
+-64
+],
+"base": [
+1,
+354
+]
+},
+{
+"map": "interlock/interlock-v16.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+1,
+260
+],
+"base": [
+0,
+-354
+]
+},
+{
+"map": "interlock/interlock-v16.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+1,
+718
+],
+"base": [
+1,
+550
+]
+},
+{
+"map": "interlock/interlock-v16.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+1,
+542
+],
+"base": [
+1,
+152
+]
+},
+{
+"map": "interlock/interlock-v16.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+1,
+542
+],
+"base": [
+1,
+158
+]
+},
+{
+"map": "interlock/interlock-v16.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+1,
+782
+],
+"base": [
+1,
+322
+]
+},
+{
+"map": "interlock/interlock-v16.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+1,
+456
+],
+"base": [
+1,
+636
+]
+},
+{
+"map": "interlock/interlock-v16.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+526
+],
+"base": [
+1,
+632
+]
+},
+{
+"map": "interlock/interlock-v16.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+1,
+348
+],
+"base": [
+1,
+38
+]
+},
+{
+"map": "interlock/interlock-v16.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+1,
+550
+],
+"base": [
+1,
+144
+]
+},
+{
+"map": "interlock/interlock-v16.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+1,
+818
+],
+"base": [
+1,
+572
+]
+},
+{
+"map": "interlock/interlock-v16.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+622
+],
+"base": [
+1,
+724
+]
+},
+{
+"map": "interlock/interlock-v16.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+0,
+-862
+],
+"base": [
+0,
+-368
+]
+},
+{
+"map": "interlock/interlock-v16.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+0,
+-282
+],
+"base": [
+0,
+-456
+]
+},
+{
+"map": "interlock/interlock-v16.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+1,
+174
+],
+"base": [
+1,
+102
+]
+},
+{
+"map": "interlock/interlock-v16.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+0,
+-144
+],
+"base": [
+0,
+-122
+]
+},
+{
+"map": "interlock/interlock-v16.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+1,
+544
+],
+"base": [
+1,
+238
+]
+},
+{
+"map": "interlock/interlock-v16.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+1,
+368
+],
+"base": [
+1,
+334
+]
+},
+{
+"map": "maps/interlock.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+1,
+478
+],
+"base": [
+1,
+68
+]
+},
+{
+"map": "maps/interlock.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+1,
+434
+],
+"base": [
+1,
+434
+]
+},
+{
+"map": "maps/interlock.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+1,
+96
+],
+"base": [
+0,
+-284
+]
+},
+{
+"map": "maps/interlock.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+0,
+-88
+],
+"base": [
+1,
+302
+]
+},
+{
+"map": "maps/interlock.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+1,
+72
+],
+"base": [
+1,
+114
+]
+},
+{
+"map": "maps/interlock.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+1,
+528
+],
+"base": [
+0,
+-114
+]
+},
+{
+"map": "maps/interlock.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+1,
+698
+],
+"base": [
+1,
+466
+]
+},
+{
+"map": "maps/interlock.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+1,
+876
+],
+"base": [
+1,
+814
+]
+},
+{
+"map": "maps/interlock.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+1,
+472
+],
+"base": [
+1,
+702
+]
+},
+{
+"map": "maps/interlock.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+1,
+268
+],
+"base": [
+1,
+74
+]
+},
+{
+"map": "maps/interlock.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+1,
+370
+],
+"base": [
+1,
+746
+]
+},
+{
+"map": "maps/interlock.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+860
+],
+"base": [
+1,
+768
+]
+},
+{
+"map": "maps/interlock.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+1,
+638
+],
+"base": [
+1,
+464
+]
+},
+{
+"map": "maps/interlock.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+1,
+208
+],
+"base": [
+1,
+876
+]
+},
+{
+"map": "maps/interlock.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+1,
+392
+],
+"base": [
+1,
+792
+]
+},
+{
+"map": "maps/interlock.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+536
+],
+"base": [
+1,
+418
+]
+},
+{
+"map": "maps/interlock.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+0,
+-392
+],
+"base": [
+0,
+-550
+]
+},
+{
+"map": "maps/interlock.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+0,
+-774
+],
+"base": [
+0,
+-382
+]
+},
+{
+"map": "maps/interlock.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+0,
+-218
+],
+"base": [
+0,
+-42
+]
+},
+{
+"map": "maps/interlock.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+1,
+176
+],
+"base": [
+0,
+-304
+]
+},
+{
+"map": "maps/interlock.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+1,
+476
+],
+"base": [
+1,
+532
+]
+},
+{
+"map": "maps/interlock.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+1,
+732
+],
+"base": [
+0,
+-456
+]
+},
+{
+"map": "lanes/lanes-v14.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+1,
+240
+],
+"base": [
+1,
+216
+]
+},
+{
+"map": "lanes/lanes-v14.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+1,
+144
+],
+"base": [
+1,
+528
+]
+},
+{
+"map": "lanes/lanes-v14.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+1,
+240
+],
+"base": [
+0,
+-48
+]
+},
+{
+"map": "lanes/lanes-v14.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+0,
+-192
+],
+"base": [
+1,
+48
+]
+},
+{
+"map": "lanes/lanes-v14.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+1,
+240
+],
+"base": [
+0,
+-48
+]
+},
+{
+"map": "lanes/lanes-v14.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+0,
+-192
+],
+"base": [
+1,
+48
+]
+},
+{
+"map": "lanes/lanes-v14.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+0,
+-72
+],
+"base": [
+1,
+168
+]
+},
+{
+"map": "lanes/lanes-v14.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+0,
+-336
+],
+"base": [
+1,
+168
+]
+},
+{
+"map": "lanes/lanes-v14.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+1,
+528
+],
+"base": [
+0,
+-192
+]
+},
+{
+"map": "lanes/lanes-v14.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+0,
+-138
+],
+"base": [
+1,
+120
+]
+},
+{
+"map": "lanes/lanes-v14.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+1,
+358
+],
+"base": [
+1,
+504
+]
+},
+{
+"map": "lanes/lanes-v14.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+264
+],
+"base": [
+1,
+190
+]
+},
+{
+"map": "lanes/lanes-v14.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+0,
+-312
+],
+"base": [
+0,
+-312
+]
+},
+{
+"map": "lanes/lanes-v14.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+1,
+24
+],
+"base": [
+0,
+-26
+]
+},
+{
+"map": "lanes/lanes-v14.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+0,
+-108
+],
+"base": [
+1,
+216
+]
+},
+{
+"map": "lanes/lanes-v14.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+192
+],
+"base": [
+1,
+552
+]
+},
+{
+"map": "lanes/lanes-v14.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+1,
+24
+],
+"base": [
+1,
+336
+]
+},
+{
+"map": "lanes/lanes-v14.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+1,
+216
+],
+"base": [
+1,
+144
+]
+},
+{
+"map": "lanes/lanes-v14.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+1,
+238
+],
+"base": [
+1,
+336
+]
+},
+{
+"map": "lanes/lanes-v14.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+1,
+334
+],
+"base": [
+1,
+264
+]
+},
+{
+"map": "lanes/lanes-v14.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+0,
+-48
+],
+"base": [
+1,
+360
+]
+},
+{
+"map": "lanes/lanes-v14.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+1,
+188
+],
+"base": [
+1,
+312
+]
+},
+{
+"map": "lanes/lanes-v15.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+1,
+20
+],
+"base": [
+0,
+-168
+]
+},
+{
+"map": "lanes/lanes-v15.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+1,
+576
+],
+"base": [
+1,
+216
+]
+},
+{
+"map": "lanes/lanes-v15.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+1,
+216
+],
+"base": [
+0,
+-192
+]
+},
+{
+"map": "lanes/lanes-v15.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+1,
+48
+],
+"base": [
+1,
+192
+]
+},
+{
+"map": "lanes/lanes-v15.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+1,
+216
+],
+"base": [
+0,
+-192
+]
+},
+{
+"map": "lanes/lanes-v15.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+1,
+48
+],
+"base": [
+1,
+192
+]
+},
+{
+"map": "lanes/lanes-v15.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+1,
+192
+],
+"base": [
+0,
+-624
+]
+},
+{
+"map": "lanes/lanes-v15.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+1,
+312
+],
+"base": [
+1,
+216
+]
+},
+{
+"map": "lanes/lanes-v15.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+1,
+358
+],
+"base": [
+1,
+312
+]
+},
+{
+"map": "lanes/lanes-v15.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+1,
+336
+],
+"base": [
+1,
+72
+]
+},
+{
+"map": "lanes/lanes-v15.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+1,
+332
+],
+"base": [
+1,
+384
+]
+},
+{
+"map": "lanes/lanes-v15.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+624
+],
+"base": [
+1,
+286
+]
+},
+{
+"map": "lanes/lanes-v15.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+0,
+-168
+],
+"base": [
+0,
+-144
+]
+},
+{
+"map": "lanes/lanes-v15.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+0,
+-312
+],
+"base": [
+1,
+288
+]
+},
+{
+"map": "lanes/lanes-v15.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+0,
+-50
+],
+"base": [
+1,
+360
+]
+},
+{
+"map": "lanes/lanes-v15.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+312
+],
+"base": [
+1,
+120
+]
+},
+{
+"map": "lanes/lanes-v15.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+0,
+-120
+],
+"base": [
+1,
+192
+]
+},
+{
+"map": "lanes/lanes-v15.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+1,
+226
+],
+"base": [
+1,
+96
+]
+},
+{
+"map": "lanes/lanes-v15.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+1,
+334
+],
+"base": [
+1,
+144
+]
+},
+{
+"map": "lanes/lanes-v15.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+1,
+336
+],
+"base": [
+1,
+576
+]
+},
+{
+"map": "lanes/lanes-v15.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+0,
+-72
+],
+"base": [
+1,
+336
+]
+},
+{
+"map": "lanes/lanes-v15.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+1,
+336
+],
+"base": [
+1,
+432
+]
+},
+{
+"map": "lanes/lanes-v16.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+1,
+240
+],
+"base": [
+1,
+216
+]
+},
+{
+"map": "lanes/lanes-v16.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+1,
+24
+],
+"base": [
+1,
+528
+]
+},
+{
+"map": "lanes/lanes-v16.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+1,
+240
+],
+"base": [
+0,
+-48
+]
+},
+{
+"map": "lanes/lanes-v16.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+0,
+-192
+],
+"base": [
+1,
+48
+]
+},
+{
+"map": "lanes/lanes-v16.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+1,
+240
+],
+"base": [
+0,
+-48
+]
+},
+{
+"map": "lanes/lanes-v16.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+0,
+-192
+],
+"base": [
+1,
+48
+]
+},
+{
+"map": "lanes/lanes-v16.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+0,
+-72
+],
+"base": [
+1,
+168
+]
+},
+{
+"map": "lanes/lanes-v16.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+0,
+-336
+],
+"base": [
+1,
+168
+]
+},
+{
+"map": "lanes/lanes-v16.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+1,
+480
+],
+"base": [
+0,
+-36
+]
+},
+{
+"map": "lanes/lanes-v16.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+0,
+-138
+],
+"base": [
+1,
+120
+]
+},
+{
+"map": "lanes/lanes-v16.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+1,
+406
+],
+"base": [
+1,
+432
+]
+},
+{
+"map": "lanes/lanes-v16.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+264
+],
+"base": [
+1,
+190
+]
+},
+{
+"map": "lanes/lanes-v16.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+1,
+264
+],
+"base": [
+1,
+384
+]
+},
+{
+"map": "lanes/lanes-v16.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+1,
+24
+],
+"base": [
+0,
+-26
+]
+},
+{
+"map": "lanes/lanes-v16.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+0,
+-108
+],
+"base": [
+1,
+216
+]
+},
+{
+"map": "lanes/lanes-v16.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+192
+],
+"base": [
+1,
+552
+]
+},
+{
+"map": "lanes/lanes-v16.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+1,
+24
+],
+"base": [
+1,
+336
+]
+},
+{
+"map": "lanes/lanes-v16.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+1,
+216
+],
+"base": [
+1,
+144
+]
+},
+{
+"map": "lanes/lanes-v16.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+1,
+238
+],
+"base": [
+1,
+336
+]
+},
+{
+"map": "lanes/lanes-v16.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+1,
+334
+],
+"base": [
+1,
+264
+]
+},
+{
+"map": "lanes/lanes-v16.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+1,
+24
+],
+"base": [
+1,
+360
+]
+},
+{
+"map": "lanes/lanes-v16.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+1,
+188
+],
+"base": [
+1,
+312
+]
+},
+{
+"map": "maps/lanes.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+1,
+240
+],
+"base": [
+1,
+216
+]
+},
+{
+"map": "maps/lanes.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+1,
+24
+],
+"base": [
+1,
+528
+]
+},
+{
+"map": "maps/lanes.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+1,
+240
+],
+"base": [
+0,
+-48
+]
+},
+{
+"map": "maps/lanes.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+0,
+-192
+],
+"base": [
+1,
+48
+]
+},
+{
+"map": "maps/lanes.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+1,
+240
+],
+"base": [
+0,
+-48
+]
+},
+{
+"map": "maps/lanes.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+0,
+-192
+],
+"base": [
+1,
+48
+]
+},
+{
+"map": "maps/lanes.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+0,
+-72
+],
+"base": [
+1,
+168
+]
+},
+{
+"map": "maps/lanes.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+0,
+-336
+],
+"base": [
+1,
+168
+]
+},
+{
+"map": "maps/lanes.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+1,
+480
+],
+"base": [
+0,
+-36
+]
+},
+{
+"map": "maps/lanes.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+0,
+-138
+],
+"base": [
+1,
+120
+]
+},
+{
+"map": "maps/lanes.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+1,
+406
+],
+"base": [
+1,
+432
+]
+},
+{
+"map": "maps/lanes.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+264
+],
+"base": [
+1,
+190
+]
+},
+{
+"map": "maps/lanes.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+1,
+264
+],
+"base": [
+1,
+384
+]
+},
+{
+"map": "maps/lanes.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+1,
+24
+],
+"base": [
+0,
+-26
+]
+},
+{
+"map": "maps/lanes.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+0,
+-108
+],
+"base": [
+1,
+216
+]
+},
+{
+"map": "maps/lanes.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+192
+],
+"base": [
+1,
+552
+]
+},
+{
+"map": "maps/lanes.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+1,
+24
+],
+"base": [
+1,
+336
+]
+},
+{
+"map": "maps/lanes.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+1,
+216
+],
+"base": [
+1,
+144
+]
+},
+{
+"map": "maps/lanes.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+1,
+238
+],
+"base": [
+1,
+336
+]
+},
+{
+"map": "maps/lanes.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+1,
+334
+],
+"base": [
+1,
+264
+]
+},
+{
+"map": "maps/lanes.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+1,
+24
+],
+"base": [
+1,
+360
+]
+},
+{
+"map": "maps/lanes.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+1,
+188
+],
+"base": [
+1,
+312
+]
+},
+{
+"map": "monolith/monolith-v14.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+0,
+-426
+],
+"base": [
+0,
+-434
+]
+},
+{
+"map": "monolith/monolith-v14.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+1,
+330
+],
+"base": [
+1,
+346
+]
+},
+{
+"map": "monolith/monolith-v14.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+0,
+-338
+],
+"base": [
+0,
+-142
+]
+},
+{
+"map": "monolith/monolith-v14.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+1,
+30
+],
+"base": [
+0,
+-96
+]
+},
+{
+"map": "monolith/monolith-v14.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+0,
+-462
+],
+"base": [
+0,
+-594
+]
+},
+{
+"map": "monolith/monolith-v14.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+0,
+-226
+],
+"base": [
+1,
+594
+]
+},
+{
+"map": "monolith/monolith-v14.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+1,
+790
+],
+"base": [
+1,
+900
+]
+},
+{
+"map": "monolith/monolith-v14.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+1,
+190
+],
+"base": [
+1,
+572
+]
+},
+{
+"map": "monolith/monolith-v14.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+1,
+124
+],
+"base": [
+1,
+278
+]
+},
+{
+"map": "monolith/monolith-v14.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+1,
+368
+],
+"base": [
+1,
+324
+]
+},
+{
+"map": "monolith/monolith-v14.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+1,
+432
+],
+"base": [
+1,
+168
+]
+},
+{
+"map": "monolith/monolith-v14.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+212
+],
+"base": [
+1,
+382
+]
+},
+{
+"map": "monolith/monolith-v14.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+1,
+506
+],
+"base": [
+0,
+-44
+]
+},
+{
+"map": "monolith/monolith-v14.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+1,
+264
+],
+"base": [
+1,
+96
+]
+},
+{
+"map": "monolith/monolith-v14.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+1,
+974
+],
+"base": [
+1,
+924
+]
+},
+{
+"map": "monolith/monolith-v14.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+820
+],
+"base": [
+1,
+968
+]
+},
+{
+"map": "monolith/monolith-v14.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+1,
+564
+],
+"base": [
+1,
+292
+]
+},
+{
+"map": "monolith/monolith-v14.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+1,
+294
+],
+"base": [
+1,
+316
+]
+},
+{
+"map": "monolith/monolith-v14.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+0,
+-410
+],
+"base": [
+0,
+-96
+]
+},
+{
+"map": "monolith/monolith-v14.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+0,
+-280
+],
+"base": [
+0,
+-80
+]
+},
+{
+"map": "monolith/monolith-v14.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+1,
+548
+],
+"base": [
+0,
+-122
+]
+},
+{
+"map": "monolith/monolith-v14.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+1,
+762
+],
+"base": [
+0,
+-154
+]
+},
+{
+"map": "monolith/monolith-v15.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+1,
+248
+],
+"base": [
+1,
+176
+]
+},
+{
+"map": "monolith/monolith-v15.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+1,
+308
+],
+"base": [
+1,
+352
+]
+},
+{
+"map": "monolith/monolith-v15.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+1,
+204
+],
+"base": [
+1,
+190
+]
+},
+{
+"map": "monolith/monolith-v15.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+1,
+94
+],
+"base": [
+1,
+124
+]
+},
+{
+"map": "monolith/monolith-v15.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+1,
+108
+],
+"base": [
+1,
+96
+]
+},
+{
+"map": "monolith/monolith-v15.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+0,
+-96
+],
+"base": [
+0,
+-96
+]
+},
+{
+"map": "monolith/monolith-v15.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+1,
+828
+],
+"base": [
+1,
+856
+]
+},
+{
+"map": "monolith/monolith-v15.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+1,
+176
+],
+"base": [
+1,
+402
+]
+},
+{
+"map": "monolith/monolith-v15.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+1,
+22
+],
+"base": [
+1,
+630
+]
+},
+{
+"map": "monolith/monolith-v15.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+1,
+236
+],
+"base": [
+1,
+184
+]
+},
+{
+"map": "monolith/monolith-v15.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+1,
+226
+],
+"base": [
+0,
+-38
+]
+},
+{
+"map": "monolith/monolith-v15.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+322
+],
+"base": [
+1,
+366
+]
+},
+{
+"map": "monolith/monolith-v15.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+1,
+704
+],
+"base": [
+1,
+272
+]
+},
+{
+"map": "monolith/monolith-v15.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+0,
+-42
+],
+"base": [
+1,
+402
+]
+},
+{
+"map": "monolith/monolith-v15.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+1,
+988
+],
+"base": [
+1,
+988
+]
+},
+{
+"map": "monolith/monolith-v15.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+806
+],
+"base": [
+1,
+938
+]
+},
+{
+"map": "monolith/monolith-v15.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+1,
+102
+],
+"base": [
+0,
+-44
+]
+},
+{
+"map": "monolith/monolith-v15.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+0,
+-130
+],
+"base": [
+0,
+-206
+]
+},
+{
+"map": "monolith/monolith-v15.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+0,
+-264
+],
+"base": [
+1,
+184
+]
+},
+{
+"map": "monolith/monolith-v15.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+0,
+-278
+],
+"base": [
+0,
+-454
+]
+},
+{
+"map": "monolith/monolith-v15.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+1,
+72
+],
+"base": [
+1,
+468
+]
+},
+{
+"map": "monolith/monolith-v15.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+1,
+380
+],
+"base": [
+1,
+82
+]
+},
+{
+"map": "monolith/monolith-v16.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+1,
+88
+],
+"base": [
+0,
+-68
+]
+},
+{
+"map": "monolith/monolith-v16.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+1,
+250
+],
+"base": [
+1,
+168
+]
+},
+{
+"map": "monolith/monolith-v16.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+1,
+102
+],
+"base": [
+1,
+102
+]
+},
+{
+"map": "monolith/monolith-v16.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+0,
+-132
+],
+"base": [
+1,
+396
+]
+},
+{
+"map": "monolith/monolith-v16.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+0,
+-314
+],
+"base": [
+0,
+-270
+]
+},
+{
+"map": "monolith/monolith-v16.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+1,
+192
+],
+"base": [
+1,
+270
+]
+},
+{
+"map": "monolith/monolith-v16.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+1,
+930
+],
+"base": [
+1,
+430
+]
+},
+{
+"map": "monolith/monolith-v16.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+1,
+570
+],
+"base": [
+1,
+534
+]
+},
+{
+"map": "monolith/monolith-v16.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+1,
+256
+],
+"base": [
+1,
+484
+]
+},
+{
+"map": "monolith/monolith-v16.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+1,
+316
+],
+"base": [
+0,
+-140
+]
+},
+{
+"map": "monolith/monolith-v16.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+1,
+366
+],
+"base": [
+1,
+162
+]
+},
+{
+"map": "monolith/monolith-v16.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+344
+],
+"base": [
+1,
+184
+]
+},
+{
+"map": "monolith/monolith-v16.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+1,
+248
+],
+"base": [
+1,
+424
+]
+},
+{
+"map": "monolith/monolith-v16.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+0,
+-66
+],
+"base": [
+1,
+22
+]
+},
+{
+"map": "monolith/monolith-v16.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+1,
+996
+],
+"base": [
+1,
+982
+]
+},
+{
+"map": "monolith/monolith-v16.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+892
+],
+"base": [
+1,
+974
+]
+},
+{
+"map": "monolith/monolith-v16.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+1,
+338
+],
+"base": [
+1,
+278
+]
+},
+{
+"map": "monolith/monolith-v16.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+0,
+-52
+],
+"base": [
+0,
+-308
+]
+},
+{
+"map": "monolith/monolith-v16.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+1,
+50
+],
+"base": [
+1,
+102
+]
+},
+{
+"map": "monolith/monolith-v16.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+1,
+440
+],
+"base": [
+1,
+188
+]
+},
+{
+"map": "monolith/monolith-v16.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+1,
+352
+],
+"base": [
+1,
+322
+]
+},
+{
+"map": "monolith/monolith-v16.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+1,
+154
+],
+"base": [
+1,
+732
+]
+},
+{
+"map": "maps/monolith.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+1,
+248
+],
+"base": [
+1,
+124
+]
+},
+{
+"map": "maps/monolith.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+1,
+308
+],
+"base": [
+1,
+374
+]
+},
+{
+"map": "maps/monolith.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+1,
+248
+],
+"base": [
+1,
+190
+]
+},
+{
+"map": "maps/monolith.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+1,
+94
+],
+"base": [
+1,
+124
+]
+},
+{
+"map": "maps/monolith.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+1,
+108
+],
+"base": [
+1,
+50
+]
+},
+{
+"map": "maps/monolith.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+0,
+-96
+],
+"base": [
+0,
+-50
+]
+},
+{
+"map": "maps/monolith.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+1,
+886
+],
+"base": [
+1,
+856
+]
+},
+{
+"map": "maps/monolith.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+1,
+176
+],
+"base": [
+1,
+402
+]
+},
+{
+"map": "maps/monolith.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+1,
+504
+],
+"base": [
+1,
+622
+]
+},
+{
+"map": "maps/monolith.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+1,
+462
+],
+"base": [
+1,
+198
+]
+},
+{
+"map": "maps/monolith.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+1,
+410
+],
+"base": [
+0,
+-30
+]
+},
+{
+"map": "maps/monolith.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+182
+],
+"base": [
+1,
+360
+]
+},
+{
+"map": "maps/monolith.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+1,
+542
+],
+"base": [
+1,
+110
+]
+},
+{
+"map": "maps/monolith.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+1,
+140
+],
+"base": [
+1,
+564
+]
+},
+{
+"map": "maps/monolith.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+1,
+988
+],
+"base": [
+1,
+988
+]
+},
+{
+"map": "maps/monolith.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+804
+],
+"base": [
+1,
+938
+]
+},
+{
+"map": "maps/monolith.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+1,
+22
+],
+"base": [
+0,
+-44
+]
+},
+{
+"map": "maps/monolith.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+1,
+50
+],
+"base": [
+0,
+-206
+]
+},
+{
+"map": "maps/monolith.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+0,
+-264
+],
+"base": [
+1,
+192
+]
+},
+{
+"map": "maps/monolith.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+0,
+-278
+],
+"base": [
+0,
+-600
+]
+},
+{
+"map": "maps/monolith.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+1,
+72
+],
+"base": [
+1,
+468
+]
+},
+{
+"map": "maps/monolith.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+1,
+460
+],
+"base": [
+1,
+90
+]
+},
+{
+"map": "packs/packs-v14.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+1,
+396
+],
+"base": [
+1,
+428
+]
+},
+{
+"map": "packs/packs-v14.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+1,
+132
+],
+"base": [
+1,
+88
+]
+},
+{
+"map": "packs/packs-v14.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+1,
+456
+],
+"base": [
+0,
+-508
+]
+},
+{
+"map": "packs/packs-v14.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+1,
+232
+],
+"base": [
+1,
+508
+]
+},
+{
+"map": "packs/packs-v14.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+1,
+456
+],
+"base": [
+0,
+-508
+]
+},
+{
+"map": "packs/packs-v14.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+1,
+232
+],
+"base": [
+1,
+508
+]
+},
+{
+"map": "packs/packs-v14.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+0,
+-320
+],
+"base": [
+1,
+364
+]
+},
+{
+"map": "packs/packs-v14.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+1,
+460
+],
+"base": [
+1,
+234
+]
+},
+{
+"map": "packs/packs-v14.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+1,
+508
+],
+"base": [
+1,
+460
+]
+},
+{
+"map": "packs/packs-v14.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+1,
+364
+],
+"base": [
+1,
+416
+]
+},
+{
+"map": "packs/packs-v14.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+1,
+320
+],
+"base": [
+1,
+236
+]
+},
+{
+"map": "packs/packs-v14.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+420
+],
+"base": [
+1,
+236
+]
+},
+{
+"map": "packs/packs-v14.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+1,
+460
+],
+"base": [
+1,
+324
+]
+},
+{
+"map": "packs/packs-v14.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+1,
+272
+],
+"base": [
+1,
+732
+]
+},
+{
+"map": "packs/packs-v14.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+1,
+368
+],
+"base": [
+1,
+364
+]
+},
+{
+"map": "packs/packs-v14.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+512
+],
+"base": [
+1,
+762
+]
+},
+{
+"map": "packs/packs-v14.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+0,
+-56
+],
+"base": [
+1,
+240
+]
+},
+{
+"map": "packs/packs-v14.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+0,
+-124
+],
+"base": [
+1,
+172
+]
+},
+{
+"map": "packs/packs-v14.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+0,
+-364
+],
+"base": [
+0,
+-438
+]
+},
+{
+"map": "packs/packs-v14.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+0,
+-508
+],
+"base": [
+1,
+172
+]
+},
+{
+"map": "packs/packs-v14.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+1,
+404
+],
+"base": [
+0,
+-124
+]
+},
+{
+"map": "packs/packs-v14.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+0,
+-108
+],
+"base": [
+1,
+364
+]
+},
+{
+"map": "packs/packs-v15.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+1,
+260
+],
+"base": [
+1,
+124
+]
+},
+{
+"map": "packs/packs-v15.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+1,
+372
+],
+"base": [
+1,
+80
+]
+},
+{
+"map": "packs/packs-v15.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+1,
+420
+],
+"base": [
+1,
+580
+]
+},
+{
+"map": "packs/packs-v15.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+1,
+328
+],
+"base": [
+0,
+-580
+]
+},
+{
+"map": "packs/packs-v15.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+1,
+420
+],
+"base": [
+1,
+580
+]
+},
+{
+"map": "packs/packs-v15.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+1,
+328
+],
+"base": [
+0,
+-580
+]
+},
+{
+"map": "packs/packs-v15.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+0,
+-280
+],
+"base": [
+1,
+176
+]
+},
+{
+"map": "packs/packs-v15.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+1,
+740
+],
+"base": [
+1,
+380
+]
+},
+{
+"map": "packs/packs-v15.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+1,
+688
+],
+"base": [
+1,
+56
+]
+},
+{
+"map": "packs/packs-v15.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+1,
+316
+],
+"base": [
+1,
+316
+]
+},
+{
+"map": "packs/packs-v15.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+1,
+420
+],
+"base": [
+1,
+228
+]
+},
+{
+"map": "packs/packs-v15.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+640
+],
+"base": [
+1,
+412
+]
+},
+{
+"map": "packs/packs-v15.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+1,
+508
+],
+"base": [
+1,
+496
+]
+},
+{
+"map": "packs/packs-v15.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+1,
+428
+],
+"base": [
+1,
+520
+]
+},
+{
+"map": "packs/packs-v15.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+1,
+584
+],
+"base": [
+1,
+216
+]
+},
+{
+"map": "packs/packs-v15.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+684
+],
+"base": [
+1,
+784
+]
+},
+{
+"map": "packs/packs-v15.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+0,
+-84
+],
+"base": [
+0,
+-280
+]
+},
+{
+"map": "packs/packs-v15.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+0,
+-56
+],
+"base": [
+0,
+-520
+]
+},
+{
+"map": "packs/packs-v15.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+0,
+-320
+],
+"base": [
+0,
+-526
+]
+},
+{
+"map": "packs/packs-v15.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+0,
+-372
+],
+"base": [
+1,
+48
+]
+},
+{
+"map": "packs/packs-v15.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+1,
+96
+],
+"base": [
+1,
+92
+]
+},
+{
+"map": "packs/packs-v15.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+0,
+-364
+],
+"base": [
+0,
+-428
+]
+},
+{
+"map": "packs/packs-v16.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+1,
+448
+],
+"base": [
+0,
+-56
+]
+},
+{
+"map": "packs/packs-v16.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+1,
+100
+],
+"base": [
+0,
+-120
+]
+},
+{
+"map": "packs/packs-v16.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+1,
+460
+],
+"base": [
+0,
+-188
+]
+},
+{
+"map": "packs/packs-v16.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+1,
+220
+],
+"base": [
+1,
+188
+]
+},
+{
+"map": "packs/packs-v16.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+1,
+460
+],
+"base": [
+0,
+-188
+]
+},
+{
+"map": "packs/packs-v16.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+1,
+220
+],
+"base": [
+1,
+188
+]
+},
+{
+"map": "packs/packs-v16.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+0,
+-320
+],
+"base": [
+1,
+224
+]
+},
+{
+"map": "packs/packs-v16.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+1,
+728
+],
+"base": [
+1,
+524
+]
+},
+{
+"map": "packs/packs-v16.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+1,
+608
+],
+"base": [
+1,
+504
+]
+},
+{
+"map": "packs/packs-v16.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+0,
+-208
+],
+"base": [
+1,
+432
+]
+},
+{
+"map": "packs/packs-v16.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+1,
+228
+],
+"base": [
+1,
+504
+]
+},
+{
+"map": "packs/packs-v16.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+556
+],
+"base": [
+1,
+456
+]
+},
+{
+"map": "packs/packs-v16.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+1,
+192
+],
+"base": [
+1,
+736
+]
+},
+{
+"map": "packs/packs-v16.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+1,
+408
+],
+"base": [
+1,
+408
+]
+},
+{
+"map": "packs/packs-v16.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+1,
+372
+],
+"base": [
+1,
+412
+]
+},
+{
+"map": "packs/packs-v16.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+600
+],
+"base": [
+1,
+662
+]
+},
+{
+"map": "packs/packs-v16.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+1,
+572
+],
+"base": [
+0,
+-232
+]
+},
+{
+"map": "packs/packs-v16.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+1,
+88
+],
+"base": [
+1,
+368
+]
+},
+{
+"map": "packs/packs-v16.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+0,
+-196
+],
+"base": [
+0,
+-504
+]
+},
+{
+"map": "packs/packs-v16.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+0,
+-560
+],
+"base": [
+1,
+324
+]
+},
+{
+"map": "packs/packs-v16.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+1,
+316
+],
+"base": [
+0,
+-216
+]
+},
+{
+"map": "packs/packs-v16.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+0,
+-144
+],
+"base": [
+1,
+372
+]
+},
+{
+"map": "maps/packs.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+1,
+396
+],
+"base": [
+0,
+-56
+]
+},
+{
+"map": "maps/packs.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+0,
+-32
+],
+"base": [
+1,
+180
+]
+},
+{
+"map": "maps/packs.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+1,
+316
+],
+"base": [
+0,
+-508
+]
+},
+{
+"map": "maps/packs.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+1,
+184
+],
+"base": [
+1,
+508
+]
+},
+{
+"map": "maps/packs.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+1,
+316
+],
+"base": [
+0,
+-508
+]
+},
+{
+"map": "maps/packs.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+1,
+184
+],
+"base": [
+1,
+508
+]
+},
+{
+"map": "maps/packs.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+1,
+136
+],
+"base": [
+1,
+316
+]
+},
+{
+"map": "maps/packs.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+1,
+784
+],
+"base": [
+1,
+280
+]
+},
+{
+"map": "maps/packs.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+1,
+692
+],
+"base": [
+1,
+316
+]
+},
+{
+"map": "maps/packs.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+1,
+380
+],
+"base": [
+1,
+464
+]
+},
+{
+"map": "maps/packs.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+1,
+260
+],
+"base": [
+0,
+-228
+]
+},
+{
+"map": "maps/packs.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+548
+],
+"base": [
+1,
+504
+]
+},
+{
+"map": "maps/packs.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+1,
+92
+],
+"base": [
+1,
+376
+]
+},
+{
+"map": "maps/packs.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+1,
+320
+],
+"base": [
+1,
+464
+]
+},
+{
+"map": "maps/packs.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+1,
+368
+],
+"base": [
+1,
+364
+]
+},
+{
+"map": "maps/packs.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+336
+],
+"base": [
+1,
+718
+]
+},
+{
+"map": "maps/packs.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+1,
+228
+],
+"base": [
+1,
+140
+]
+},
+{
+"map": "maps/packs.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+1,
+88
+],
+"base": [
+1,
+88
+]
+},
+{
+"map": "maps/packs.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+0,
+-600
+],
+"base": [
+0,
+-676
+]
+},
+{
+"map": "maps/packs.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+0,
+-456
+],
+"base": [
+1,
+36
+]
+},
+{
+"map": "maps/packs.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+1,
+216
+],
+"base": [
+1,
+144
+]
+},
+{
+"map": "maps/packs.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+1,
+324
+],
+"base": [
+1,
+272
+]
+},
+{
+"map": "rows/rows-v14.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+1,
+352
+],
+"base": [
+1,
+385
+]
+},
+{
+"map": "rows/rows-v14.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+1,
+275
+],
+"base": [
+1,
+396
+]
+},
+{
+"map": "rows/rows-v14.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+1,
+396
+],
+"base": [
+1,
+385
+]
+},
+{
+"map": "rows/rows-v14.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+1,
+220
+],
+"base": [
+1,
+396
+]
+},
+{
+"map": "rows/rows-v14.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+0,
+-253
+],
+"base": [
+0,
+-264
+]
+},
+{
+"map": "rows/rows-v14.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+1,
+506
+],
+"base": [
+1,
+264
+]
+},
+{
+"map": "rows/rows-v14.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+1,
+176
+],
+"base": [
+1,
+154
+]
+},
+{
+"map": "rows/rows-v14.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+1,
+649
+],
+"base": [
+1,
+209
+]
+},
+{
+"map": "rows/rows-v14.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+1,
+451
+],
+"base": [
+1,
+121
+]
+},
+{
+"map": "rows/rows-v14.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+1,
+132
+],
+"base": [
+0,
+-66
+]
+},
+{
+"map": "rows/rows-v14.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+1,
+484
+],
+"base": [
+1,
+363
+]
+},
+{
+"map": "rows/rows-v14.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+308
+],
+"base": [
+1,
+506
+]
+},
+{
+"map": "rows/rows-v14.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+1,
+198
+],
+"base": [
+1,
+121
+]
+},
+{
+"map": "rows/rows-v14.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+1,
+539
+],
+"base": [
+1,
+363
+]
+},
+{
+"map": "rows/rows-v14.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+1,
+396
+],
+"base": [
+1,
+396
+]
+},
+{
+"map": "rows/rows-v14.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+693
+],
+"base": [
+1,
+704
+]
+},
+{
+"map": "rows/rows-v14.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+1,
+198
+],
+"base": [
+0,
+-66
+]
+},
+{
+"map": "rows/rows-v14.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+1,
+363
+],
+"base": [
+1,
+132
+]
+},
+{
+"map": "rows/rows-v14.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+0,
+-44
+],
+"base": [
+0,
+-66
+]
+},
+{
+"map": "rows/rows-v14.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+1,
+396
+],
+"base": [
+1,
+671
+]
+},
+{
+"map": "rows/rows-v14.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+0,
+-132
+],
+"base": [
+0,
+-198
+]
+},
+{
+"map": "rows/rows-v14.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+1,
+77
+],
+"base": [
+1,
+154
+]
+},
+{
+"map": "rows/rows-v15.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+1,
+352
+],
+"base": [
+1,
+385
+]
+},
+{
+"map": "rows/rows-v15.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+1,
+275
+],
+"base": [
+1,
+396
+]
+},
+{
+"map": "rows/rows-v15.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+1,
+396
+],
+"base": [
+1,
+385
+]
+},
+{
+"map": "rows/rows-v15.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+1,
+220
+],
+"base": [
+1,
+396
+]
+},
+{
+"map": "rows/rows-v15.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+0,
+-253
+],
+"base": [
+0,
+-264
+]
+},
+{
+"map": "rows/rows-v15.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+1,
+506
+],
+"base": [
+1,
+264
+]
+},
+{
+"map": "rows/rows-v15.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+1,
+176
+],
+"base": [
+1,
+154
+]
+},
+{
+"map": "rows/rows-v15.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+1,
+649
+],
+"base": [
+1,
+209
+]
+},
+{
+"map": "rows/rows-v15.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+1,
+451
+],
+"base": [
+1,
+121
+]
+},
+{
+"map": "rows/rows-v15.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+1,
+132
+],
+"base": [
+0,
+-66
+]
+},
+{
+"map": "rows/rows-v15.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+1,
+484
+],
+"base": [
+1,
+363
+]
+},
+{
+"map": "rows/rows-v15.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+484
+],
+"base": [
+1,
+418
+]
+},
+{
+"map": "rows/rows-v15.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+1,
+198
+],
+"base": [
+1,
+121
+]
+},
+{
+"map": "rows/rows-v15.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+1,
+539
+],
+"base": [
+1,
+363
+]
+},
+{
+"map": "rows/rows-v15.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+1,
+396
+],
+"base": [
+1,
+396
+]
+},
+{
+"map": "rows/rows-v15.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+693
+],
+"base": [
+1,
+671
+]
+},
+{
+"map": "rows/rows-v15.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+1,
+198
+],
+"base": [
+0,
+-66
+]
+},
+{
+"map": "rows/rows-v15.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+1,
+363
+],
+"base": [
+1,
+132
+]
+},
+{
+"map": "rows/rows-v15.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+0,
+-44
+],
+"base": [
+0,
+-66
+]
+},
+{
+"map": "rows/rows-v15.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+1,
+396
+],
+"base": [
+1,
+671
+]
+},
+{
+"map": "rows/rows-v15.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+0,
+-132
+],
+"base": [
+0,
+-198
+]
+},
+{
+"map": "rows/rows-v15.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+1,
+198
+],
+"base": [
+1,
+242
+]
+},
+{
+"map": "rows/rows-v16.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+1,
+451
+],
+"base": [
+1,
+253
+]
+},
+{
+"map": "rows/rows-v16.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+1,
+660
+],
+"base": [
+1,
+528
+]
+},
+{
+"map": "rows/rows-v16.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+1,
+583
+],
+"base": [
+1,
+253
+]
+},
+{
+"map": "rows/rows-v16.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+1,
+407
+],
+"base": [
+1,
+528
+]
+},
+{
+"map": "rows/rows-v16.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+0,
+-143
+],
+"base": [
+0,
+-187
+]
+},
+{
+"map": "rows/rows-v16.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+1,
+99
+],
+"base": [
+1,
+187
+]
+},
+{
+"map": "rows/rows-v16.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+1,
+187
+],
+"base": [
+1,
+209
+]
+},
+{
+"map": "rows/rows-v16.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+1,
+473
+],
+"base": [
+1,
+132
+]
+},
+{
+"map": "rows/rows-v16.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+1,
+407
+],
+"base": [
+1,
+220
+]
+},
+{
+"map": "rows/rows-v16.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+1,
+319
+],
+"base": [
+1,
+528
+]
+},
+{
+"map": "rows/rows-v16.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+1,
+462
+],
+"base": [
+1,
+187
+]
+},
+{
+"map": "rows/rows-v16.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+462
+],
+"base": [
+1,
+484
+]
+},
+{
+"map": "rows/rows-v16.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+1,
+385
+],
+"base": [
+1,
+242
+]
+},
+{
+"map": "rows/rows-v16.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+1,
+330
+],
+"base": [
+1,
+264
+]
+},
+{
+"map": "rows/rows-v16.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+1,
+396
+],
+"base": [
+1,
+396
+]
+},
+{
+"map": "rows/rows-v16.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+627
+],
+"base": [
+1,
+660
+]
+},
+{
+"map": "rows/rows-v16.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+1,
+143
+],
+"base": [
+0,
+-132
+]
+},
+{
+"map": "rows/rows-v16.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+1,
+385
+],
+"base": [
+1,
+374
+]
+},
+{
+"map": "rows/rows-v16.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+1,
+198
+],
+"base": [
+1,
+110
+]
+},
+{
+"map": "rows/rows-v16.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+1,
+187
+],
+"base": [
+1,
+264
+]
+},
+{
+"map": "rows/rows-v16.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+0,
+-77
+],
+"base": [
+0,
+-66
+]
+},
+{
+"map": "rows/rows-v16.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+1,
+154
+],
+"base": [
+1,
+132
+]
+},
+{
+"map": "maps/rows.map26a",
+"opp": "main-v6",
+"side": 0,
+"cand": [
+1,
+352
+],
+"base": [
+1,
+385
+]
+},
+{
+"map": "maps/rows.map26a",
+"opp": "main-v6",
+"side": 1,
+"cand": [
+1,
+275
+],
+"base": [
+1,
+396
+]
+},
+{
+"map": "maps/rows.map26a",
+"opp": "main-v7",
+"side": 0,
+"cand": [
+1,
+396
+],
+"base": [
+1,
+385
+]
+},
+{
+"map": "maps/rows.map26a",
+"opp": "main-v7",
+"side": 1,
+"cand": [
+1,
+220
+],
+"base": [
+1,
+396
+]
+},
+{
+"map": "maps/rows.map26a",
+"opp": "main-v8",
+"side": 0,
+"cand": [
+0,
+-253
+],
+"base": [
+0,
+-264
+]
+},
+{
+"map": "maps/rows.map26a",
+"opp": "main-v8",
+"side": 1,
+"cand": [
+1,
+506
+],
+"base": [
+1,
+264
+]
+},
+{
+"map": "maps/rows.map26a",
+"opp": "opp-locker",
+"side": 0,
+"cand": [
+1,
+176
+],
+"base": [
+1,
+154
+]
+},
+{
+"map": "maps/rows.map26a",
+"opp": "opp-locker",
+"side": 1,
+"cand": [
+1,
+649
+],
+"base": [
+1,
+209
+]
+},
+{
+"map": "maps/rows.map26a",
+"opp": "opp-hunter",
+"side": 0,
+"cand": [
+1,
+451
+],
+"base": [
+1,
+121
+]
+},
+{
+"map": "maps/rows.map26a",
+"opp": "opp-hunter",
+"side": 1,
+"cand": [
+1,
+132
+],
+"base": [
+0,
+-66
+]
+},
+{
+"map": "maps/rows.map26a",
+"opp": "opp-meta3",
+"side": 0,
+"cand": [
+1,
+484
+],
+"base": [
+1,
+363
+]
+},
+{
+"map": "maps/rows.map26a",
+"opp": "opp-meta3",
+"side": 1,
+"cand": [
+1,
+484
+],
+"base": [
+1,
+418
+]
+},
+{
+"map": "maps/rows.map26a",
+"opp": "opp-meta4",
+"side": 0,
+"cand": [
+1,
+198
+],
+"base": [
+1,
+121
+]
+},
+{
+"map": "maps/rows.map26a",
+"opp": "opp-meta4",
+"side": 1,
+"cand": [
+1,
+539
+],
+"base": [
+1,
+363
+]
+},
+{
+"map": "maps/rows.map26a",
+"opp": "opp-k2",
+"side": 0,
+"cand": [
+1,
+396
+],
+"base": [
+1,
+396
+]
+},
+{
+"map": "maps/rows.map26a",
+"opp": "opp-k2",
+"side": 1,
+"cand": [
+1,
+693
+],
+"base": [
+1,
+671
+]
+},
+{
+"map": "maps/rows.map26a",
+"opp": "opp-rep-tank",
+"side": 0,
+"cand": [
+1,
+198
+],
+"base": [
+0,
+-66
+]
+},
+{
+"map": "maps/rows.map26a",
+"opp": "opp-rep-tank",
+"side": 1,
+"cand": [
+1,
+363
+],
+"base": [
+1,
+132
+]
+},
+{
+"map": "maps/rows.map26a",
+"opp": "opp-rep-ward",
+"side": 0,
+"cand": [
+0,
+-44
+],
+"base": [
+0,
+-66
+]
+},
+{
+"map": "maps/rows.map26a",
+"opp": "opp-rep-ward",
+"side": 1,
+"cand": [
+1,
+396
+],
+"base": [
+1,
+671
+]
+},
+{
+"map": "maps/rows.map26a",
+"opp": "opp-rep-gank",
+"side": 0,
+"cand": [
+0,
+-132
+],
+"base": [
+0,
+-198
+]
+},
+{
+"map": "maps/rows.map26a",
+"opp": "opp-rep-gank",
+"side": 1,
+"cand": [
+1,
+198
+],
+"base": [
+1,
+231
+]
+}
+]
+}

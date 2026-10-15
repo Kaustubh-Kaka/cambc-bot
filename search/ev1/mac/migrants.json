@@ -1,0 +1,66 @@
+{
+ "island": "mac",
+ "gen": 15,
+ "migrants": [
+  {
+   "genome": {
+    "ward_mode": 1,
+    "ward_every": 2,
+    "share_danger": 1,
+    "danger_radius": 9,
+    "danger_fresh": 3,
+    "danger_min_enemies": 2,
+    "danger_penalty": 0.9013,
+    "danger_leave": 1,
+    "danger_allies": 0,
+    "fire_tribute": 1,
+    "fire_margin": 0.7086,
+    "fire_stun_ticks": 1,
+    "aggro_redirect": 1,
+    "aggro_min_str": 20.0,
+    "endgame_bank": 1,
+    "endgame_guard": 1,
+    "hunt_bag": 11,
+    "hunt_share": 0.6065,
+    "hunt_hp": 0.5,
+    "hunt_radius": 5,
+    "disengage_min_dist": 2,
+    "join_radius": 0,
+    "join_ratio": 0.9867
+   },
+   "fitness": 0.9341444444444444,
+   "id": "de186a8b9e",
+   "gen": 15
+  },
+  {
+   "genome": {
+    "ward_mode": 1,
+    "ward_every": 2,
+    "share_danger": 0,
+    "danger_radius": 5,
+    "danger_fresh": 4,
+    "danger_min_enemies": 2,
+    "danger_penalty": 0.4565,
+    "danger_leave": 0,
+    "danger_allies": 2,
+    "fire_tribute": 0,
+    "fire_margin": 0.9038,
+    "fire_stun_ticks": 1,
+    "aggro_redirect": 1,
+    "aggro_min_str": 60.0,
+    "endgame_bank": 1,
+    "endgame_guard": 1,
+    "hunt_bag": 21,
+    "hunt_share": 0.592,
+    "hunt_hp": 0.6561,
+    "hunt_radius": 5,
+    "disengage_min_dist": 2,
+    "join_radius": 0,
+    "join_ratio": 0.9867
+   },
+   "fitness": 0.9332694444444444,
+   "id": "76036bcfe4",
+   "gen": 15
+  }
+ ]
+}

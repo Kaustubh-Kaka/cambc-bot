@@ -610,6 +610,23 @@ What M1 added:
      - Opponents who beat us tribute bigger bags (mean 50, max 111) than we do (31–36).
      - Opponents build Durability-on-health on Ren, Ryth and Varg, and many re-place wards almost every round (we never do).
    - **Next, once the newer games download:** split by version and opponent, and build replica opponents from the patterns (pool v3).
+7m. **A harder pool that keeps hardening (2026-10-15 night):**
+   - **Replica opponents** (`tools/make_replicas.py` → `bots/opp-rep-*`, committed and then fixed): main-bot code with each archetype's deck, build (written as build 9 in its own config.hpp) and params, without the map table.
+     - tank: Varg, Ryth, Ren, Tavi, Prism; Durability hp first; locks, bag 48, joins fights.
+     - ward: Varg, Tavi, Ryth, Vendetta, Ren; Power hp first; ward every round, bag 60, hunts bags ≥ 25.
+     - gank: Ryth, Vendetta, Stellar, Willow, Ren; hunts bags ≥ 10 within 8, bag 60.
+     - farm (Stellar, Ryth, Cassi, small bags) was dropped: v8 beat it 18/18.
+   - **Pool v3** = v2 minus saturated opponents (main-v5, opp-meta1/2, d-tsr) plus the 3 replicas: 11 opponents, 198 games. **Baseline: main-v8 154, main-v7 143** (paired: v8-only wins 31 vs 20, p = 0.16). Against the replicas: v8 11/10/16 of 18, v7 13/14/14.
+   - **`--set ladder`** = core (locker, hunter, meta3/4, k2, replicas) + the 3 newest `main-vN` on disk, so each freeze joins automatically. **`--paired`** prints a sign test for candidate vs incumbent. Opponents every bot beats 18/18 are flagged as saturated, to drop from the next pool version.
+   - **Refresh loop:** new platform downloads → `replay_units.py` → a new archetype spec (new name, e.g. opp-rep-tank2) → add it if the latest bot fails to beat it about 16/18 or more.
+   - evolve.py's ev1 still uses the v2 opponents. Future runs should add opp-rep-tank and opp-rep-ward to its opponent list.
+7n. **TODO (user asked to do later): champion specials and shopping gaps** (found 2026-10-15; needs main-bot edits, so after ev1):
+   - **Dash never cast** (Issac, Vesper Vale, Vendetta, Ren slot "dash 2"): `cast_best` has no dash case. Uses: escape when fleeing or disengaging, closing distance on a fleeing carrier, travel when not in combat.
+   - **Tavi's shop-anywhere passive unused:** `shop()` only runs on spawn or while dead. Tavi should buy a shard whenever gold ≥ 30, wherever it is.
+   - **Willow's heal** isn't implemented in main-bot (main-dev has an unmerged version). Low priority while Willow isn't in our deck.
+   - **Marcella's stun immunity** is ignored in fight evaluation.
+   - **One build for every champion:** casters (Stellar, Prism, Cassi, Tavi) deal damage from focus, yet we buy them strength. Platform winners buy Jungle *focus* for Stellar and Durability *health* first for Ren/Ryth/Varg. Plan: a build per champion type, searchable per role. Treasure (+20% gold) and Home (3-tick recall) are never considered.
+   - **Use the draft's spare fuel:** the first draft turn has 1M fuel and we use only about 150–200k (map cache, map id, deck, feature log). Draft memory (1,024 bytes, readable by champions in the match) holds only "main-bot v1". Plan: write a one-byte path-distance table there (group↔group, group→altar, group→our spawn: about 440 bytes for 20 groups, 960 for 30). Champions then target with real path distances from round 1, instead of Chebyshev lower bounds until `warm()` has built each group's field (one per turn). Optional: a precomputed opening claim per champion. Expected gain is small (first 20–40 rounds); about 1–2 h of work.
 8. **A stronger co-op protocol:** one rendezvous group per team (the lowest help-claimed id), with joiners committed until it is cleared. This is needed for rows-like maps.
 9. **Calibrate the estimator:** compare `cleared` telemetry (`hp_lost` vs `pred`) and fit `sim_dmg_fudge` per camp type.
 10. **Opponent pool:** partly done. `opp-locker` and `opp-hunter` exist, and every frozen `main-vN` is kept. Meta-deck bots `opp-meta1` and `opp-meta2` now exist (7g) but are not yet in `POOL`.
