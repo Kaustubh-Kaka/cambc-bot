@@ -186,13 +186,14 @@ Record the answers in `SUMMARY.md`. Several tactics depend on them.
 ## 4. Implementation roadmap
 
 > **Current status (2026-10-15, night)**
-> - **Latest bot:** `main-v8` = main-v7 + per-map table (`map_table_gen.hpp` from map_tune mt1: corners, elkring, expanse, interlock, monolith, rows). **Submitted as platform version 4.** Versions so far: 1 = main-v3, 2 = main-v5, 3 = main-v7, 4 = main-v8.
+> - **Latest bot: `main-v9` = main-v8 + ev1 consensus (wards, endgame bank, hunting at bag 21, disengage 2), submitted as platform version 5 (2026-10-16; see 7o). Large validation still pending.** Before it:
+> - `main-v8` = main-v7 + per-map table (`map_table_gen.hpp` from map_tune mt1: corners, elkring, expanse, interlock, monolith, rows). **Submitted as platform version 4.** Versions so far: 1 = main-v3, 2 = main-v5, 3 = main-v7, 4 = main-v8.
 >   - Generic deck: Tavi, Stellar, Ryth, Prism, Varg (per-map decks on expanse and rows). Params: es1 + build 8 + disengage 0.6 / min dist 3, then per-map overrides.
 >   - Altar locks: attacks enemy locks and places its own.
 > - **`bots/main-bot` = main-v8 plus feature flags, all off by default (= v8 behaviour):** `join_radius`, `pack_discount`, 7j (`ward_mode`, `hunt_*`, `endgame_bank`, `endgame_guard`), and 7k (`share_danger` + `danger_*`, `fire_tribute`, `aggro_redirect`). `danger_avoid`, `stuck_reset` and `leave_mode` were removed in the cleanup (still in main-v5..v8).
 > - **Platform:** v5 16/20 early, then 4 losses in a row as Elo rose (games 14–24 not yet downloaded). `platform_games.py` tags v8 games by their `mapid` lines and v7 games from game25 or a `disengage` event.
 > - **Evaluation:** `pool_eval.py --set v2` (12 opponents, 216 games/bot; main-v8 187, main-v7 164) is the standard now. The v1 pool + meta (324 games) is saturated: main-v8 308, main-v7 274. Per-map search: `tools/map_tune.py` (7i). Parameter search: `tools/evolve.py` (7k).
-> - **Running (started 2026-10-15 night):** evolve run **ev1**.
+> - **ev1 finished** (2026-10-16; results and main-v9 in 7o). Historical notes on how it was run:
 >   - Mac island: `python3 tools/evolve.py search --run ev1 --island mac --seed 1 --gens 15`, log `matches/ev1-mac.out`; resume with `--resume`.
 >   - Windows island `win` (seed 2) starts on the teammate's laptop after the user pushes.
 >   - **Don't edit bots/main-bot/src until ev1 and its validation are done** (candidates copy it; both machines must use the same code).
@@ -627,6 +628,14 @@ What M1 added:
    - **Marcella's stun immunity** is ignored in fight evaluation.
    - **One build for every champion:** casters (Stellar, Prism, Cassi, Tavi) deal damage from focus, yet we buy them strength. Platform winners buy Jungle *focus* for Stellar and Durability *health* first for Ren/Ryth/Varg. Plan: a build per champion type, searchable per role. Treasure (+20% gold) and Home (3-tick recall) are never considered.
    - **Use the draft's spare fuel:** the first draft turn has 1M fuel and we use only about 150–200k (map cache, map id, deck, feature log). Draft memory (1,024 bytes, readable by champions in the match) holds only "main-bot v1". Plan: write a one-byte path-distance table there (group↔group, group→altar, group→our spawn: about 440 bytes for 20 groups, 960 for 30). Champions then target with real path distances from round 1, instead of Chebyshev lower bounds until `warm()` has built each group's field (one per turn). Optional: a precomputed opening claim per champion. Expected gain is small (first 20–40 rounds); about 1–2 h of work.
+7o. **ev1 result and main-v9 (2026-10-16):**
+   - ev1 ran 15 generations, Mac island only (the Windows island never started). The 14 distinct generation winners (g1–g15) were each evaluated on all 15 opponents (pool v3 + main-v5, opp-meta1/2, d-tsr; 270 games, paired with main-v8 = 224). **Every one scored 231–236; none was significant alone** (best: g5 236, p = 0.09; g10 236, p = 0.10).
+   - Unseen maps (v14–v16 + originals, pool v3 opponents, 792 paired games each): g5 632 vs v8 612 (94/74 discordant, p = 0.14); g6 628 vs 612 (p = 0.27).
+   - ev1's own pick rule ("most frequent winner over the last 3 generations") chose weak candidates (g9 = 156/198 on pool v3). Rank by an independent evaluation instead.
+   - **Shared core = consensus genome** (`search/evc/cons.json`): ward_mode, endgame_bank, hunt_bag 21 (share 0.58, hp 0.60, radius 5), disengage_min_dist 2. It equals g13 with the inactive genes reset, and plays identically to it. 234/270, paired 26/16 vs v8 (p = 0.16). Against the replicas: tank 15/18 (v8 11), ward 10/18 (v8 10).
+   - **main-v9 = main-bot with that genome, submitted as platform version 5 on the user's call before the large validation.** Pending: `evolve.py validate --run evc --genome search/evc/cons.json --train-variants 0 --val-variants 20` against the 15 opponents (about 11k games; shardable).
+   - **Platform risk to watch:** carrier hunting adds fights, and our platform losses come from big-bag deaths. Compare v9's deaths and gems lost with v8's using `replay_units.py --version v9`, and revert to v8 if big-bag deaths rise.
+   - Weak spot unchanged: opp-rep-ward (7–11/18 for every candidate).
 8. **A stronger co-op protocol:** one rendezvous group per team (the lowest help-claimed id), with joiners committed until it is cleared. This is needed for rows-like maps.
 9. **Calibrate the estimator:** compare `cleared` telemetry (`hp_lost` vs `pred`) and fit `sim_dmg_fudge` per camp type.
 10. **Opponent pool:** partly done. `opp-locker` and `opp-hunter` exist, and every frozen `main-vN` is kept. Meta-deck bots `opp-meta1` and `opp-meta2` now exist (7g) but are not yet in `POOL`.
