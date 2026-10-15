@@ -62,11 +62,15 @@ inline void play_draft() {
     static bool wrote = false, logged = false;
     if (!wrote) { cambc::draft_memory = std::string_view("main-bot v1"); wrote = true; }
     const auto mine = cambc::draft::current_draft(cambc::team::ally);
-    for (auto pick : cfg::deck) {
-        if (std::find(mine.begin(), mine.end(), pick) != mine.end()) continue;
-        cambc::draft::pick(pick);
-        break;
-    }
+    auto pick_from = [&](const auto& deck) {
+        for (auto pick : deck) {
+            if (std::find(mine.begin(), mine.end(), pick) != mine.end()) continue;
+            cambc::draft::pick(pick);
+            return;
+        }
+    };
+    if (cambc::draft::team_size() == 3) pick_from(cfg::deck3);
+    else pick_from(cfg::deck);
     if (!logged) {
         logged = true;  // set first: an exception must not retry this on later (100k) draft turns
         log_map_features();

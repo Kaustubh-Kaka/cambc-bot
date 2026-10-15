@@ -17,6 +17,7 @@ Run everything from this directory: `./cambc` needs `cambc.toml`.
 ./cambc run <A> <B> --map <m> [--rounds N] [--statistics s.json] [-o dir]
 python3 tools/harness.py <A> <B> [--maps ..] [--tag t] [--telemetry]    # all 9 maps x both sides, ~7 s
 python3 tools/pool_eval.py <bot> [<bot> ..]            # 14-opponent pool, 252 games/bot: use this to judge changes
+python3 tools/pool_maps.py <bot> .. --opp <opp> ..   # per-map breakdown of finished pool games
 python3 tools/deaths.py <match-tag> ..                # classify deaths from death/pre telemetry
 python3 tools/platform_games.py --classify replays/real  # platform downloads: extract, decode, one line per match
 python3 tools/replay_stats.py <dir|replay>            # decode any replay: winner, scores, both drafts, score timeline (needs node)
@@ -47,7 +48,7 @@ Results go to `matches/<tag>/` (results.csv, telemetry.jsonl, replay zips). Ther
 - `main-bot`: the working copy, currently main-v5 plus experiments that are switched off by default in config.hpp (`disengage_ratio`, `join_radius`, `danger_avoid`, `pack_discount`).
 - `main-vN`: frozen baselines; **main-v5 is the latest** (submitted to the platform as version 2). **Every candidate must beat the latest one** (and be checked on maps held out of training) before adoption. Then freeze it as the next `main-vN`.
 - `main-dev`: unmerged work (model-driven draft, PvP retreat/targeting, Willow heal). See STRATEGY.md for status.
-- `d-tsr`: a sparring deck. `opp-*`: evaluation-pool opponents (keep them fixed so pool scores stay comparable). `opp-locker` places altar locks, a platform tactic that main-v3 couldn't handle. `opp-hunter` chases champions.
+- `d-tsr`: a sparring deck. `opp-*`: evaluation-pool opponents (keep them fixed so pool scores stay comparable). `opp-locker` places altar locks, a platform tactic that main-v3 couldn't handle. `opp-hunter` chases champions. `opp-meta1` and `opp-meta2` are v5 code plus hunting, with platform meta decks; they are the closest local stand-in for platform opponents (pass them with `--pool`).
 - `cand-*`, `rd-*`, `roster-*`, `lomo-*`, `dev-*`: generated and disposable.
 - `probe`: rule and fuel probes.
 

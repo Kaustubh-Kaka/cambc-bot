@@ -16,11 +16,18 @@ inline constexpr std::array deck{
     cambc::champion_draft::marcella, cambc::champion_draft::vendetta, cambc::champion_draft::stellar,
 };
 #endif
+// Picks for 3-champion maps (packs, collision, expanse), where only the first three of a deck
+// play. deck3_gen.hpp overrides it; by default it is the main deck.
+#if __has_include("deck3_gen.hpp")
+#include "deck3_gen.hpp"             // defines: inline constexpr std::array deck3{...};
+#else
+inline constexpr auto deck3 = deck;
+#endif
 
 // Shard purchase orders (one family of five shards at a time; five matching shards combine
 // into an emblem automatically). Params::build_variant selects one; the last family repeats.
 using Build = std::array<cambc::item_type, 3>;
-inline const std::array<Build, 4> builds{{
+inline const std::array<Build, 10> builds{{
     // 0: Jungle (-30% camp damage) -> Monster (+10% camp damage) -> Power
     {cambc::item_type::jungle_shard_of_strength, cambc::item_type::monster_shard_of_strength,
      cambc::item_type::power_shard_of_strength},
@@ -33,6 +40,24 @@ inline const std::array<Build, 4> builds{{
     // 3: Jungle on health (survival) -> Power -> Monster
     {cambc::item_type::jungle_shard_of_health, cambc::item_type::power_shard_of_strength,
      cambc::item_type::monster_shard_of_strength},
+    // 4: Jungle -> Durability on health (-10% damage taken, +HP: PvP-heavy platform comps) -> Power
+    {cambc::item_type::jungle_shard_of_strength, cambc::item_type::durability_shard_of_health,
+     cambc::item_type::power_shard_of_strength},
+    // 5: Jungle -> Power on health -> Monster
+    {cambc::item_type::jungle_shard_of_strength, cambc::item_type::power_shard_of_health,
+     cambc::item_type::monster_shard_of_strength},
+    // 6: Durability on health first -> Jungle -> Power
+    {cambc::item_type::durability_shard_of_health, cambc::item_type::jungle_shard_of_strength,
+     cambc::item_type::power_shard_of_strength},
+    // 7: all health: Jungle -> Durability -> Power
+    {cambc::item_type::jungle_shard_of_health, cambc::item_type::durability_shard_of_health,
+     cambc::item_type::power_shard_of_health},
+    // 8: Jungle -> Durability on health -> Power on health
+    {cambc::item_type::jungle_shard_of_strength, cambc::item_type::durability_shard_of_health,
+     cambc::item_type::power_shard_of_health},
+    // 9: Jungle on health -> Durability on health -> Power on strength
+    {cambc::item_type::jungle_shard_of_health, cambc::item_type::durability_shard_of_health,
+     cambc::item_type::power_shard_of_strength},
 }};
 inline constexpr int shards_per_family = 5;
 

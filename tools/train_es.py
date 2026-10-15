@@ -74,7 +74,7 @@ SPACE = [
     Spec("coop_bonus", 1.0, 4.0, 2.1199),
     Spec("fight_ratio", 0.05, 1.6, 0.4),
     Spec("flee_frac", 0.0, 0.8, 0.5426),
-    Spec("build_variant", 0, 3, 0, "choice"),
+    Spec("build_variant", 0, 9, 0, "choice"),
     # es3 additions (default = off): estimator pack discount, threat-aware disengage, joining fights.
     Spec("pack_discount", 0.3, 1.0, 1.0),
     Spec("threat_radius", 3, 9, 5, "int"),

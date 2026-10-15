@@ -193,7 +193,7 @@ Record the answers in `SUMMARY.md`. Several tactics depend on them.
 > - **`bots/main-bot` = main-v5 plus switched-off experiments:** `disengage_ratio`, `join_radius`, `danger_avoid` (0 = off), and `pack_discount` (1 = off). Defaults live in config.hpp; `params_gen.hpp` only overrides the es1 keys.
 > - **Platform:** v5 11/15, v3 11/40. Workflow: user drops downloads in `replays/real/gameN/`, then run `python3 tools/platform_games.py --classify replays/real` (needs node). One line per match with the real score, opponent draft and map; results in `replays/real/extracted/summary.json`.
 > - **Evaluation:** `tools/pool_eval.py`, 14 opponents, 252 games (main-v5 213/252 +540, main-v4 195/252). Only main-v4, opp-locker and opp-hunter can break locks, so read those columns separately.
-> - **Next:** the plan in item 7f (meta opponents first).
+> - **Next:** item 7g: confirm build_variant 8 on the full pool and freeze it as main-v6, then 7f step 4.
 
 | Milestone | Deliverable | Exit criterion |
 |---|---|---|
@@ -390,9 +390,52 @@ What M1 added:
      5. **Packs and collision pathing:** diagnose the stuck events (telemetry `stuck group= engaged=`).
      6. **Smaller altar improvements:** batch or escort tributes, and prefer an unlocked altar when one is about as close.
      7. **Rows co-op rework** (item 8 below): v3 0/4, v5 1/1 but slow (1,084 rounds).
+7g. **Game 13 and 7f steps 1–3 (2026-10-15, stopped mid-step 3):**
+   - **Game 13:** main-v5 won all 5 matches (collision, elkring, lanes, packs, rows), against Varg+Stellar+Tavi and Cassi+Stellar+Varg+Tavi(+Ryth/Willow). **Platform total for v5: 16/20.**
+   - **Step 1 done: meta opponents.**
+     - `opp-meta1` = main-v5 code + the opp-hunter chase block + deck Vendetta, Stellar, Ryth, Varg, Willow.
+     - `opp-meta2` = the same with Cassi&Issac, Stellar, Varg, Tavi, Ryth.
+     - Both place locks (v5 code) and break them. They are **not yet in `pool_eval.POOL`**; pass them with `--pool`.
+     - Meta pool used below: `--pool opp-meta1 opp-meta2 opp-hunter opp-locker main-v4 main-v5` (108 games per bot, ~20 s).
+     - main-v5 vs meta1 13/18, **vs meta2 8/18**; main-v4 14/18 and 13/18. **expanse is lost 0/2 to both meta bots.** meta2 looks like the platform losses.
+     - New tool `tools/pool_maps.py <bots> --opp <opps>`: per-map W/L, margin and deaths from finished pool games.
+   - **Step 2 done: the 3-champion trio is kept.**
+     - main-bot now has `cfg::deck3` (from `deck3_gen.hpp` if present, else the main deck), used when `cambc::draft::team_size() == 3`. Picks are not exclusive between teams, so a trio can be tested on its own.
+     - Wins on packs, collision and expanse against the meta pool, out of 36:
+
+       | Trio | Wins |
+       |---|---|
+       | Tavi, Stellar, Ryth (current) | **25** |
+       | Varg, Stellar, Ryth | 24 (best on expanse and packs, but loses collision) |
+       | Varg, Stellar, Tavi | 22 |
+       | Ryth, Stellar, Varg | 21 |
+       | Vendetta, Stellar, Ryth | 20 |
+
+       Cassi+Varg+Stellar, Vendetta+Ryth+Varg and Vendetta+Varg+Stellar were worse on all maps. No change.
+   - **Step 3 (partly done): late-game builds, the biggest gain so far.**
+     - Gold income is only ~260 per champion per game (~8 shards), so the build is really "first emblem + 3 shards".
+     - New `builds` 4–9 in config.hpp. `train_es.py` `build_variant` now spans 0–9.
+     - Results on the meta pool (out of 108):
+
+       | Variant | Build | Wins | Margin | Deaths |
+       |---|---|---|---|---|
+       | 0 (current) | Jungle str → Monster → Power | 67 | +183 | 9.1 |
+       | 1 | Jungle → Power str → Monster | 65 | | |
+       | 3 | Jungle hp → Power → Monster | 75 | | |
+       | 4 | Jungle str → Durability hp → Power str | 79 | +271 | 7.1 |
+       | 5 | Jungle → Power hp → Monster | 76 | | |
+       | 6 | Durability hp → Jungle → Power | 74 | | |
+       | 7 | all health | 78 | | 5.9 |
+       | **8** | **Jungle str → Durability hp → Power hp** | **83** | **+334** | **6.4** |
+       | 9 | Jungle hp → Durability hp → Power str | 74 | | |
+
+     - Health shards also heal when bought on spawn, and Durability cuts incoming champion damage by 10%. Deaths fall by about 30%.
+     - **Not adopted yet:** main-bot `params_gen.hpp` still has `build_variant = 0`.
+     - **Next:** run the full pool, `python3 tools/pool_eval.py dev-b0 dev-b4 dev-b8 dev-b7` (`bots/dev-b<k>` = main-bot with that variant). If b8 holds up, set `p.build_variant = 8` in main-bot, re-check vs main-v5 on the meta pool, and freeze it as **main-v6**.
+     - After that: 7f step 4 (leave before contact) against the meta pool, then add opp-meta1/2 to `POOL`. That change breaks comparability with older pool scores, so re-score main-v5 as well.
 8. **A stronger co-op protocol:** one rendezvous group per team (the lowest help-claimed id), with joiners committed until it is cleared. This is needed for rows-like maps.
 9. **Calibrate the estimator:** compare `cleared` telemetry (`hp_lost` vs `pred`) and fit `sim_dmg_fudge` per camp type.
-10. **Opponent pool:** partly done. `opp-locker` and `opp-hunter` exist, and every frozen `main-vN` is kept. Still missing: bots with the platform meta decks (7f step 1).
+10. **Opponent pool:** partly done. `opp-locker` and `opp-hunter` exist, and every frozen `main-vN` is kept. Meta-deck bots `opp-meta1` and `opp-meta2` now exist (7g) but are not yet in `POOL`.
 
 ### Engineering rules
 - Wrap each turn in try/catch, and check `can_*` before every action.
