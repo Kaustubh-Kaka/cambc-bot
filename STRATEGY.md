@@ -185,15 +185,14 @@ Record the answers in `SUMMARY.md`. Several tactics depend on them.
 
 ## 4. Implementation roadmap
 
-> **Current status (2026-10-15)**
-> - **Latest bot:** `main-v5`, submitted to the platform as **version 2** (version 1 was main-v3).
->   - Deck: Tavi, Stellar, Ryth, Prism, Varg; 3-champion maps take Tavi, Stellar, Ryth. Params: es1 (`params_gen.hpp`, same as v3).
+> **Current status (2026-10-15, evening)**
+> - **Latest bot:** `main-v7` = main-v5 + build_variant 8 (main-v6) + leave-before-contact on (`disengage_ratio 0.6`, `disengage_min_dist 3`). **Not submitted yet.** The platform has main-v5 as **version 2** (version 1 was main-v3).
+>   - Deck: Tavi, Stellar, Ryth, Prism, Varg; 3-champion maps take Tavi, Stellar, Ryth (`cfg::deck3` exists but defaults to the main deck). Params: es1 + the overrides above in `params_gen.hpp`.
 >   - Altar locks: it attacks enemy locks (`bank_gems`) and places its own (`place_locks = 1` default).
->   - Ally lookups use `vision::champions`. Death telemetry (`pre` lines) is on.
-> - **`bots/main-bot` = main-v5 plus switched-off experiments:** `disengage_ratio`, `join_radius`, `danger_avoid` (0 = off), and `pack_discount` (1 = off). Defaults live in config.hpp; `params_gen.hpp` only overrides the es1 keys.
-> - **Platform:** v5 11/15, v3 11/40. Workflow: user drops downloads in `replays/real/gameN/`, then run `python3 tools/platform_games.py --classify replays/real` (needs node). One line per match with the real score, opponent draft and map; results in `replays/real/extracted/summary.json`.
-> - **Evaluation:** `tools/pool_eval.py`, 14 opponents, 252 games (main-v5 213/252 +540, main-v4 195/252). Only main-v4, opp-locker and opp-hunter can break locks, so read those columns separately.
-> - **Next:** item 7g: confirm build_variant 8 on the full pool and freeze it as main-v6, then 7f step 4.
+> - **`bots/main-bot` = main-v7 plus switched-off experiments:** `join_radius`, `danger_avoid`, `stuck_reset` (0 = off), and `pack_discount` (1 = off).
+> - **Platform:** v5 16/20, v3 11/40. Workflow: user drops downloads in `replays/real/gameN/`, then run `python3 tools/platform_games.py --classify replays/real` (needs node). One line per match with the real score, opponent draft and map; results in `replays/real/extracted/summary.json`.
+> - **Evaluation:** `tools/pool_eval.py` (14 opponents, 252 games), plus the meta bots `opp-meta1` and `opp-meta2` via `--pool`. Meta pool: `--pool opp-meta1 opp-meta2 opp-hunter opp-locker main-v4 main-v5` (108 games). Scores in 7g.
+> - **Next:** see the end of 7g.
 
 | Milestone | Deliverable | Exit criterion |
 |---|---|---|
@@ -390,7 +389,7 @@ What M1 added:
      5. **Packs and collision pathing:** diagnose the stuck events (telemetry `stuck group= engaged=`).
      6. **Smaller altar improvements:** batch or escort tributes, and prefer an unlocked altar when one is about as close.
      7. **Rows co-op rework** (item 8 below): v3 0/4, v5 1/1 but slow (1,084 rounds).
-7g. **Game 13 and 7f steps 1–3 (2026-10-15, stopped mid-step 3):**
+7g. **Game 13 and 7f steps 1–5 (2026-10-15):**
    - **Game 13:** main-v5 won all 5 matches (collision, elkring, lanes, packs, rows), against Varg+Stellar+Tavi and Cassi+Stellar+Varg+Tavi(+Ryth/Willow). **Platform total for v5: 16/20.**
    - **Step 1 done: meta opponents.**
      - `opp-meta1` = main-v5 code + the opp-hunter chase block + deck Vendetta, Stellar, Ryth, Varg, Willow.
@@ -432,7 +431,48 @@ What M1 added:
      - Health shards also heal when bought on spawn, and Durability cuts incoming champion damage by 10%. Deaths fall by about 30%.
      - **Not adopted yet:** main-bot `params_gen.hpp` still has `build_variant = 0`.
      - **Next:** run the full pool, `python3 tools/pool_eval.py dev-b0 dev-b4 dev-b8 dev-b7` (`bots/dev-b<k>` = main-bot with that variant). If b8 holds up, set `p.build_variant = 8` in main-bot, re-check vs main-v5 on the meta pool, and freeze it as **main-v6**.
-     - After that: 7f step 4 (leave before contact) against the meta pool, then add opp-meta1/2 to `POOL`. That change breaks comparability with older pool scores, so re-score main-v5 as well.
+   - **Step 3 finished: adopted build 8 as `main-v6`.**
+     - Full 14-opponent pool, out of 252:
+
+       | Build | Wins | Margin | Deaths |
+       |---|---|---|---|
+       | b0 | 213 | +540 | 8.1 |
+       | b4 | 219 | | 6.2 |
+       | **b8** | **220** | **+575** | **5.2** |
+       | b7 | 215 | | 4.7 |
+
+     - On the meta pool, b8 scores 83/108 against b0's 67.
+   - **Step 4 done: leave before contact, adopted as `main-v7`.** The `disengage` block in `fight_champions_inner`: leave while the nearest enemy is still at least `disengage_min_dist` away, if local ally HP is below `disengage_ratio` × enemy HP within `threat_radius`.
+     - Meta pool, out of 108 (v6 = 83):
+
+       | Setting | Wins |
+       |---|---|
+       | ratio 0.6 / 0.8 / 1.0 (min dist 4) | 85 / 83 / 82 |
+       | **ratio 0.8, min dist 3 (g4)** | **90** |
+       | ratio 0.8, radius 7, min dist 5 | 86 |
+       | `danger_avoid` 30 / 90 | 81 / 84 |
+       | flee_frac 0.7 | 83 |
+       | **ratio 0.6, min dist 3 (h1)** | **89** |
+       | ratio 1.0, min dist 3 | 78 |
+       | ratio 0.8, min dist 2 | 81 |
+       | ratio 0.8, min dist 3, radius 6 / 4 | 83 / 86 |
+       | ratio 0.8, min dist 3, danger_avoid 90 | 85 |
+
+     - Full pool + meta + v5 (17 opponents, out of 306): v6 261 (+531, 5.4 deaths), g4 263 (+495, 3.8), **h1 265 (+517, 4.1)**. Against meta1+meta2: h1 33/36, v6 27/36.
+     - **Adopted h1 as `main-v7`.** Caveat: head-to-head, **v7 vs v6 is only 9/18**. The gain is against meta-style hunters, and it is modest elsewhere, so confirm it on the platform.
+   - **Step 5 diagnosed, fix rejected.**
+     - Telemetry games: `matches/v7-meta{1,2}-3p`.
+     - 80 stuck events on packs, collision and expanse: 74 while walking, 6 engaged.
+     - Most follow a tribute (38), bank (14), recall (15) or lock action within the previous 16 rounds. The 15-turn progress clock keeps running while banking, so most "stuck" events are false positives right after a bank trip.
+     - Fix tried: `stuck_reset = 1` restarts the clock after any turn the check didn't run. **Worse:** 265 vs 274 out of 324, with v5 10/18 vs 15/18. The false stuck seems to act as a useful re-plan (target dropped, 30-round avoid) after banking, so the flag stays off. Real pathing jams are rare.
+   - **Steps 6–7 skipped.**
+     - A two-pass altar choice (unlocked first) would rarely trigger, because two altars are seldom in range at once.
+     - The rows co-op rework is a large job.
+   - **Next:**
+     1. Submit main-v7 when the user approves, then collect platform games and compare with v5's 16/20.
+     2. Add opp-meta1/2 to `POOL` (this breaks comparability with older pool scores, so re-score main-v5..v7).
+     3. Maybe a short racing ES over the PvP parameters (`disengage_*`, `threat_radius`, `fight_ratio`, `flee_frac`, `build_variant`) with the meta bots as the hardest stage-1 opponents.
+     4. Rebuild opp-meta bots from v7 code, since the pool should keep up with the platform.
 8. **A stronger co-op protocol:** one rendezvous group per team (the lowest help-claimed id), with joiners committed until it is cleared. This is needed for rows-like maps.
 9. **Calibrate the estimator:** compare `cleared` telemetry (`hp_lost` vs `pred`) and fit `sim_dmg_fudge` per camp type.
 10. **Opponent pool:** partly done. `opp-locker` and `opp-hunter` exist, and every frozen `main-vN` is kept. Meta-deck bots `opp-meta1` and `opp-meta2` now exist (7g) but are not yet in `POOL`.

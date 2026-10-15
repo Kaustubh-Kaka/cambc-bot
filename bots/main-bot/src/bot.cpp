@@ -655,6 +655,13 @@ void Bot::act() {
     if (target >= 0) {
         const int now = int(cambc::round_number());
         if (target != progress_target) { progress_target = target; best_fd = 1 << 20; best_fd_round = now; }
+        // Turns spent elsewhere (banking, recall, fights) are not lack of progress: restart the clock.
+        if (cfg::P.stuck_reset && now - last_progress_check > 1) {
+            best_fd = 1 << 20;
+            best_fd_round = now;
+            last_strike = std::max(last_strike, now);
+        }
+        last_progress_check = now;
         bool stuck = false;
         if (engage_round < 0) {
             const int fd = map.group_distance(target, me.position());

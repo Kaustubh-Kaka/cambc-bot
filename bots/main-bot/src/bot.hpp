@@ -28,6 +28,7 @@ class Bot {
     bool coop = false;                 // current target needs (or joined) a team clear
     int progress_target = -1, best_fd = 0, best_fd_round = 0;  // stuck detection
     int last_strike = -1;              // last round we struck the target
+    int last_progress_check = -1;      // last round the stuck check ran
     cambc::vec2 last_pos{-1, -1};
 
     // Last few alive turns, dumped as "pre" lines on death (telemetry only).

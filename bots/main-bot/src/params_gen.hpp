@@ -13,6 +13,8 @@ inline constexpr Params P = [] {
     p.coop_bonus = 2.1199f;
     p.fight_ratio = 0.4f;
     p.flee_frac = 0.5426f;
-    p.build_variant = 0;
+    p.build_variant = 8;
+    p.disengage_ratio = 0.6f;
+    p.disengage_min_dist = 3;
     return p;
 }();

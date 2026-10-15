@@ -7,7 +7,7 @@ C++ bot for **CAMBC 2026a**, a MOBA-style game (draft champions, farm camps, tri
 ## Read first
 - **SUMMARY.md** is the condensed rules + API reference. §12 lists engine-verified rules and fuel costs. Use it instead of `GameRules.md` / `BotAPICpp.md`, which are large (grep them for edge cases only).
 - **STRATEGY.md** holds the architecture, roadmap and a running log of experiment results, with every adopted version and why. Update it when you finish an experiment.
-  - **Start with its "Current status" block (§4)**: the latest bot, what is on or off in main-bot, the platform record, and the next-step plan (item 7f).
+  - **Start with its "Current status" block (§4)**: the latest bot, what is on or off in main-bot, the platform record, and the next-step plan (items 7f–7g).
 - `report-v3.md` is an older external analysis, trimmed to its verified parts.
 
 ## Commands
@@ -45,8 +45,8 @@ Results go to `matches/<tag>/` (results.csv, telemetry.jsonl, replay zips). Ther
 - **Telemetry:** lines of the form `T|round|champion|event|k=v ...` on stdout. They are stored inside the replay zip, padded with NUL bytes, and parsed by `harness.read_stdout`.
 
 ## Bot directories
-- `main-bot`: the working copy, currently main-v5 plus experiments that are switched off by default in config.hpp (`disengage_ratio`, `join_radius`, `danger_avoid`, `pack_discount`).
-- `main-vN`: frozen baselines; **main-v5 is the latest** (submitted to the platform as version 2). **Every candidate must beat the latest one** (and be checked on maps held out of training) before adoption. Then freeze it as the next `main-vN`.
+- `main-bot`: the working copy, currently main-v7 plus experiments that are switched off by default in config.hpp (`join_radius`, `danger_avoid`, `stuck_reset`, `pack_discount`).
+- `main-vN`: frozen baselines; **main-v7 is the latest** (build 8 + leave-before-contact; not yet submitted. The platform runs main-v5 as version 2). **Every candidate must beat the latest one** (and be checked on maps held out of training) before adoption. Then freeze it as the next `main-vN`.
 - `main-dev`: unmerged work (model-driven draft, PvP retreat/targeting, Willow heal). See STRATEGY.md for status.
 - `d-tsr`: a sparring deck. `opp-*`: evaluation-pool opponents (keep them fixed so pool scores stay comparable). `opp-locker` places altar locks, a platform tactic that main-v3 couldn't handle. `opp-hunter` chases champions. `opp-meta1` and `opp-meta2` are v5 code plus hunting, with platform meta decks; they are the closest local stand-in for platform opponents (pass them with `--pool`).
 - `cand-*`, `rd-*`, `roster-*`, `lomo-*`, `dev-*`: generated and disposable.

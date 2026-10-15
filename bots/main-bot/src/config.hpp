@@ -77,6 +77,7 @@ struct Params {
     float fight_ratio = 0.8f;        // engage an enemy champion if our HP >= ratio * theirs
     float flee_frac = 0.5f;          // when losing a fight, flee below this HP fraction
     int build_variant = 0;           // index into builds
+    int stuck_reset = 0;             // 1: stuck clock restarts after turns spent off-target (banking etc.)
     int threat_radius = 5;           // allies/enemies within this many tiles count toward local strength
     float disengage_ratio = 0.0f;    // leave when ally HP nearby < ratio * enemy HP nearby (0 = off)
     int disengage_min_dist = 4;      // ...but only while the nearest such enemy is at least this far
