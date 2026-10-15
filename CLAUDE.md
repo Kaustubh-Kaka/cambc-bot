@@ -1,0 +1,53 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+C++ bot for **CAMBC 2026a**, a MOBA-style game (draft champions, farm camps, tribute gems), plus Python tooling that tunes and evaluates it.
+
+## Read first
+- **SUMMARY.md** is the condensed rules + API reference. §12 lists engine-verified rules and fuel costs. Use it instead of `GameRules.md` / `BotAPICpp.md`, which are large (grep them for edge cases only).
+- **STRATEGY.md** holds the architecture, roadmap and a running log of experiment results, with every adopted version and why. Update it when you finish an experiment.
+- `report-v3.md` is an older external analysis, trimmed to its verified parts.
+
+## Commands
+Run everything from this directory: `./cambc` needs `cambc.toml`.
+```
+./cambc build <bot>                                   # bots/<bot>/src/*.cpp -> wasm (~3 s)
+./cambc run <A> <B> --map <m> [--rounds N] [--statistics s.json] [-o dir]
+python3 tools/harness.py <A> <B> [--maps ..] [--tag t] [--telemetry]    # all 9 maps x both sides, ~7 s
+python3 tools/train_es.py --tag <t> [--resume] [--maps ..]              # CMA-ES over cfg::Params
+python3 tools/roster_check.py                         # per-champion competency check
+python3 tools/roster_data.py --decks N [--shard i/n]  # random-deck dataset for the draft model
+python3 tools/round2_decks.py                         # focused decks from a fitted model -> roster_data --decks-file
+python3 tools/fit_draft.py --tag <t> --synergy --matchups [--export bots/<bot>/src]
+python3 tools/draft_lomo.py --tag <t>                 # (tags merge: data1+data2) leave-one-map-out draft test in real games
+```
+Results go to `matches/<tag>/` (results.csv, telemetry.jsonl, replay zips). There is no unit-test suite; a harness run against the current baseline is the test.
+
+## Architecture (bots/main-bot/src)
+- **Lifecycle:** `main.cpp` runs one persistent process per champion, plus a separate draft process from the same binary (`cambc::is_draft()`). State persists between turns.
+- **`bot.cpp`:** the per-turn priority chain is shop → heal → fight champions → recall → bank gems → choose and fight a camp target.
+  - Targets are scored by gems per turn, gated by `champ::estimate`, a closed-form clear simulator.
+  - Shared-memory byte i belongs to champion i (ranked by champion type) and holds a claimed camp group; bit 7 means "help wanted" for a co-op clear.
+- **`champ.hpp`:** the champion kit, read from the ability API rather than hardcoded. `simulate()` exists but costs about 15k fuel, so it is for offline use only.
+- **`mapcache.hpp`:** static map cache with deterministic camp-group ids, distance fields warmed with spare fuel each turn, and `step_along`.
+- **`config.hpp`:** every tunable value and the deck. Generated headers override them when present:
+  - `params_gen.hpp` (from train_es)
+  - `deck_gen.hpp` (from roster tools)
+  - `draft_model_gen.hpp` (from fit_draft, used by the model-driven `draft.hpp`)
+- **Telemetry:** lines of the form `T|round|champion|event|k=v ...` on stdout. They are stored inside the replay zip, padded with NUL bytes, and parsed by `harness.read_stdout`.
+
+## Bot directories
+- `main-vN`: frozen baselines. **Every candidate must beat the latest one** (and be checked on maps held out of training) before adoption. Then freeze it as the next `main-vN`.
+- `main-dev`: unmerged work (model-driven draft, PvP retreat/targeting, Willow heal). See STRATEGY.md for status.
+- `d-tsr`: a sparring deck.
+- `cand-*`, `rd-*`, `roster-*`, `lomo-*`, `dev-*`: generated and disposable.
+- `probe`: rule and fuel probes.
+
+## Non-obvious constraints (details in SUMMARY.md §11–12)
+- **Fuel:** 100k per turn. Every SDK call that reaches the engine costs about 70 fuel (`bitboard::is_set`, `distance_field::get`, `shared_memory[i]`, unit getters). Copy data locally once per turn instead.
+  - `bitboard::export_linear_buffer` returns **packed bits** (LSB first, index `y*w+x`), despite the SDK comment.
+  - Running out of fuel suspends the bot mid-turn, and it resumes next round on stale state.
+- **First play turn** (2× fuel): setup only. **Draft turns after the first** have only 100k, and running out there makes the engine pick a **random** champion.
+- **Matches are deterministic.** One (map, side) pair is one sample; repeats add nothing.
+- **Don't edit `bots/main-bot/src` while `train_es.py` or `roster_data.py` is running.** They copy it for every batch. Use `bots/main-dev` instead.

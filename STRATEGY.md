@@ -1,0 +1,306 @@
+# Bot Strategy: Architecture, Data/Training, Implementation
+
+This plan builds on `SUMMARY.md`. Items marked ⚠ depend on the open questions in SUMMARY §12, which need to be verified in the engine first.
+
+---
+
+## 1. What actually wins this game
+
+### 1.1 Race math (rough, to be confirmed in M1)
+- **Gem cluster** (500 HP, 24 gems, no damage): at about 60 DPT it dies in about 9 turns, plus a 5-round capture. That is **≈1.7 gems/round** with zero risk, the best income in the game.
+- **Wolf** (1350 HP, 22 gems): about 20 turns to clear, plus capture and travel. That is **≈0.6 gems/round**, and it costs HP.
+- **Projection:** with 4 champions averaging about 0.8 gems/round each, the team makes about 3 gems/round and reaches 1000 gems in **about 330–500 rounds**, before counting tribute trips and deaths.
+- **Conclusion:**
+  - Games are probably decided well before round 2000.
+  - **PvE throughput is the main axis**, and PvP is a multiplier on it: stealing gems, denying tributes, and avoiding the 60-round death penalty.
+  - Lifetime gold (the second tiebreak) matters only in slow games.
+
+### 1.2 Core principles
+1. **Never die carelessly.** Death costs 60 rounds, which is 12–18% of a likely game. It also gives the enemy your bag plus 50g, or destroys the bag if a camp got the kill. Weight risk heavily in every decision.
+2. **Bank gems often.** Short tributes are cheap: 1–10 gems take 1 tick. Use the capture-then-tribute combo (start a 1-tick tribute while a capture is resolving). Cap the carried bag based on the threat estimate.
+3. **Clusters first, Wolves second, Elk only once built up, Monolith only when nothing else is available or the enemy is dead.**
+4. **Gold → shards → faster clears** compounds early. A first emblem around round 50–80 is about right.
+5. **Use symmetry.** The enemy's camps and spawn mirror ours. Infer their timers from what we see, and contest their clusters when it is cheap.
+6. **Hunt enemy carriers.** Both teams' banked scores are visible. A visible enemy with a large bag near our team is a high-value target.
+
+---
+
+## 2. Architecture
+
+```
+┌─────────────────────────── per-champion process (persistent) ───────────────────────────┐
+│ Turn loop: try { tick(); } catch(...) {} ; end_turn()                                    │
+│                                                                                          │
+│  FuelGuard ── checks fuel_remaining() before each stage; skips optional work when low    │
+│                                                                                          │
+│  1. Perception   : read vision → update WorldModel (only cheap engine calls)             │
+│  2. WorldModel   : static map cache + dynamic beliefs                                    │
+│  3. Strategy     : choose GOAL (farm camp X / tribute at altar Y / recall / hunt / guard)│
+│  4. Tactics      : choose this-turn ACTIONS to serve goal (combat micro, positioning)    │
+│  5. Executor     : legality checks (can_*), ordered action emission, failure fallback    │
+│  6. Comms        : write own slot to shared_memory                                       │
+└──────────────────────────────────────────────────────────────────────────────────────────┘
+Draft process: map analysis → deck choice → picks → write draft_memory (plan + precomputed tables)
+```
+
+### 2.1 Modules (one header each)
+| Module | Contents |
+|---|---|
+| `fuel.hpp` | `FuelGuard`: per-stage budgets, a `bail_if_below(n)` check, and profiling counters. **Hard rule: no action is issued after fuel drops below about 8k.** Running out mid-turn makes the next round act on stale state. |
+| `mapcache.hpp` | Static bitboards, camp group table (id, tiles, gem/gold value, respawn time, the stand-tile ring at Chebyshev distance 3–4), altars, and spawn. Distance fields to each altar, our spawn, and each camp group are computed **lazily and spread over turns** (fuel suspension makes spillover safe only if no action follows). Cached forever. |
+| `world.hpp` | Dynamic beliefs:<br>• Per camp group: state, last-seen round, respawn ETA (from our own captures, mirrored inference, and broadcasts).<br>• Per enemy champion: last position and round, last HP, estimated bag, alive/dead, and a respawn ETA (60 rounds after the kill).<br>• Own team: claims read from shared memory. |
+| `champ.hpp` | Champion profile built **from the API** (`abilities()[i].info()`, `base_stats`, `passive`), not hardcoded. Provides DPT estimates, burst, and whether the champion can move and attack in the same turn. |
+| `sim.hpp` | Small deterministic simulators:<br>• `clear_time(champ, build, group)`: turns to clear and damage taken, using first-hit-free, nearest-target aggro, and shields.<br>• `duel(our set, their set)`: expected outcome of a 1v1 or 2v2 fight for engage/flee decisions.<br>Called rarely and memoized. |
+| `strategy.hpp` | Goal selection by utility (§2.2). |
+| `tactics.hpp` | Per-goal micro (§2.3). |
+| `shop.hpp` | Build-order table per champion: a list of `(item, count)`. Purchases happen whenever the champion is on spawn or dead. Tavi has a field-buy hook. |
+| `comms.hpp` | Shared-memory protocol (§2.4). |
+| `draft.hpp` | Map features, deck choice and picks (§2.5). |
+
+### 2.2 Strategy layer: utility over goals
+Each turn (or each time a goal completes or is invalidated), score every candidate goal for this champion:
+
+```
+U(farm g)    = (w_gem·gems_g + w_gold·gold_g·goldmult) / (travel + wait_respawn + clear_g + capture)
+               − w_risk·(dmg_taken_g / hp_now) − w_contest·enemy_near(g) − claimed_by_ally(g)·∞
+U(tribute a) = w_bank·bag·risk_multiplier / (travel_a + ceil(bag/10)) ; forced if bag ≥ cap(threat)
+U(recall)    = f(hp_frac, gold ≥ next_item_cost, travel_to_spawn)
+U(hunt e)    = P(win duel)·(bag_e + 50g + kill value) − P(lose)·(own bag + 60-round penalty)
+U(guard/lock)= value of denying an enemy tribute (visible enemy channel near altar)
+```
+
+- **Hysteresis:** switch goals only if the new utility is at least 1.2× the current one, to avoid oscillation.
+- **Claims:** ally claims from shared memory prevent two champions from walking to the same cluster.
+- **Weights** (`w_*`, the bag-cap function, recall thresholds) come from one `Params` struct. That struct is the thing training tunes (§3).
+
+### 2.3 Tactics layer
+- **Camp clearing:**
+  - Choose a stand tile where the champion is in range of the target but is the nearest champion only if it is the designated tank.
+  - Ranged champions without a reset should stand still and attack. With a reset, use walk → reset → attack only when the reposition is worth it.
+  - Burn spells as soon as they are ready ⚠(Q1).
+  - Kill damaging monsters before clusters. Vendetta should chain kill-resets.
+  - After the capture completes, **step off the spawn tiles**.
+- **Capture plus tribute combo:** if an altar is within 1 tile of the capture region, start a 1-tick tribute so it lands on the capture tick.
+- **Threat model:**
+  - For each visible enemy, compute burst on us over the next turn using its abilities' `damage_amount(self)` where it is ready, plus its Str.
+  - For enemies seen recently but now unseen, keep a decaying "ghost" threat at their last position.
+  - Enemies hiding in bushes are a known risk. Use the ward and bump scouting near bushes.
+- **Fight or flight:**
+  - Fight if `sim::duel` says we win with margin, or if the enemy is mid-channel (tribute or recall) and we can interrupt it.
+  - Otherwise retreat toward spawn, or **recall only if no enemy can hit us within 5 ticks**.
+- **Altar lock:** carry one (10g). Place it when an enemy starts a tribute near us, which cancels their channel. Clear enemy locks with 3 basic attacks.
+- **Wards:** keep the ward on the approach to our current camp or altar, or in the bush cluster next to it.
+- **Pathing:**
+  - Never call `move_towards` in a hot loop. Use the cached distance field `next_move_from`.
+  - Recompute a local BFS only when a visible unit blocks the path.
+
+### 2.4 Shared memory (8 bytes)
+| Byte | Use |
+|---|---|
+| 0–5 | One slot per bot. The index is the bot's position in `champions(team::ally)`, sorted by type so all bots agree. Each slot holds `[2 bits intent: farm/tribute/hunt/retreat][6 bits target id]`. **The single writer per byte means no races.** |
+| 6 | Event: `[2 bits type][6 bits id]`. Types: enemy carrier seen at sector, camp captured, help needed at sector, enemy locked altar. |
+| 7 | `round & 0xFF` of the event, so readers can ignore stale events. A single slot means last writer wins, which is acceptable for hints. |
+
+The 6-bit ids cover camp groups 0–47, altars 48–55, and map sectors 56–63. Ids are assigned from a deterministic sort, so every process derives the same numbering.
+
+### 2.5 Draft process
+- **Budget:** the first draft turn gets 1M fuel. **Pick first, analyse second.**
+  1. Make a safe default pick early in the turn.
+  2. Spend the leftover fuel, plus later draft turns, on analysis.
+  3. Write the results to draft memory before the last pick.
+  - This removes the risk of a random pick from running out of fuel.
+- **Map features:** size, number and type of camp groups, cluster count, mean distance from spawn to camps and to altars, altar contestedness (distance from our spawn versus the enemy's), bush density, and Monolith presence.
+- **Deck policy:** start with a lookup from map features to deck, filled from self-play results (§3.3). Adjust reactively to enemy picks; for example, if they take 2 or more stunners, value Marcella higher.
+- **Initial deck priors** (to be validated, not trusted):
+  - Sustained farmers: Vendetta (kill resets), Varg (splash on grouped camps plus shield), Stellar (top ranged DPT).
+  - Vesper or Tavi for the gold engine.
+  - Ryth or Marcella as a tanky contester.
+  - **Avoid Cassi and Issac early**: the shared death is a big liability until the micro is solid.
+- **Draft memory layout (1024 bytes):**
+  - Version byte.
+  - Deck plan and per-champion role.
+  - Opening target per champion.
+  - The camp group id ordering.
+  - A per-group "best stand tile" and clear-time table (2 bytes each).
+  - Use 16-bit fields wherever values can exceed 255 (gems for Monolith groups, BFS distances).
+  - Champions can recompute everything else themselves. Draft memory is a speed-up, not a dependency.
+
+---
+
+## 3. Data and training
+
+The fuel budget (100k instructions per turn) rules out running neural-network inference in the bot. Training therefore means **offline tuning of a parameterized heuristic bot, plus tables computed offline and baked into the code**.
+
+### 3.1 Infrastructure (build first)
+- **Harness** (`tools/`, Python):
+  - Generate `run-batch` manifests for every map × both sides × an opponent pool.
+  - Run with `--jobs $(nproc) --jsonl --statistics`.
+  - Collect the winner, the score margin (submitted gems), and the round the game ended.
+- **Telemetry:**
+  - Each bot prints compact `T|round|champ|event|...` lines to stdout: goal changes, captures, tributes, deaths with cause, fuel high-water mark, and exceptions.
+  - The harness parses `team-X.stdout` into a parquet or CSV table.
+  - This is the main dataset, because the `.repl26a` format is undocumented.
+- **Parameter injection:**
+  - Compile `Params` from a generated header (`params_gen.hpp`).
+  - The harness builds one variant per candidate as `bots/cand_<hash>`.
+  - Compiled-in parameters cost no fuel.
+
+### 3.2 Rule verification bots (week 1, before strategy work)
+Write tiny probe bots that answer SUMMARY §12 Q1–Q8 and log the results. Examples:
+- Stand still, attack, then cast. Did both succeed?
+- Stun a camp. Does it attack next round?
+- Profile the fuel cost of `distance_field::compute` on `expanse` (the largest map).
+
+Record the answers in `SUMMARY.md`. Several tactics depend on them.
+
+### 3.3 What gets learned or tuned
+| Target | Method | Data |
+|---|---|---|
+| Clear-time and damage tables per (champion, build, camp group type) | Exhaustive offline simulation in a Python mirror of `sim.hpp`, **validated against in-engine probe runs**. Output is a `constexpr` table. | Probe bots plus the simulator |
+| Build orders per champion | Enumerate shard/emblem sequences up to about 600g. Score each by simulated gems per round over the first 300 rounds, keep the top 3, then confirm in self-play. | Simulator, then matches |
+| Strategy weights in `Params` (about 15–25 numbers) | **CMA-ES or SPSA** on win rate plus score margin. Each candidate is evaluated over about 18 maps × side games against the opponent pool. Use successive halving to drop weak candidates early. | `run-batch` results |
+| Deck selection | Round-robin of candidate decks × maps through self-play. This builds a deck-vs-deck win matrix per map cluster. The draft uses the row with the best worst case, plus reactive counter-picks. | Matches |
+| Threat and duel model calibration | Log every PvP engagement (predicted versus actual outcome) and fit correction factors. | Telemetry |
+
+### 3.4 Opponent pool (to avoid overfitting to ourselves)
+- `starter-cpp`.
+- Frozen snapshots of our own past versions, with Elo tracked.
+- **Scripted adversaries:**
+  - Pure farmer with no PvP.
+  - Aggressive ganker that hunts carriers.
+  - Altar camper that uses locks.
+  - Respawn-blocker.
+- When tuning, require a candidate to beat the current champion on **at least 55% of maps**, not just on average, so it doesn't win by exploiting one map.
+
+### 3.5 Metrics dashboard
+- Win rate per map and side.
+- Average round of victory.
+- Gems per round per champion.
+- Deaths per game, by cause (camp or enemy).
+- Gems lost when dying.
+- Fuel high-water mark (alert above 90k).
+- Exceptions per game (target: 0).
+
+---
+
+## 4. Implementation roadmap
+
+| Milestone | Deliverable | Exit criterion |
+|---|---|---|
+| **M0 Infra** (2–3 days) | Harness, telemetry, `FuelGuard`, rule probes answered | `run-batch` over all maps runs end to end; §12 questions resolved |
+| **M1 Solo farmer** | One champion (Vendetta or Varg): path, clear, capture, step off, recall, buy, tribute | Beats the starter 100%; gems/round per champion measured on every map |
+| **M2 Generic team PvE** | `champ.hpp` reads abilities generically; every roster champion farms; claims via shared memory; build tables | No duplicate targeting; every champion type gets positive gems/round; 0 deaths to camps |
+| **M3 Safety + PvP** | Threat model, ghosts, retreat/recall logic, carrier hunting, altar locks, wards, bag cap | Death rate below 1 per champion per 500 rounds; beats the ganker and camper bots |
+| **M4 Draft** | Map features, deck table, safe early pick, draft memory | Draft never runs out of fuel; deck choice measurably beats a fixed deck |
+| **M5 Tuning** | CMA-ES over `Params` and the deck matrix | Elo gain over M4 is significant |
+| **M6 Polish** | Exploits (capture+tribute combo, respawn blocking, aggro redirection onto enemies), priority ordering (tank acts first on fight turns), Tavi sell/rebuy heal | Each feature is A/B tested and kept only if it shows a gain |
+
+### Code layout
+```
+bots/main-bot/src/
+  main.cpp        loop + try/catch
+  fuel.hpp  mapcache.hpp  world.hpp  champ.hpp  sim.hpp
+  strategy.hpp  tactics.hpp  shop.hpp  comms.hpp  draft.hpp
+  params_gen.hpp  tables_gen.hpp   (generated by tools/)
+tools/
+  harness.py  tune_cmaes.py  sim.py  parse_telemetry.py  probes/
+```
+
+### Immediate next steps (M0 → M1)
+**Done (2026-10-14):**
+1. ✅ **Scaffold:** `bots/main-bot` is set up with `log.hpp` (cheap telemetry), `fuel.hpp` (budget and per-turn meter), `mapcache.hpp` (deterministic group ids, lazy and warmed distance fields, `step_along`) and `bot.cpp`, which still runs the starter behaviour as the baseline.
+2. ✅ **Baseline run:** output formats are documented in SUMMARY §11.
+3. ✅ **Harness:** `tools/harness.py` runs parallel `cambc run --statistics` and writes `matches/<tag>/results.csv` plus `telemetry.jsonl`.
+4. ✅ **Fuel profiler:** results are in SUMMARY §12.5.
+5. ✅ **Rule probes:** Q1–Q4, Q6 and Q8 are answered (SUMMARY §12). Q7 is deferred.
+
+**Baseline scores:**
+- main-bot v0.3 vs starter: **13/18 games (72%)**, mean margin +156 gems, fuel high-water mark 44k.
+- It still dies about 21 times per game, nearly all to camps. That is the first thing M1 has to fix.
+
+**Implications of the probe results:**
+- Ranged champions should **stand still and use both the attack and the spell** every turn they can.
+- **Stun-type spells cancel one camp attack** each.
+- **Pulling out of range resets aggro**, and since camps don't regenerate, a hurt champion can leave, heal and come back to finish the camp.
+- The **ward can be moved every round**, so it can work as a moving scout.
+
+**Evaluation caveat:** matches are deterministic, so one harness run is only 18 samples. For tuning:
+- add map variants with `./cambc mapeditor` or new `maps/*.map26a` files;
+- add a compile-time seed to the bot's tie-breaking;
+- judge candidates on margin as well as win/loss.
+
+**M1 done (2026-10-15):** `main-bot` v1 vs starter-cpp went from **13/18, mean margin +156, 21 deaths per game** (v0.3) to **16/18, mean margin +545, 0.6 deaths per game, 0 errors, fuel high-water mark 89k**. It wins 8 of 9 maps by +500 to +800 gems and finishes around round 600.
+
+What M1 added:
+- **Fixed-deck draft** (`config.hpp`): Varg, Ryth, Ren, Marcella, Vendetta, Stellar.
+- **Champion kit read from the API** (`champ.hpp`).
+- **Closed-form clear estimate** (`champ::estimate`): first hit free, stuns, shields, splash, Jungle mitigation, damage shared across helpers. The full turn-by-turn `simulate()` is kept for offline use only, because it costs about 15k fuel per call.
+- **Target scoring:** (gems + 0.25 × gold) / (travel + clear + capture), with upper-bound pruning, a safety floor of 30% HP after the clear, and co-op "help wanted" claims in shared memory (bit 7).
+- **Combat:** ranged champions stand still and use attack plus spell; melee use attack resets. Every cast is wrapped in try/catch.
+- **Recovery:** retreat at 20% HP (stepping out of range resets aggro), recall when safe, heal on spawn.
+- **Economy:** buy Jungle, then Monster, then Power shards.
+- **Robustness:** progress-based stuck detection, per-phase fuel spike reports (`fuelspike` telemetry), and guards for units leaving vision.
+
+**Known gaps:**
+- **rows is still lost (−418).** Its camps need team clears; co-op requests and joins often fail to line up, which produces "stuck" churn.
+- **No PvP strategy** beyond fighting enemies that are already in reach.
+- **No capture + tribute combo** and no altar locks.
+- **The build order and every `cfg::P` number are untuned guesses.**
+
+**Next:**
+6. **Parameter search (running, 2026-10-15).** `tools/train_es.py` is separable CMA-ES in pure Python over 12 parameters: `cfg::Params` plus a discrete `build_variant` from 4 shard orders.
+   - **Candidates:** each one is `bots/cand-<k>` = main-bot source + a generated `params_gen.hpp`.
+   - **Fitness:** win rate + 0.5 × margin / 1000, measured against `main-v1` and `starter-cpp` on 7 training maps × 2 sides.
+   - **Holdout:** corners and packs are kept out of training to check the result generalises.
+   - **Cache:** matches are deterministic, so results are cached by parameter vector.
+   - **Adopt:** copy `matches/es/<tag>/best_params_gen.hpp` to `bots/main-bot/src/params_gen.hpp`, then re-verify on all 9 maps and freeze it as the next baseline.
+   - **Don't edit `bots/main-bot/src` while a search is running.** Every generation copies it.
+   - **es1 result (stopped at gen 6 on a plateau):** fitness went from 0.807 to 1.232. Adopted as `main-v2`.
+     - Against starter-cpp: **18/18, mean margin +762** (v1 was 16/18, +545). rows is now won.
+     - Against main-v1: **16/18, +319**.
+     - Holdout maps: corners +971 and packs +758 against the starter.
+     - Learned parameters: gold_weight 0, safety_frac 0.05, retreat 0.14, recall 0.69, heal 1.0, bag_cap 16, bank_detour 4, fudge 1.20, coop_bonus 2.12, fight_ratio 0.4, flee 0.54, build 0 (Jungle → Monster → Power).
+     - The pattern: more aggressive, bank small bags often, heal fully, lean on co-op.
+     - Several parameters sat at their bounds, so es2 widens those bounds. es2 plays against `main-v2` and `main-v1` (the starter is saturated) and uses `--patience 5` early stopping.
+   - **es2 (stopped at gen 11):** its best candidate scored 0.917 on the training maps, but against `main-v2` it went **9/18, −108**, lost both holdout maps and died 8 times per game. **Not adopted.** The parameter search is saturated; further gains need new behaviour or a new roster. Next searches must check each new best on the holdout maps and against the current baseline.
+   - **Competency check (`tools/roster_check.py`, 198 games in 42 s):** X picked first, the rest from the standard deck. Gems per 100 rounds: Tavi 42.7, Varg 39.9, Cassi&Issac 39.6 (4.1 deaths), Stellar 37.7, Ryth 35.7, Marcella 33.7, Ren 28.7, Vendetta 28.6, Prism 28.4, Vesper 26.0, Willow 23.0 (the bot never uses her ally heal). Elkring is the worst map for almost every champion.
+   - **Deck tests against main-v2:**
+     - Tavi/Stellar/Ryth/Varg/Marcella: 17/18, +315.
+     - Tavi/Stellar/Varg/Cassi&Issac/Ryth: 16/18, +357.
+     - **Not transitive:** the second beats the first 12/18 head to head. Matchups matter, which is the case for an enemy-aware draft.
+     - **Adopted Tavi/Stellar/Varg/Cassi&Issac/Ryth as `main-v3`** (`deck_gen.hpp`): v1 17/18 +540, starter 18/18 +785. `bots/d-tsr` is kept as a sparring opponent.
+7. **Roster optimizer (map- and enemy-aware draft)**, the "find the optimal" stage. Ordered steps:
+   1. **Competency check:** play each of the 11 champions as a solo-repeated deck, recording gems per round and deaths per map. Fix any champion the bot plays badly, so the model learns champion value and not bot bugs.
+   2. **Deck hook:** `deck_gen.hpp` overrides `cfg::deck`, the same way `params_gen.hpp` overrides parameters.
+   3. **Map features in the draft:** computed after the safe first pick, using the 1M first-turn fuel, and logged as `mapfeat` telemetry. These are used for training and at runtime:
+      - size and team size;
+      - camp makeup (cluster, Wolf, Elk and Monolith groups) and gems/gold per round on offer;
+      - path distance from our spawn to groups and to altars, and the contested fraction (groups closer to the enemy spawn);
+      - bush and hole density.
+   4. **Champion-on-map features from our own estimator:** for each champion's static kit (`champion(champion_type)` works in the draft), compute the farm rate on this map and the fraction of groups it can solo safely. This lets the model generalise to unseen maps.
+   5. **Data:** about 1,000 random decks × 9 maps × 2 sides against the baseline (around 2 hours on 8 cores) via `tools/roster_data.py`. Map variants made with `./cambc mapeditor` reduce overfitting to the 9 maps.
+   6. **Model (`tools/fit_draft.py`):** ridge or logistic regression of margin and win on [map features × champion features, team synergy (Elk coverage, tank plus ranged, splash potential, Cassi/Issac risk), enemy-matchup pairs], about 30–60 weights, exported as `draft_model_gen.hpp`.
+   7. **Draft policy:** at each pick, enumerate every completion of our team (at most C(11,5) = 462) and pick the next champion of the best-scoring one, given the enemy picks revealed so far. **Duplicate picks across teams are legal, so there is no denial value**; enemy picks matter only through matchups.
+   8. **Retune** `cfg::P` on the decks the model actually picks: the parameters and the roster interact.
+   - **Roster model, first full pass (2026-10-15):**
+     - **Data:** 300 random decks × 27 games = 8,100 games (`tools/roster_data.py`, 2 shards of about 18 min each on the Mac).
+     - **Map features:** logged by the draft bot itself (`mapfeat` / `mapgroup` telemetry).
+     - **Model** (`tools/fit_draft.py --synergy --matchups`, λ=3000): additive champion values conditioned on 10 map features, plus within-team synergy and enemy-matchup pairs. Leave-one-map-out R² is 0.267, and it predicts the winner on unseen maps 74% of the time (65% without the pair terms).
+     - **Runtime draft** (`bots/main-dev/src/draft.hpp`): on the first turn (1M fuel) it summarises the map and enumerates every team completion as a best response to the enemy's revealed picks. Later turns have only 100k fuel, so they pick greedily by marginal gain (about 7k fuel).
+     - **Trap found:** full enumeration with pair terms exceeds 100k on later draft turns. The bot ran out of fuel and the engine **randomly** auto-picked for it.
+     - **Real-game leave-one-map-out test** (`tools/draft_lomo.py`, where each map's model never saw that map): **vs main-v3 11/18 +92, vs d-tsr 10/18 −1, vs main-v2 14/18 +335**. With half the data it was 9/18, and elkring improved from 1/6 to 5/6.
+     - **Verdict:** roughly on par with main-v3's hand-picked deck, with a small head-to-head edge, and it generalises to unseen maps (the in-sample model is no better: 9/18 +43). **Not yet adopted.** It needs a clearer margin.
+     - **Next:** a focused round-2 dataset around each map's top teams (the random decks waste games on weak champions), plus map variants for more feature diversity.
+   - **Round 2 (started 2026-10-15):** `tools/round2_decks.py` ranks every team per (map, side) with the data1 model and keeps the top 16 per map, plus 50 random decks for coverage: 191 decks × 27 games ≈ 5,150 games (`--tag data2 --decks-file`). Fit and test on the merged set with `--tag data1+data2`.
+     - **Result: round 2 made the draft worse.** Merged data (13,257 games), real-game leave-one-map-out vs main-v3: **3/18 at λ=3000, 5/18 at λ=1000, 5/18 at λ=10000**. data1 alone reproduces 11/18 +92 at λ=3000, but gives 7/18 at λ=1000. So the earlier 11/18 is within noise of λ choice. CV R² on the merged set is 0.239 (λ=10000, sign 71%). It is not comparable to round 1, because focused decks are harder to separate.
+     - **Verdict:** a model draft is **not reliably better than main-v3's fixed deck**. Every variant converges on a Tavi+Stellar core, which v3 already has, and the remaining swaps are noise at 18 games. The draft line is parked. The leverage is in play quality (PvP deaths, co-op, estimator calibration, items 8–10).
+8. **A stronger co-op protocol:** one rendezvous group per team (the lowest help-claimed id), with joiners committed until it is cleared. This is needed for rows-like maps.
+9. **Calibrate the estimator:** compare `cleared` telemetry (`hp_lost` vs `pred`) and fit `sim_dmg_fudge` per camp type.
+10. **Opponent pool:** write the scripted ganker and altar-camper bots, and keep a frozen baseline for every adopted version.
+
+### Engineering rules
+- Wrap each turn in try/catch, and check `can_*` before every action.
+- Check `is_visible()` before any live getter on another unit.
+- Snapshot objects (`ward`, `altar_lock`, `buff_collection`, `ability`) go stale. Re-query them each turn.
+- Use the `_into` bitboard variants with scratch buffers so nothing is allocated in hot paths.
+- Draw a debug overlay of goal lines and stand tiles in replays. It is the fastest way to catch micro bugs.

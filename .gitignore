@@ -1,0 +1,34 @@
+# --- machine/platform specific ---
+# Engine CLI binary: per-OS download (macOS arm64 here, cambc.exe on Windows)
+/cambc
+/cambc.exe
+# cambc caches, build dirs, and clangd databases (absolute paths)
+.cambc/
+build/
+target/
+compile_commands.json
+__pycache__/
+*.pyc
+.DS_Store
+.vscode/
+.idea/
+
+# --- generated bots (rebuilt by tools/*.py) ---
+/bots/cand-*/
+/bots/rd-*/
+/bots/roster-*/
+/bots/lomo-*/
+/bots/dev-*/
+
+# --- match output: replays and per-game dirs are huge (~0.5 GB) ---
+/replays/
+/matches/*
+!/matches/roster/
+!/matches/es/
+# Keep datasets (slow to regenerate) and search summaries; drop replay dirs and logs.
+/matches/roster/*/games/
+/matches/roster/smoke/
+/matches/roster/check1/
+/matches/es/*/games/
+/matches/es/smoke/
+*.out
