@@ -6,6 +6,6 @@ inline constexpr MapEntry map_table[] = {
      {cambc::champion_draft::tavi, cambc::champion_draft::stellar, cambc::champion_draft::ryth, cambc::champion_draft::prism, cambc::champion_draft::varg}, 5},
     {1619486347u, [](Params& p) { p.build_variant = 8; p.bag_cap = 34; p.bank_detour = 7; p.coop_bonus = 1.5558f; p.recall_frac = 0.6616f; p.retreat_frac = 0.266f; p.fight_ratio = 0.05f; p.flee_frac = 0.6861f; p.threat_radius = 8; p.disengage_ratio = 0.5162f; },  // monolith
      {cambc::champion_draft::tavi, cambc::champion_draft::stellar, cambc::champion_draft::ryth, cambc::champion_draft::prism, cambc::champion_draft::varg}, 5},
-    {1041958751u, [](Params& p) { p.build_variant = 4; p.bag_cap = 60; p.bank_detour = 11; p.coop_bonus = 1.296f; p.recall_frac = 0.9f; p.retreat_frac = 0.1381f; p.fight_ratio = 0.1429f; p.flee_frac = 0.347f; p.threat_radius = 9; p.disengage_ratio = 0.1188f; },  // rows
+    {1041958751u, nullptr,  // rows (deck only)
      {cambc::champion_draft::cassi_and_issac, cambc::champion_draft::stellar, cambc::champion_draft::varg, cambc::champion_draft::tavi, cambc::champion_draft::ryth}, 5},
 };

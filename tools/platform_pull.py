@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 import collections
 import json
 import os
@@ -132,12 +133,53 @@ def unpack(zip_path: Path, d: Path) -> None:
                 (d / Path(n).name).write_bytes(z.read(n))
 
 
+OUR_PICKS = ("tavi", "stellar", "ryth", "prism", "varg")  # main-v12/v13 deck (rows: cassi_and_issac stellar varg tavi)
+
+
+def map_of(d: Path, summary: dict | None) -> str:
+    """Map name without our stdout: the map file embedded in the replay (byte 14) matched against maps/, else the
+    summary's mapHash matched against summaries of known maps."""
+    rp = d / "replay.repl26a"
+    if rp.exists():
+        b = rp.read_bytes()
+        for f in sorted((DIR.parent.parent / "maps").glob("*.map26a")):
+            if f.read_bytes() in b[:20000]:
+                return f.stem
+    if summary:
+        h = summary["match"].get("mapHash")
+        for q in DIR.glob("*/summary.json.gz"):
+            mq = q.parent / "meta.json"
+            if mq.exists() and q.parent != d:
+                try:
+                    if se.load_raw(q)["match"].get("mapHash") == h:
+                        return json.loads(mq.read_text())["map"]
+                except Exception:
+                    continue
+    return "?"
+
+
 def synth_meta(d: Path, mid: str, created: str, decoded: dict) -> None:
     """meta.json for a website download without a list row, from the replay (winner, drafts) and our stdout
     (side, map id, version). The opponent shows as "?" until a later `pull` writes the real list row over it."""
     so = sorted(d.glob("team-?.stdout"))
     side = so[0].name[5] if so else None
     text = so[0].read_bytes().decode("utf-8", "replace") if so else ""
+    summary = se.load_raw(d / "summary.json.gz") if (d / "summary.json.gz").exists() else None
+    if summary and not decoded.get("drafts"):  # summary only: drafts, winner, round from it
+        names = {"cassi": "cassi_and_issac", "issac": "cassi_and_issac", "vesper vale": "vesper_vale"}
+        drafts = [[], []]
+        for c in summary["champions"]:
+            n = names.get(c["name"].lower(), c["name"].lower().replace(" ", "_"))
+            i = 0 if c["team"] == "teamA" else 1
+            if n not in drafts[i]:
+                drafts[i].append(n)
+        decoded = {"drafts": drafts, "winner": {"teamA": "a", "teamB": "b"}.get(summary["match"].get("outcome")),
+                   "round": int(summary["match"].get("roundsStarted", 0)), "gems": None}
+    if side is None and decoded.get("drafts"):
+        # No stdout: our side is the one whose picks overlap our decks most (ties: unknown).
+        ours_set = set(OUR_PICKS)
+        ov = [len(ours_set & set(t)) for t in decoded["drafts"]]
+        side = "ab"[ov.index(max(ov))] if ov[0] != ov[1] else None
     mid_map = re.search(r"\|mapid\|id=(\d+)", text)
     names = {v: k for k, v in {**harness.OLD_MAP_IDS, **harness.MAP_IDS}.items()}
     winner = decoded.get("winner")
@@ -148,8 +190,9 @@ def synth_meta(d: Path, mid: str, created: str, decoded: dict) -> None:
         teams.append({"side": s, "name": "invisibleAgain" if mine else "?", "teamId": OUR_TEAM if mine else "",
                       "result": None if winner is None else ("win" if winner == s else "loss"),
                       "draftPicks": picks, "characters": []})
+    map_name = names.get(int(mid_map.group(1)), "?") if mid_map else map_of(d, summary)
     m = {"matchId": mid, "createdAt": created, "kind": "?", "status": "finished", "groupId": None,
-         "map": names.get(int(mid_map.group(1)), "?") if mid_map else "?", "teams": teams,
+         "map": map_name, "teams": teams,
          "gems": decoded.get("gems"), "round": decoded.get("round")}
     write_meta(m, "manual")
 
@@ -163,14 +206,48 @@ def match_id(name: str) -> str:
     return ids[-1] if ids else Path(name).stem
 
 
+def import_file(p: Path) -> tuple[str, bool]:
+    """A replay binary (.repl26a) or a summary (.json / .json.gz) -> its match dir. The id is the uuid in the file
+    name, else a content hash (the same file twice lands in the same dir). Returns (id, newly added)."""
+    data = p.read_bytes()
+    ids = UUID.findall(p.name)
+    mid = ids[-1] if ids else "file-" + hashlib.md5(data).hexdigest()[:12]
+    d = DIR / mid
+    gz = data[:2] == b"\x1f\x8b"
+    is_replay = p.suffix == ".repl26a" or (not gz and data.lstrip()[:1] != b"{")
+    target = d / ("replay.repl26a" if is_replay else "summary.json.gz")
+    if target.exists():
+        return mid, False
+    d.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(data if is_replay or gz else gzip.compress(data, 6))
+    return mid, not (d / "meta.json").exists()
+
+
 def import_zips(paths: list[str], online: bool = False) -> None:
     """Website downloads: match-group zips (nested NN-<matchId>.zip games) or single game zips named by match id.
     No paths = every zip in replays/inbox/. Games already in the store are skipped (no duplicates); new ones get a
     meta.json built offline from the replay (--online: from one `matches list` call instead, when the CLI is free).
     The zips move to replays/archive/downloads/."""
-    paths = [Path(p) for p in paths] or sorted(INBOX.glob("*.zip"))
+    paths = [Path(p) for p in paths] or sorted(q for q in INBOX.iterdir() if q.suffix in (".zip", ".repl26a", ".json", ".gz", ".camstat"))
+    # .camstat (the website's binary statistics): only the CLI converts it, and only by match id (one request each).
+    for c in [q for q in paths if q.suffix == ".camstat"]:
+        mid = match_id(c.name)
+        js = c.with_name(f"summary-{mid}.json")
+        if not (DIR / mid / "summary.json.gz").exists() and not js.exists() and UUID.fullmatch(mid):
+            cli("matches", "summary", mid, "--json", "-o", str(js))
+        if js.exists() and js not in paths:
+            paths.append(js)
     new, dup = [], 0
     for p in paths:
+        if p.suffix == ".camstat":  # converted above; the binary is only archived
+            continue
+        if p.suffix != ".zip":  # a lone replay binary or summary JSON (no stdout: side from the drafts, version unknown)
+            mid, fresh = import_file(p)
+            if fresh:
+                new.append((mid, time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(p.stat().st_mtime))))
+            else:
+                dup += 1
+            continue
         with zipfile.ZipFile(p) as z:
             inner = [n for n in z.namelist() if n.endswith(".zip")]
             items = [(match_id(n), n) for n in inner] if inner else [(match_id(p.name), None)]
@@ -191,7 +268,7 @@ def import_zips(paths: list[str], online: bool = False) -> None:
     rows = {}
     if missing and online:
         rows = {m["matchId"]: m for m in json.loads(cli("matches", "list", "--team", OUR_TEAM, "--limit", "100", "--json"))["matches"]}
-    offline = [(g, c) for g, c in missing if g not in rows]
+    offline = [(g, c) for g, c in missing if g not in rows and (DIR / g / "replay.repl26a").exists()]
     decoded = {}
     if offline:
         import replay_stats  # needs node (engine wasm)

@@ -577,7 +577,12 @@ bool Bot::fight_champions_inner() {
             if (!best || value(e) < value(*best)) best = &e;
         } else if (!best || e.health() < best->health()) best = &e;
     }
-    const bool can_finish = best && best->health() <= me.strength() * 2 + me.focus() * 2;
+    bool can_finish = best && best->health() <= me.strength() * 2 + me.focus() * 2;
+    if (best && cfg::P.stand_ratio > 0 && !can_finish) {
+        // Running at equal speed from a dasher only gives it free hits: stand and fight when the local fight is close.
+        const auto [ours, theirs] = local_strength(cfg::P.threat_radius);
+        if (ours >= cfg::P.stand_ratio * theirs) can_finish = true;  // treated as a fight we take (no disengage/flee)
+    }
     // Outmatched locally (counting every ally and enemy nearby, not just the weakest enemy): leave
     // now, at any HP, unless a kill is available this turn. Also covers farming with enemies close.
     if (cfg::P.disengage_ratio > 0 && !can_finish && !at_spawn()) {  // our spawn: enemies cannot enter it
@@ -1006,6 +1011,13 @@ void Bot::choose_target(bool retarget) {
         }
 
     const int zone = zone_group();  // squad member: farm around the leader's group
+    std::array<int, 6> claims{};
+    int n_claims = 0;
+    if (cfg::P.skip_behind)
+        for (int i = 0; i < 6; ++i) {
+            const int cg = (S().shm[i] & 0x7f) - 1;
+            if (i != my_slot && cg >= 0 && cg < int(map.groups.size())) claims[n_claims++] = cg;
+        }
     if (squad_leader >= 0) opening_used = true;  // members skip the draft's opening and go with their leader
 
     // First choice: the draft's opening assignment (a pair shares a group as co-op).
@@ -1052,9 +1064,24 @@ void Bot::choose_target(bool retarget) {
                 }
             }
             if (dmul <= 0) continue;
+            // Re-scoring while walking: compare like with like. The current target's distance is a path distance;
+            // groups without a field only have the (shorter) Chebyshev bound, which made v13 switch 36x a game.
+            if (retarget && g.id != cur && !map.has_group_field(g.id)) continue;
             if (z >= 0 && g.id != z && dist(g.anchor, map.groups[z].anchor) > cfg::P.squad_radius) continue;
             for (int i = 0; i < n_mates; ++i)
                 if (dist(mates[i], g.anchor) <= cfg::P.cluster_radius) { dmul *= 1.0f + cfg::P.cluster_bonus; break; }
+            if (cfg::P.skip_behind && n_claims > 0) {
+                // A teammate's group lies on our way to this one (its live camps block lanes like rows'): skip it.
+                const int dg = map.group_distance(g.id, me.position());
+                bool behind = false;
+                for (int i = 0; i < n_claims && !behind; ++i) {
+                    const int h = claims[i];
+                    if (h == g.id) continue;
+                    const int dh = map.group_distance(h, me.position());
+                    behind = dh < dg && dh + dist(map.groups[h].anchor, g.anchor) <= dg + 2;
+                }
+                if (behind) continue;
+            }
             const int other = g.id == z && cfg::P.squad_join ? 2 : claim_of_other(g.id);  // squad_join: the leader's group is always joinable
             if (other == 1) continue;                       // someone is soloing it
             const bool join = other == 2;
@@ -1151,9 +1178,17 @@ void Bot::act() {
     const bool engaged = engage_round >= 0 && target >= 0;
     // Low HP and not mid-fight: go home. Recall if spawn is far; damage cancels a recall.
     // Also go shopping with an empty bag and a full purse (on quiet maps nobody is ever sent home).
-    const bool shop_trip = !home && me.gem_count() == 0 && cfg::P.shop_trip_gold > 0
+    bool shop_trip = !home && me.gem_count() == 0 && cfg::P.shop_trip_gold > 0
         && int(me.gold_count()) >= cfg::P.shop_trip_gold;
-    if (!engaged && (me.health() < me.max_health() * cfg::P.recall_frac || shop_trip)) {
+    // Merged trips: v13 went home after almost every tribute (empty bag + 300 gold after a clear or two). Go only when the
+    // trip also heals, or for a big purse; otherwise the gold waits for the next trip home.
+    if (shop_trip && cfg::P.shop_merge && me.health() >= me.max_health() * cfg::P.shop_merge_hp
+        && int(me.gold_count()) < 2 * cfg::P.shop_trip_gold) shop_trip = false;
+    // Quiet area (no enemy seen for safe_rounds): keep chaining camps down to recall_safe; the clear estimate still
+    // refuses any camp we cannot finish with HP to spare. Enemies around: the usual, earlier recall (lower HP = picked off).
+    const bool quiet = no_enemy_in_sight() && int(cambc::round_number()) - last_enemy_round > cfg::P.safe_rounds;
+    const float rfrac = cfg::P.recall_safe > 0 && quiet ? cfg::P.recall_safe : cfg::P.recall_frac;
+    if (!engaged && (me.health() < me.max_health() * rfrac || shop_trip)) {
         bool threatened = false;
         for (const auto& [tile, hp] : S().camp_hp) threatened |= hp > 0 && dist(me.position(), tile) <= 3;
         for (const auto& e : S().enemies) threatened |= e.is_visible() && dist(me.position(), e.position()) <= 5;

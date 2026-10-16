@@ -42,5 +42,9 @@ inline constexpr Params P = [] {
     p.state_peek = 1; p.share_empty = 1;
     // 7x: re-score while walking (pool v3 345 vs 334, vs main-v11 33/8 p < 0.001).
     p.retarget_gain = 1.5f;
+    // 7z (v14 candidate, pool v4 247 vs v13 236): estimate calibrated (solo clears take ~64% of predicted), no carrier hunting.
+    p.sim_dmg_fudge = 0.95f; p.hunt_bag = 0;
+    // 8a: shop trips only when also hurt or with 600+ gold (pool v4 neutral, 4/7; fewer trips home).
+    p.shop_merge = 1;
     return p;
 }();

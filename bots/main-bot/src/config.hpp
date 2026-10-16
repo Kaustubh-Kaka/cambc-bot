@@ -7,7 +7,7 @@
 namespace cfg {
 
 // Frozen version this code becomes (logged on the mapid line so platform games can be attributed).
-inline constexpr int bot_version = 13;
+inline constexpr int bot_version = 14;
 
 // Draft preference, best first. Data (67 starter-level games): bruisers lead on gems/game and
 // gems/death; Cassi & Issac's linked death doubles downtime. deck_gen.hpp (written by tools/)
@@ -85,6 +85,8 @@ struct Params {
     float gold_floor = 0.05f;        // last-resort gold value on gem-scarce maps (gold camps buy shards)
     float gold_scarce_frac = 0.4f;   // gem-scarce: fewer than this fraction of camp groups carry gems
     int shop_trip_gold = 300;        // go home to shop with an empty bag and at least this much gold (0 = off)
+    int shop_merge = 0;              // 1: shop trips only when also hurt (HP < shop_merge_hp) or the purse is 2x shop_trip_gold
+    float shop_merge_hp = 0.85f;
     int shop_anywhere = 1;           // 1: try to shop every turn (only Tavi's passive allows it away from spawn)
     // Dash (Issac, Vesper Vale, Vendetta, Ren: ground, up to 2 tiles, may cross holes, 8-turn cooldown).
     int dash_escape = 1;             // 1: dash toward spawn when fleeing, disengaging or retreating hurt
@@ -100,6 +102,7 @@ struct Params {
     float safety_frac = 0.30f;       // HP fraction that must remain after a simulated clear
     float retreat_frac = 0.20f;      // mid-fight: pull out when HP falls below this
     float recall_frac = 0.45f;       // with no safe target, recall below this HP fraction
+    float recall_safe = 0.0f;        // > 0: recall threshold while no enemy was seen for safe_rounds (v14 recalled after almost every clear)
     float heal_frac = 0.90f;         // stay on spawn until healed to this fraction
     int bag_cap = 40;                // bank gems once carrying this many
     int buddy = 0;                   // 1: Cassi follows Issac's target; 2: also pair the other champions (follower adopts leader's target)
@@ -156,6 +159,9 @@ struct Params {
     int squad_radius = 7;            // member targets: anchor within this of the leader's group anchor
     int squad_join = 0;              // 1: the leader's group is always joinable (stacks the squad on one group: v12 smoke -12 wins)
     float fight_local = 0.0f;        // > 0: fight while our local strength (hp x dmg within threat_radius) >= this x theirs, else leave
+    float stand_ratio = 0.0f;        // > 0: fight back instead of disengaging/fleeing while our local strength >= this x theirs
+                                     // (scrims: 52 of 123 deaths to a single enemy, 46 while running from dashers)
+    int skip_behind = 0;             // 1: skip groups whose path runs past a teammate's claimed group (rows: lanes blocked by live camps)
     int tribute_guard = 0;           // 1: no tribute longer than one tick with a stun-capable enemy within 5 (walk home instead)
     // Shared empty group: shared-memory bytes 6-7 = (group + 1) << 9 | (respawn end round / 8); 0 = none.
     // (bytes 0..5 are per-champion claims; Cassi & Issac make six bodies)
