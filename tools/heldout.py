@@ -24,13 +24,18 @@ def main() -> None:
     ap.add_argument("base")
     ap.add_argument("--variants", default="15-19")
     ap.add_argument("--opps", nargs="*", default=["opp-rep-ward", "opp-rep-tank", "main-v8", "opp-meta4"])
+    ap.add_argument("--maps", nargs="*", help="only these maps (default: all)")
+    ap.add_argument("--originals", action="store_true", help="also play the original maps/<map>.map26a")
     ap.add_argument("--jobs", type=int, default=8)
     ap.add_argument("--shard", default="0/1", help="i/n: play every n-th game (split across machines)")
     args = ap.parse_args()
     lo, hi = map(int, args.variants.split("-"))
     si, sn = map(int, args.shard.split("/"))
     maps = sorted(p for d in sorted((ROOT / "maps_var").iterdir()) if d.is_dir()
-                  for p in d.glob("*.map26a") if lo <= int(p.stem.rsplit("-v", 1)[1]) <= hi)
+                  for p in d.glob("*.map26a") if lo <= int(p.stem.rsplit("-v", 1)[1]) <= hi
+                  and (not args.maps or d.name in args.maps))
+    if args.originals:
+        maps += [ROOT / "maps" / f"{m}.map26a" for m in (args.maps or sorted(d.name for d in (ROOT / "maps_var").iterdir()))]
     for b in {args.cand, args.base, *args.opps}:
         harness.build(b)
     games = [(b, o, m, s) for m in maps for o in args.opps for s in (0, 1) for b in (args.cand, args.base)]

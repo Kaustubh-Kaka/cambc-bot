@@ -186,8 +186,8 @@ Record the answers in `SUMMARY.md`. Several tactics depend on them.
 ## 4. Implementation roadmap
 
 > **Current status (2026-10-16, night). Read this first.**
-> - **Platform bot: `main-v10` (platform version 6).** Versions: 1 = v3, 2 = v5, 3 = v7, 4 = v8, 5 = v9, 6 = v10.
-> - **Frozen and validated, NOT yet submitted: `main-v11`** (7s) = v10 + abilities (7r) + draft map plan with ward spots and contest penalty + bush-recall fix + damage stat per champion (build 12, Focus for Stellar/Cassi) + safe-bag 70 + gold weight 0.1. `bots/main-bot` = main-v11. **Submit only with user approval.**
+> - **Platform bot: `main-v11` (platform version 7, submitted 2026-10-16 night).** Versions: 1 = v3, 2 = v5, 3 = v7, 4 = v8, 5 = v9, 6 = v10, 7 = v11.
+> - **`main-v11`** (7s) = v10 + abilities (7r) + draft map plan with ward spots and contest penalty + bush-recall fix + damage stat per champion (build 12, Focus for Stellar/Cassi) + safe-bag 70 + gold weight 0.1. `bots/main-bot` = main-v11.
 >   - vs main-v10 on engine 2.2.2: pool v3 **320 vs 299 (53/32, p = 0.03)**; held-out map variants 15–19 × 4 opponents **532 vs 472 (128/68, p < 0.001)**; head-to-head 20/34. No faults, no fuel exhaustion (v10's ambush round-2 fuel-out is gone).
 > - **Engine: cambc 2.2.2** (CLAUDE.md "Engine version"). Results before 2026-10-16 17:20 are from engine 2.1.6.
 > - **Map pool: 17 maps.** Pool v3 = 11 opponents × 17 maps × 2 sides = 374 games/bot.
@@ -195,7 +195,7 @@ Record the answers in `SUMMARY.md`. Several tactics depend on them.
 > - **Platform rules (user):** ranked matches are queued every 10 min; **unranked** matches can be requested up to 30 times per hour against any team (their current bot or the version from an earlier game; the version choice is website-only), on chosen maps (`cambc match-groups create`). The CLI is rate-limited per account (~1 request/min after a burst); the user can download games manually from each match page.
 >
 > **TODO, in order:**
-> 1. **Submit main-v11** (user approval), then unranked scrims (user approval) against the teams that beat us (No_thing_is_..., BigHero6, Unharmful, WOLVES, LLL, Civilian Conservation Corps) on rows, ambush, pilgrimage, contest, elkring, opponents pinned to their earlier version, to compare with v10's results.
+> 1. **Track v11 on the platform** (`platform_pull.py report --ver 11`), then unranked scrims (user approval) against the teams that beat us (No_thing_is_..., BigHero6, Unharmful, WOLVES, LLL, Civilian Conservation Corps) on rows, ambush, pilgrimage, contest, elkring, opponents pinned to their earlier version, to compare with v10's results.
 > 2. **Per-map search on v11 code** (mt4 was started on wip-abil and stopped after gen 1; restart with `--src bots/main-v11`, fresh tags, shard across machines). Add the damage-first builds (10–13) to `map_tune.BUILDS`; the map table's `build_variant` is overridden by v11's `build_force` 12, so per-map builds need `build_force = -1` in the table entries.
 > 3. **contest (1/15 on the platform):** we score 0 and die ~50 times; avoid fights there.
 > 4. **Fight losses** (elkring, collision: we die carrying 100+ gems): `bag_threat` (threat bank) was +8 (n.s.); look at per-death events once more summaries arrive.

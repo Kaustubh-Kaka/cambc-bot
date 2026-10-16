@@ -2,7 +2,7 @@
 # Progress of long background jobs: per-map search shards and the platform pull.
 #   sh tools/status.sh            (watch -n 60 sh tools/status.sh for a live view)
 cd "$(dirname "$0")/.." || exit 1
-for f in matches/mt4a.out matches/mt4b.out; do
+for f in matches/mt5a.out matches/mt5b.out; do
     [ -f "$f" ] || continue
     echo "== $f  (* = map stopped; numbers = best train score per map)"
     grep -E "^(defaults|gen )" "$f" | tail -2
@@ -13,7 +13,7 @@ tail -1 matches/pull1.out 2>/dev/null
 # Pool evaluations: games finished per candidate under matches/pool/<bot>/ (374 = full pool v3 on 17 maps).
 if pgrep -f pool_eval.py >/dev/null; then
     echo "== pool_eval running: games finished per bot (of 374)"
-    for b in $(pgrep -fl pool_eval.py | head -1 | sed 's/.*pool_eval.py //; s/ --.*//'); do
+    for b in $(ps -eo args | grep -v "^/bin/.*sh " | grep " tools/pool_eval.py" | grep -v grep | head -1 | sed 's/.*pool_eval.py //; s/ --.*//'); do
         echo "  $b $(find matches/pool/$b -name stats.json -newer matches/pool 2>/dev/null | wc -l | tr -d ' ')"
     done
 fi

@@ -67,7 +67,9 @@ DECKS = [
     "varg ryth ren tavi prism",              # opp-rep-tank
     "varg tavi ryth vendetta ren",           # opp-rep-ward
 ]
-BUILDS = [8, 4, 7, 0, 6]  # build_variant options (index = the `build` choice); 6 = Durability hp first
+# build options (index = the `build` choice), written as p.build_force (v11+ code; overrides the generic build).
+# 12 = Jungle -> Power main stat -> Durability hp (v11 default), 13/10 = damage first, 8/4/7 = health builds.
+BUILDS = [12, 8, 4, 13, 10, 7]
 
 SPACE = [
     Spec("deck", 0, len(DECKS) - 1, 0, "choice"),
@@ -81,6 +83,8 @@ SPACE = [
     Spec("flee_frac", 0.0, 0.8, 0.5426),
     Spec("threat_radius", 3, 9, 5, "int"),
     Spec("disengage_ratio", 0.0, 1.2, 0.6),
+    Spec("bag_cap_safe", 0, 100, 70, "int"),   # v11: bank threshold while no enemy seen recently
+    Spec("gold_weight", 0.0, 0.6, 0.1),        # v11: value of gold vs gems in target choice
 ]
 DEFAULTS = {s.name: s.default for s in SPACE}
 
@@ -92,8 +96,11 @@ def load_defaults() -> None:
     pg = SRC / "params_gen.hpp"
     vals = dict(re.findall(r"p\.(\w+) = ([-\d.]+)f?;", pg.read_text())) if pg.exists() else {}
     for i, sp in enumerate(SPACE):
-        if sp.name == "build" and "build_variant" in vals and int(vals["build_variant"]) in BUILDS:
-            SPACE[i] = dataclasses.replace(sp, default=BUILDS.index(int(vals["build_variant"])))
+        if sp.name == "build":
+            b = int(vals.get("build_force", -1))
+            b = b if b >= 0 else int(vals.get("build_variant", BUILDS[0]))
+            if b in BUILDS:
+                SPACE[i] = dataclasses.replace(sp, default=BUILDS.index(b))
         elif sp.name in vals:
             v = float(vals[sp.name])
             SPACE[i] = dataclasses.replace(sp, default=v if sp.kind == "float" else int(v))
@@ -106,7 +113,7 @@ def decode(u) -> dict:
 
 
 def entry(map_name: str, p: dict) -> str:
-    sets = [f"p.build_variant = {BUILDS[p['build']]};"]
+    sets = [f"p.build_force = {BUILDS[p['build']]};"]
     for s in SPACE[2:]:
         v = p[s.name]
         sets.append(f"p.{s.name} = {v}f;" if s.kind == "float" else f"p.{s.name} = {int(v)};")
@@ -215,7 +222,7 @@ def main() -> None:
     ap.add_argument("--maps", nargs="*", default=sorted(MAP_IDS), help="shard: a subset of maps (see --merge)")
     ap.add_argument("--train-variants", type=int, default=8, help="variants v00.. used for search")
     ap.add_argument("--val-variants", type=int, default=8, help="next variants (plus the original) for validation")
-    ap.add_argument("--opponents", nargs="*", default=["opp-rep-ward", "opp-rep-tank", "main-v8"],
+    ap.add_argument("--opponents", nargs="*", default=["opp-rep-ward", "main-v10", "opp-rep-tank"],
                     help="training opponents; the first is the racing opponent")
     ap.add_argument("--val-opponents", nargs="*",
                     default=["opp-meta4", "opp-rep-gank", "opp-hunter", "opp-locker", "main-v7"])
