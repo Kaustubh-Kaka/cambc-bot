@@ -43,8 +43,8 @@ import stats_events as se  # noqa: E402
 
 # Our team: renamed weAreSoCooked -> invisibleAgain on 2026-10-17, probably as a fresh team with a new id.
 # OUR_TEAM is used for platform queries; matches are recognised as ours by any id or name below.
-OUR_TEAM = "5fe68a94-2fa4-444c-89bd-edc008f65bee"
-OUR_IDS = {OUR_TEAM}
+OUR_TEAM = "b5f069f2-c9a8-4ab4-ba28-29256bdf24ac"  # invisibleAgain (fresh team, 2026-10-17)
+OUR_IDS = {OUR_TEAM, "5fe68a94-2fa4-444c-89bd-edc008f65bee"}  # + weAreSoCooked (games up to v11)
 OUR_NAMES = {"weAreSoCooked", "invisibleAgain"}
 DIR = harness.ROOT / "replays" / "platform"
 ARCHIVE = harness.ROOT / "replays" / "archive"

@@ -116,13 +116,6 @@ class Gene:
 GENES = [
     Gene("ward_mode", "flag", block="ward"),
     Gene("ward_every", "int", 1, 5, 2, "ward"),
-    Gene("share_danger", "flag", block="danger"),
-    Gene("danger_radius", "int", 3, 10, 6, "danger"),
-    Gene("danger_fresh", "int", 2, 7, 4, "danger"),
-    Gene("danger_min_enemies", "int", 1, 2, 2, "danger"),
-    Gene("danger_penalty", "float", 0.0, 1.0, 0.5, "danger"),
-    Gene("danger_leave", "flag", block="danger"),
-    Gene("danger_allies", "int", 0, 3, 1, "danger"),
     Gene("fire_tribute", "flag", block="fire"),
     Gene("fire_margin", "float", 0.5, 2.0, 1.0, "fire"),
     Gene("fire_stun_ticks", "int", 0, 3, 1, "fire"),

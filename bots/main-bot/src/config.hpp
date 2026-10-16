@@ -132,16 +132,26 @@ struct Params {
     int endgame_guard = 0;           // 1: an enemy whose bag would win them the game is hunted/fought with relaxed limits
     int ward_mode = 0;               // 1: keep our ward up to 2 tiles toward the enemy spawn (early warning)
     int ward_every = 2;              // ...re-placed every this many turns
-    // Shared danger: the latest enemy sighting outside their spawn lives in shared-memory bytes 6-7:
-    // (x/2 + 1) << 10 | (y/2) << 4 | (2+ enemies) << 3 | (round & 7)
-    // (bytes 0..5 are per-champion claims; Cassi & Issac make six bodies). 0 = off.
-    int share_danger = 0;            // 1: write sightings and skip camp groups near a fresh one
-    int danger_radius = 6;           // camp groups within this many tiles of a fresh sighting are skipped
-    int danger_fresh = 4;            // a sighting is fresh for this many rounds (max 7)
-    int danger_min_enemies = 1;      // react only to sightings of at least this many enemies (1 or 2)
-    float danger_penalty = 0.0f;     // score multiplier for camp groups near a fresh sighting (0 = skip them)
-    int danger_leave = 0;            // 1: also abandon the current target if a fresh sighting is near it
-    int danger_allies = 1;           // ...unless at least this many allies are within threat_radius of us
+    // Camp-group state (2026-10-17, off by default).
+    int state_peek = 0;              // 1: read a group's state as soon as one spawn tile is in view (drop respawning targets early)
+    // Trip quality (TODO 1, 2026-10-17; all off by default).
+    float altar_weight = 0.0f;       // target cost += this x the group's path distance to the nearest altar's tribute range (plan dalt)
+    float contest_slope = 0.0f;      // > 0: sliding contest penalty, full at depth (da - de) / (da + de) = 1 / slope (replaces the binary test)
+    float retarget_gain = 0.0f;      // > 0: while walking, re-score every retarget_every rounds; switch if the best beats the target by this factor
+    int retarget_every = 5;
+    // Soft clustering (TODO 2): groups near a teammate's claimed group score x (1 + cluster_bonus).
+    float cluster_bonus = 0.0f;
+    int cluster_radius = 8;          // anchor-to-anchor Chebyshev distance
+    // Soft roles (TODO 3): melee champions lead (fight and take contested groups), ranged ones farm.
+    int roles = 0;                   // 1: apply the multipliers below per champion at init
+    float lead_fight_mul = 0.8f;     // leader: fight_ratio x this (lower = engages more readily)
+    float farm_fight_mul = 1.25f;    // farmer: fight_ratio x this
+    float lead_contest_mul = 0.5f;   // leader: contest_penalty x this
+    float farm_contest_mul = 1.5f;   // farmer: contest_penalty x this (capped at 0.95)
+    int farm_hunt = 0;               // 0: farmers never hunt carriers
+    // Shared empty group: shared-memory bytes 6-7 = (group + 1) << 9 | (respawn end round / 8); 0 = none.
+    // (bytes 0..5 are per-champion claims; Cassi & Issac make six bodies)
+    int share_empty = 0;             // 1: broadcast the latest respawning group we saw; teammates skip it
     // Tribute under fire: the channel (ceil(bag/10) turns) ignores damage; only stun, death or a new lock cancel it.
     int fire_tribute = 0;            // 1: when fleeing/disengaging next to an altar, tribute instead if it can finish
     float fire_margin = 1.0f;        // our HP must exceed (enemy damage per turn) x (ticks + 1) x margin

@@ -19,12 +19,6 @@ inline constexpr Params P = [] {
     // main-v9: evolve ev1 consensus (search/evc/cons.json): wards, endgame bank, hunting, disengage 2.
     p.aggro_min_str = 60.0f;
     p.aggro_redirect = 0;
-    p.danger_allies = 1;
-    p.danger_fresh = 4;
-    p.danger_leave = 0;
-    p.danger_min_enemies = 2;
-    p.danger_penalty = 0.5f;
-    p.danger_radius = 6;
     p.disengage_min_dist = 2;
     p.endgame_bank = 1;
     p.endgame_guard = 0;
@@ -37,7 +31,6 @@ inline constexpr Params P = [] {
     p.hunt_share = 0.5803f;
     p.join_radius = 0;
     p.join_ratio = 1.0f;
-    p.share_danger = 0;
     p.ward_every = 2;
     p.ward_mode = 1;
     // v11 base: draft map plan with ward spots and contest penalty (STRATEGY 7r).
@@ -45,5 +38,7 @@ inline constexpr Params P = [] {
     p.contest_penalty = 0.3f;
     // main-v11 (STRATEGY 7s): damage stat per champion (build 12 + Focus retarget), safe-bag 70, gold 0.1.
     p.stat_retarget = 1; p.build_force = 12; p.bag_cap_safe = 70; p.gold_weight = 0.1f;
+    // 7w: read camp-group state with one tile in view; share respawning groups (bytes 6-7).
+    p.state_peek = 1; p.share_empty = 1;
     return p;
 }();
