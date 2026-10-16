@@ -3,9 +3,9 @@
 deck or no per-map table), as bots/dev-<name> (gitignored, disposable).
 
   python3 tools/variant.py safe70 "p.bag_cap_safe = 70;"                 # bots/dev-safe70 from bots/main-bot
-  python3 tools/variant.py ci "p.buddy = 1;" --deck cassi_and_issac stellar varg tavi ryth --no-table
-  python3 tools/variant.py x "p.prio_mode = 3;" --src main-v11
-Then compare: python3 tools/pool_eval.py dev-safe70 main-bot --paired
+  python3 tools/variant.py ci --deck cassi_and_issac stellar varg tavi ryth --no-table
+  python3 tools/variant.py x "p.shop_merge = 0;" --src main-v14
+Then compare: python3 tools/pool_eval.py dev-safe70 main-v14 --paired   (pool v4)
 """
 from __future__ import annotations
 

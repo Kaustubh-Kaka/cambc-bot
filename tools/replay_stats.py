@@ -68,17 +68,36 @@ def inner_replay(p: Path) -> Path:
     return p
 
 
+# Replay format (byte 10 of the bare replay) -> the cambc release whose engine reads it. Each engine reads only its own
+# format (2.2.4's cannot decode 2.2.2 replays), so keep the older .cache/engine-<version>.wasm files.
+FORMAT_ENGINE = {1: "2.1.6", 2: "2.2.2", 3: "2.2.4"}
+
+
+def wasm_for(f: Path) -> Path:
+    """The engine wasm matching this replay's format (the current one for an unknown, newer format)."""
+    with open(inner_replay(f), "rb") as fh:
+        fmt = fh.read(11)[10]
+    old = CACHE / f"engine-{FORMAT_ENGINE.get(fmt, '')}.wasm"
+    return old if old.exists() else engine_wasm()
+
+
+def group_by_engine(files: list[Path]) -> dict[Path, list[Path]]:
+    groups: dict[Path, list[Path]] = {}
+    for f in files:
+        groups.setdefault(wasm_for(f), []).append(f)
+    return groups
+
+
 def decode(files: list[Path], timeline: int = 10) -> list[dict]:
-    if not files:
-        return []
-    args = ["node", str(DECODER), str(engine_wasm())] + [str(inner_replay(f)) for f in files]
-    args += ["--timeline", str(timeline)]
-    out = subprocess.run(args, capture_output=True, text=True, check=True).stdout
-    res = [json.loads(ln) for ln in out.splitlines() if ln.strip()]
-    for r, f in zip(res, files):
-        r["file"] = str(f)
-        r["winner"] = {1: "a", 2: "b"}.get(r.get("outcome"), None)
-    return res
+    by_file = {}
+    for wasm, fs in group_by_engine(files).items():
+        args = ["node", str(DECODER), str(wasm)] + [str(inner_replay(f)) for f in fs] + ["--timeline", str(timeline)]
+        out = subprocess.run(args, capture_output=True, text=True, check=True).stdout
+        for r, f in zip([json.loads(ln) for ln in out.splitlines() if ln.strip()], fs):
+            r["file"] = str(f)
+            r["winner"] = {1: "a", 2: "b"}.get(r.get("outcome"), None)
+            by_file[f] = r
+    return [by_file[f] for f in files]
 
 
 def main() -> None:

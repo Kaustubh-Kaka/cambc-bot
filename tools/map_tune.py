@@ -216,7 +216,7 @@ def main() -> None:
     ap.add_argument("--maps", nargs="*", default=sorted(MAP_IDS), help="shard: a subset of maps (see --merge)")
     ap.add_argument("--train-variants", type=int, default=8, help="variants v00.. used for search")
     ap.add_argument("--val-variants", type=int, default=8, help="next variants (plus the original) for validation")
-    ap.add_argument("--opponents", nargs="*", default=["opp-rep-ward", "main-v10", "opp-rep-tank"],
+    ap.add_argument("--opponents", nargs="*", default=["opp-rep2-ward", "main-v12", "opp-rep2-tank"],
                     help="training opponents; the first is the racing opponent")
     ap.add_argument("--val-opponents", nargs="*",
                     default=["opp-meta4", "opp-rep-gank", "opp-hunter", "opp-locker", "main-v7"])

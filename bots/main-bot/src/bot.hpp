@@ -22,15 +22,7 @@ class Bot {
     // Current plan.
     int target = -1;                   // camp group id
     int engage_round = -1;             // first round we hit the current target
-    int buddy_slot = -1;             // partner's shared-memory slot (buddy mode)
-    bool buddy_follow = false;       // we adopt the partner's target
     int last_retarget = -100;
-    int squad_leader = -1;            // shared-memory slot of our squad leader (-1: we lead, or no squads)
-    int zone_last = -1, zone_round = -1000;  // leader's last claimed group and when it was seen
-    int zone_group();
-    bool zone_pick = false;          // the current target was picked around the leader's group
-    void elect_squads(const std::vector<cambc::champion>& team_all, const std::vector<int>& sorted_types);
-    int prio_set = -1;               // last priority sent to the engine
     int last_enemy_round = -1000;    // last round we saw an enemy champion
     int recall_round = -10;          // last turn we started a recall, and our HP then
     float recall_hp = 0;
@@ -75,7 +67,6 @@ class Bot {
     bool bank_gems(bool force);
     bool fight_camp();
     void choose_target(bool retarget = false);  // retarget: keep the target unless the best beats it by retarget_gain
-    void set_turn_priority();
     void claim(int group);
     int claim_of_other(int group) const;   // 0 none, 1 solo claim, 2 help wanted
     float mitigation() const;

@@ -11,7 +11,8 @@ it 18/18, so it adds nothing to the pool. A big-bag Monster/Power farmer (BigHer
   python3 tools/make_replicas.py                 # (re)generate all replicas
   python3 tools/make_replicas.py --only tank     # one of them
   python3 tools/make_replicas.py --list
-  python3 tools/make_replicas.py --src bots/main-v12/src --prefix rep2   # stronger generation: opp-rep2-* (pool v4)
+  python3 tools/make_replicas.py --src bots/main-v12/src --prefix rep2 --only tank ward   # pool v4's opp-rep2-*
+A C&I 'pack' archetype (squads moving together, 2026-10-17) lost 33/34 to main-bot: too weak to keep.
 
 Replicas are evaluation opponents: once generated they stay fixed (they are committed), so pool
 scores stay comparable. Regenerating one changes it; bump its name (opp-rep-tank2) instead when the
@@ -41,14 +42,6 @@ SPECS = {
         build=["power_shard_of_health", "power_shard_of_strength", "durability_shard_of_health"],
         params=dict(bag_cap=60, bank_detour=4, place_locks=0, ward_mode=1, ward_every=1, hunt_bag=25,
                     hunt_radius=6, join_radius=5, join_ratio=0.9, fight_ratio=0.6)),
-    # C&I groups that move together (Rogue Lock Pickers, Magyar modszer: 2026-10-16/17 v12 losses on collision,
-    # pilgrimage, rows, lanes): cohesion 0.55-0.76 vs our 0.3, one more body than us, Ren/Vendetta kill carriers.
-    # Needs v13+ source code (squad, fight_local).
-    "pack": dict(
-        deck=["cassi_and_issac", "ren", "vendetta", "stellar", "varg"],
-        build=["jungle_shard_of_strength", "monster_shard_of_strength", "power_shard_of_strength"],
-        params=dict(squad=1, squad_join=1, squad_radius=7, join_radius=6, join_ratio=0.8, fight_local=0.8,
-                    hunt_bag=15, hunt_radius=6, bag_cap=40)),
     # ryth+vendetta+stellar+willow(+ren): 18-31 kills a game, 40-55% of the time in our half, bags 58-72.
     "gank": dict(
         deck=["ryth", "vendetta", "stellar", "willow", "ren"],

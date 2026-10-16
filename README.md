@@ -3,9 +3,9 @@
 C++ bot plus Python tooling for tuning and evaluating it. Start with **SUMMARY.md** (the rules and API, condensed) and **STRATEGY.md** (the plan and a log of every experiment's results).
 
 ## Setup
-1. Install **cambc 2.2.2** (it must match `sdk_version` in `cambc.toml`): `python -m pip install --upgrade cambc --target .cambc-pip`, then copy `.cambc-pip/bin/cambc` to this folder as `./cambc` (Windows: find `cambc.exe` under `.cambc-pip` and copy it here as `cambc.exe`). Binaries are not in git. Don't run `cambc init` in this folder (it overwrites .gitignore and cambc.toml).
+1. Install **cambc 2.2.4** (it must match `sdk_version` in `cambc.toml`): `python -m pip install --upgrade cambc --target .cambc-pip`, then copy `.cambc-pip/bin/cambc` to this folder as `./cambc` (Windows: find `cambc.exe` under `.cambc-pip` and copy it here as `cambc.exe`). Binaries are not in git. Don't run `cambc init` in this folder (it overwrites .gitignore and cambc.toml).
 2. You need Python 3.10 or newer. Most tools use only the standard library; `map_tune.py` needs numpy (conda env `battlecode` on the Mac).
-3. Check the setup: `python3 tools/harness.py main-v10 main-v9` should give **21/34** (17 maps, engine 2.2.2, release builds). Matches are deterministic, so any other result means a version mismatch.
+3. Check the setup: `python3 tools/harness.py main-v10 main-v9` should give **21/34** (17 maps, engine 2.2.4 or 2.2.2: same game logic, release builds). Matches are deterministic, so any other result means a version mismatch.
 
 ## Working together
 - Bot source lives in `bots/<name>/src`. `main-vN` are frozen baselines, so don't edit them. Freeze a new one only after it beats the latest. Experiment in `bots/main-dev` or a new bot of your own.
@@ -16,7 +16,7 @@ C++ bot plus Python tooling for tuning and evaluating it. Start with **SUMMARY.m
 ## Distributed parameter search (two machines, synced only through git)
 `tools/evolve.py` runs an **island-model genetic search** over main-bot's new-feature parameters (wards, shared danger, tribute under fire, aggro redirection, endgame, hunting, a few PvP knobs). Each machine runs its own island and writes only to `search/<run>/<island>/`, so commits never conflict. Every 3 generations an island publishes its best genomes (`migrants.json`) and imports the other island's, if a `git pull` has brought them. Islands never wait for each other.
 
-**One-time setup (both machines):** pull the latest commit, install cambc 2.2.2 (Setup above), and check that `python tools/harness.py main-v11 main-v10` prints **20/34** (+57.6 margin). Any other result means a version mismatch, and the two machines' results won't be comparable. The map variants (`maps_var/`) are committed, so node isn't needed. Plain Python 3.10+ is enough (standard library only).
+**One-time setup (both machines):** pull the latest commit, install cambc 2.2.4 (Setup above), and check that `python tools/harness.py main-v11 main-v10` prints **20/34** (+57.6 margin). Any other result means a version mismatch, and the two machines' results won't be comparable. The map variants (`maps_var/`) are committed, so node isn't needed. Plain Python 3.10+ is enough (standard library only).
 
 ### 1. Search (about 1 h per 15 generations on 8 cores)
 | | Mac (this session's machine) | Windows laptop |

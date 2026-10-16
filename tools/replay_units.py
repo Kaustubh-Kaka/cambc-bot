@@ -47,11 +47,12 @@ def decode_units(files: list[Path], jobs: int, force: bool = False) -> dict[Path
     """Decoded unit state per replay, cached; missing ones are decoded in parallel node processes."""
     todo = [f for f in files if force or not cache_path(f).exists()]
     if todo:
-        wasm = str(replay_stats.engine_wasm())
-        chunks = [todo[i::jobs] for i in range(min(jobs, len(todo)))]
+        # One engine per replay format (replay_stats.wasm_for); chunks never mix formats.
+        chunks = [(w, fs[i::jobs]) for w, fs in replay_stats.group_by_engine(todo).items() for i in range(min(jobs, len(fs)))]
 
-        def run(chunk: list[Path]) -> None:
-            args = ["node", str(replay_stats.DECODER), wasm, "--units"] + [str(replay_stats.inner_replay(f)) for f in chunk]
+        def run(job: tuple[Path, list[Path]]) -> None:
+            wasm, chunk = job
+            args = ["node", str(replay_stats.DECODER), str(wasm), "--units"] + [str(replay_stats.inner_replay(f)) for f in chunk]
             out = subprocess.run(args, capture_output=True, text=True, check=True).stdout
             for f, ln in zip(chunk, [ln for ln in out.splitlines() if ln.strip()]):
                 p = cache_path(f)

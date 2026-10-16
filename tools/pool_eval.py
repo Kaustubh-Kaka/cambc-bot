@@ -4,7 +4,8 @@
 Single (map, side) games are deterministic but chaotic: any code change reshuffles a few results,
 so one match against one opponent is too noisy to judge small changes.
 
-  python3 tools/pool_eval.py <cand> <incumbent> --paired     # pool v3, 11 opponents x 17 maps x 2 sides = 374 games/bot
+  python3 tools/pool_eval.py <cand> <incumbent> --paired     # pool v4 (default), 9 opponents x 17 maps x 2 sides = 306 games/bot
+  python3 tools/pool_eval.py <cand> <incumbent> --paired --set v3   # the saturated v3 pool (374 games): regression guard
   python3 tools/pool_eval.py main-bot --pool main-v10 opp-rep-ward
 
 v3 (2026-10-15 night): frozen baselines main-v6..v8, opp-locker (places altar locks, as platform opponents
@@ -85,8 +86,8 @@ def read_game(d: Path, side: int) -> dict | None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("bots", nargs="+")
-    ap.add_argument("--set", choices=sorted(POOLS) + ["ladder"], default="v3",
-                    help="named pool (default v1, the original 14; v3 is the current standard; ladder grows itself)")
+    ap.add_argument("--set", choices=sorted(POOLS) + ["ladder"], default="v4",
+                    help="named pool (default v4; v3 = the saturated 11-opponent pool, a regression guard; ladder grows itself)")
     ap.add_argument("--pool", nargs="*", default=None, help="explicit opponent list (overrides --set)")
     ap.add_argument("--jobs", type=int, default=8)
     ap.add_argument("--no-build", action="store_true")

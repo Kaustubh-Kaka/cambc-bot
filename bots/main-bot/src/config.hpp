@@ -102,11 +102,8 @@ struct Params {
     float safety_frac = 0.30f;       // HP fraction that must remain after a simulated clear
     float retreat_frac = 0.20f;      // mid-fight: pull out when HP falls below this
     float recall_frac = 0.45f;       // with no safe target, recall below this HP fraction
-    float recall_safe = 0.0f;        // > 0: recall threshold while no enemy was seen for safe_rounds (v14 recalled after almost every clear)
     float heal_frac = 0.90f;         // stay on spawn until healed to this fraction
     int bag_cap = 40;                // bank gems once carrying this many
-    int buddy = 0;                   // 1: Cassi follows Issac's target; 2: also pair the other champions (follower adopts leader's target)
-    int prio_mode = 0;               // set_priority: 1 bag size first, 2 enemy-near then bag, 3 enemy-near lowest HP first
     int bag_cap_safe = 0;            // > 0: bank threshold while no enemy seen for safe_rounds (platform winners bank ~2x bigger bags)
     int safe_rounds = 30;
     int bag_threat = 0;              // > 0: bank now when an enemy is in sight (threat_radius + 3) and we carry this many
@@ -137,32 +134,9 @@ struct Params {
     int ward_every = 2;              // ...re-placed every this many turns
     // Camp-group state (2026-10-17, off by default).
     int state_peek = 0;              // 1: read a group's state as soon as one spawn tile is in view (drop respawning targets early)
-    // Trip quality (TODO 1, 2026-10-17; all off by default).
-    float altar_weight = 0.0f;       // target cost += this x the group's path distance to the nearest altar's tribute range (plan dalt)
-    float contest_slope = 0.0f;      // > 0: sliding contest penalty, full at depth (da - de) / (da + de) = 1 / slope (replaces the binary test)
+    // Re-score the target while walking (on since v13: retarget_gain 1.5).
     float retarget_gain = 0.0f;      // > 0: while walking, re-score every retarget_every rounds; switch if the best beats the target by this factor
     int retarget_every = 5;
-    // Soft clustering (TODO 2): groups near a teammate's claimed group score x (1 + cluster_bonus).
-    float cluster_bonus = 0.0f;
-    int cluster_radius = 8;          // anchor-to-anchor Chebyshev distance
-    // Soft roles (TODO 3): melee champions lead (fight and take contested groups), ranged ones farm.
-    int roles = 0;                   // 1: apply the multipliers below per champion at init
-    float lead_fight_mul = 0.8f;     // leader: fight_ratio x this (lower = engages more readily)
-    float farm_fight_mul = 1.25f;    // farmer: fight_ratio x this
-    float lead_contest_mul = 0.5f;   // leader: contest_penalty x this
-    float farm_contest_mul = 1.5f;   // farmer: contest_penalty x this (capped at 0.95)
-    int farm_hunt = 0;               // 0: farmers never hunt carriers
-    // Squads (2026-10-17): leaders (strongest melee) pick targets; members farm within squad_radius of their
-    // leader's claimed group, join it when nothing else is in reach, and drop targets outside the zone.
-    int squad = 0;                   // 1: on
-    int squad_size = 3;              // bodies per squad: 3-4 bodies -> 1 squad, 5-6 -> 2
-    int squad_radius = 7;            // member targets: anchor within this of the leader's group anchor
-    int squad_join = 0;              // 1: the leader's group is always joinable (stacks the squad on one group: v12 smoke -12 wins)
-    float fight_local = 0.0f;        // > 0: fight while our local strength (hp x dmg within threat_radius) >= this x theirs, else leave
-    float stand_ratio = 0.0f;        // > 0: fight back instead of disengaging/fleeing while our local strength >= this x theirs
-                                     // (scrims: 52 of 123 deaths to a single enemy, 46 while running from dashers)
-    int skip_behind = 0;             // 1: skip groups whose path runs past a teammate's claimed group (rows: lanes blocked by live camps)
-    int tribute_guard = 0;           // 1: no tribute longer than one tick with a stun-capable enemy within 5 (walk home instead)
     // Shared empty group: shared-memory bytes 6-7 = (group + 1) << 9 | (respawn end round / 8); 0 = none.
     // (bytes 0..5 are per-champion claims; Cassi & Issac make six bodies)
     int share_empty = 0;             // 1: broadcast the latest respawning group we saw; teammates skip it

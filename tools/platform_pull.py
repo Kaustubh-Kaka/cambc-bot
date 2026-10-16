@@ -3,8 +3,14 @@
 
   python3 tools/platform_pull.py pull [--no-bundles] [--losses-first] [--max N]   # our finished games, newest first
   python3 tools/platform_pull.py pull --top 10 --max 60    # also the 10 best ladder teams' recent games
-  python3 tools/platform_pull.py import                 # every zip dropped in replays/inbox/ (website downloads), offline
-  python3 tools/platform_pull.py import a.zip b.zip      # or explicit match-group / game zips
+  python3 tools/platform_pull.py import                 # everything dropped in replays/inbox/ (website downloads), offline
+  python3 tools/platform_pull.py import a.zip b.repl26a  # or explicit files
+    accepted: match-group zips (nested NN-<id>.zip), game zips (any name with the match uuid), lone replays (.repl26a),
+    lone summaries (.json / .json.gz), .camstat (the website's binary statistics: converted through
+    `cambc matches summary <id> --json`, one request each). Games already stored are skipped. Without a list row the
+    meta is built from the replay (winner, drafts, map file embedded at byte 14) and our stdout (side, map id, ver);
+    without our stdout the side comes from the drafts (OUR_PICKS) and ver is "?". Opponent names stay "?" until a
+    `pull` (or a scrim record, replays/scrims-<date>.json) fills them in.
   python3 tools/platform_pull.py report [--since 2026-10-16] [--ver 11] [--kind ranked] [--by map|opp|ver]
   python3 tools/platform_pull.py report --team <id|name> --meta   # any team's decks/builds (e.g. ladder leaders)
 
@@ -12,7 +18,7 @@ Store (one homogeneous layout for every platform game, whatever its source): rep
   meta.json        the `matches list` row (map, kind, createdAt, teams with side/name/teamId/result/draftPicks,
                    groupId) plus normalised fields: ver (our bot version: "11", "10", .., "<9" = v3-v8 without
                    a ver= line, "?" = no stdout), side ("a"/"b" = ours, null if we did not play), source
-                   (pull / manual / legacy)
+                   (pull / manual / legacy / scrim)
   replay.repl26a   the engine replay (download or manual zip)
   team-<side>.stdout / .fuel   our telemetry and fuel log (only when we played; ver= on the mapid line, v9+)
   summary.json.gz  `matches summary --json`: both teams' full statistics (stats_events.py reads it)
@@ -133,7 +139,7 @@ def unpack(zip_path: Path, d: Path) -> None:
                 (d / Path(n).name).write_bytes(z.read(n))
 
 
-OUR_PICKS = ("tavi", "stellar", "ryth", "prism", "varg")  # main-v12/v13 deck (rows: cassi_and_issac stellar varg tavi)
+OUR_PICKS = ("tavi", "stellar", "ryth", "prism", "varg")  # main-v12..v14 deck (rows: C&I stellar varg tavi; v14 3-champion maps: C&I stellar ryth)
 
 
 def map_of(d: Path, summary: dict | None) -> str:

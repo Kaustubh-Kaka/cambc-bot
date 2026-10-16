@@ -2,7 +2,7 @@
 """Paired comparison of two bots on held-out map variants (maps_var/<map>/<map>-vNN.map26a, never used for
 training when NN >= 15: map_tune trains on v00.. and validates on the next few) against a set of opponents.
 
-  python3 tools/heldout.py dev-v11-c2 main-v10 [--variants 15-19] [--opps opp-rep-ward ..] [--shard 0/2]
+  python3 tools/heldout.py dev-x main-v14 [--variants 15-19] [--opps opp-rep2-ward ..] [--shard 0/2]
 """
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ def main() -> None:
     ap.add_argument("cand")
     ap.add_argument("base")
     ap.add_argument("--variants", default="15-19")
-    ap.add_argument("--opps", nargs="*", default=["opp-rep-ward", "opp-rep-tank", "main-v8", "opp-meta4"])
+    ap.add_argument("--opps", nargs="*", default=["opp-rep2-ward", "opp-rep2-tank", "main-v12", "opp-meta4"])  # hardest of pool v4
     ap.add_argument("--maps", nargs="*", help="only these maps (default: all)")
     ap.add_argument("--originals", action="store_true", help="also play the original maps/<map>.map26a")
     ap.add_argument("--jobs", type=int, default=8)
