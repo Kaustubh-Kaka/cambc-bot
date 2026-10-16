@@ -17,52 +17,6 @@
 #include "mapcache.hpp"
 #include "plan.hpp"
 
-inline void log_map_features() {
-    auto& map = mapcache::get();
-    const auto& from_ally = map.spawn_field();
-    cambc::bitboard enemy_spawn = cambc::map::spawn_region(cambc::team::enemy);
-    cambc::bitboard walls_for_enemy = (cambc::map::walls() | cambc::map::holes() | cambc::map::altars()
-        | cambc::map::spawn_region(cambc::team::ally));
-    auto from_enemy = mapcache::Cache::field_to(walls_for_enemy, enemy_spawn);
-
-    // Spawn tiles and camp tiles are walls/roots in these fields: measure from the best neighbour.
-    auto near = [](const cambc::distance_field& f, cambc::vec2 t) {
-        int best = cambc::distance_field::unreachable;
-        for (int dy = -1; dy <= 1; ++dy)
-            for (int dx = -1; dx <= 1; ++dx) {
-                const cambc::vec2 p = t + cambc::vec2{dx, dy};
-                if (cambc::map::is_in_bounds(p)) best = std::min<int>(best, f.get(p));
-            }
-        return best;
-    };
-
-    int spawn_altar = cambc::distance_field::unreachable;
-    const auto& to_altar = map.altar_field();
-    for (auto p : map.ally_spawn.positions()) spawn_altar = std::min<int>(spawn_altar, to_altar.get(p));
-
-    tel::emit("mapfeat", "w", map.width, "h", map.height, "team", cambc::draft::team_size(),
-        "groups", int(map.groups.size()), "altars", int(map.altars.size()),
-        "holes", cambc::map::holes().count(), "bushes", cambc::map::bushes().count(),
-        "walls", cambc::map::walls().count(), "spawn_altar", spawn_altar);
-
-    for (const auto& g : map.groups) {
-        int wolf = 0, elk = 0, gem = 0, gold = 0, mono = 0;
-        for (const auto& c : g.handle) {
-            switch (c.kind()) {
-            case cambc::camp_type::wolf: ++wolf; break;
-            case cambc::camp_type::elk: ++elk; break;
-            case cambc::camp_type::gem_cluster: ++gem; break;
-            case cambc::camp_type::gold_cluster: ++gold; break;
-            case cambc::camp_type::monolith: ++mono; break;
-            }
-        }
-        int da = cambc::distance_field::unreachable, de = da;
-        for (auto t : g.tiles) { da = std::min(da, near(from_ally, t)); de = std::min(de, near(*from_enemy, t)); }
-        tel::emit("mapgroup", "id", g.id, "wolf", wolf, "elk", elk, "gem", gem, "gold", gold, "mono", mono,
-            "gems", g.gems, "goldv", g.gold, "resp", g.respawn, "da", da, "de", de);
-    }
-}
-
 // ---- Map plan (plan.hpp): computed here with the draft's spare fuel, read by every champion process.
 namespace plan_draft {
 inline plan::Plan P;
@@ -198,7 +152,7 @@ inline void submit() {
 }  // namespace plan_draft
 
 inline void play_draft() {
-    static bool first = true, logged = false, opened = false;
+    static bool first = true, opened = false;
     const auto mine = cambc::draft::current_draft(cambc::team::ally);
     // The pick this turn, decided before acting: draft memory can only be written before pick().
     auto choose = [&](const auto& deck) -> std::optional<cambc::champion_draft> {
@@ -236,9 +190,5 @@ inline void play_draft() {
         plan_draft::compute_static();
         tel::emit("planstatic", "groups", plan_draft::P.groups, "wards", int(plan_draft::P.wards.size()),
             "fuel_left", int(cambc::fuel_remaining()));
-    }
-    if (!logged) {
-        logged = true;  // set first: an exception must not retry this on later (100k) draft turns
-        log_map_features();
     }
 }

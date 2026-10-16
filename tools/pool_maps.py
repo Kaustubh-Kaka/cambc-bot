@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Per-map breakdown of finished pool_eval games: W/L, margin and deaths per (bot, opponent, map).
 
-  python3 tools/pool_maps.py main-v5 main-bot --opp opp-meta1 opp-meta2
+  python3 tools/pool_maps.py main-v11 main-bot --opp opp-rep-ward opp-rep-tank
 """
 from __future__ import annotations
 
@@ -19,8 +19,8 @@ ROOT = Path(__file__).resolve().parent.parent
 def load(bot: str, opp: str) -> dict[str, list[tuple[int, int, int]]]:
     out: dict[str, list[tuple[int, int, int]]] = {}
     for d in sorted((ROOT / "matches" / "pool" / bot).glob(f"{opp}-*-s[01]")):
-        f = d / "stats.json"
-        if not f.exists():
+        f = harness.find_stats(d)
+        if f is None:
             continue
         m, side = d.name[len(opp) + 1:].rsplit("-s", 1)
         us = int(side)

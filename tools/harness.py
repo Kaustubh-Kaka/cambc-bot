@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import collections
 import csv
+import gzip
 import json
 import os
 import subprocess
@@ -65,7 +66,8 @@ def load_stats(path: Path) -> dict:
     """A game's statistics in the original (cambc 2.1) schema. cambc 2.2 `--statistics --json` nests the
     outcome/round under `match`, names teams "teamA"/"teamB", writes counts as strings and moves per-champion
     numbers under `metrics`; convert so every tool reads one shape."""
-    s = json.loads(path.read_text())
+    data = path.read_bytes()
+    s = json.loads(gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data)
     if "match" not in s:
         return s
     side = {"teamA": 0, "teamB": 1}
@@ -82,6 +84,14 @@ def load_stats(path: Path) -> dict:
     return {"outcome": s["match"].get("outcome", ""), "round": s["match"].get("roundsStarted", 0),
             "teams": sorted(teams, key=lambda t: t["team"]), "champions": champs,
             "botFaults": [faults.get("teamA", 0), faults.get("teamB", 0)]}
+
+
+def find_stats(d: Path) -> Path | None:
+    """A game directory's statistics: stats.json.gz (written by play) or a plain stats.json (older runs)."""
+    for name in ("stats.json.gz", "stats.json"):
+        if (d / name).exists():
+            return d / name
+    return None
 
 
 def build(bot: str) -> None:
@@ -133,6 +143,7 @@ def play(game: Game, a: str, b: str, rounds: int | None, fuel: int | None, timeo
     game.outdir.mkdir(parents=True, exist_ok=True)
     stats_path = game.outdir / "stats.json"
     stats_path.unlink(missing_ok=True)  # never read a previous run's result from a reused directory
+    (game.outdir / "stats.json.gz").unlink(missing_ok=True)
     first, second = (a, b) if game.side == 0 else (b, a)
     cmd = [str(CAMBC), "run", first, second, "--map", game.map, "-o", str(game.outdir),
            "--statistics", str(stats_path), "--json", "--release"]
@@ -155,6 +166,10 @@ def play(game: Game, a: str, b: str, rounds: int | None, fuel: int | None, timeo
             game.outcome, game.ok, game.error = "unfinished", True, ""
         return game
 
+    # Keep the statistics gzipped (1.3 MB of JSON -> ~75 KB; matches/ reached 28 GB with plain files).
+    (game.outdir / "stats.json.gz").write_bytes(gzip.compress(stats_path.read_bytes(), 6))
+    stats_path.unlink()
+    stats_path = game.outdir / "stats.json.gz"
     s = load_stats(stats_path)
     us, them = game.side, 1 - game.side
     game.end_round = s.get("round", 0)

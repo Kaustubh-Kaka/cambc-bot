@@ -22,6 +22,9 @@ class Bot {
     // Current plan.
     int target = -1;                   // camp group id
     int engage_round = -1;             // first round we hit the current target
+    int buddy_slot = -1;             // partner's shared-memory slot (buddy mode)
+    bool buddy_follow = false;       // we adopt the partner's target
+    int prio_set = -1;               // last priority sent to the engine
     int last_enemy_round = -1000;    // last round we saw an enemy champion
     int recall_round = -10;          // last turn we started a recall, and our HP then
     float recall_hp = 0;
@@ -66,6 +69,7 @@ class Bot {
     bool bank_gems(bool force);
     bool fight_camp();
     void choose_target();
+    void set_turn_priority();
     void claim(int group);
     int claim_of_other(int group) const;   // 0 none, 1 solo claim, 2 help wanted
     float mitigation() const;

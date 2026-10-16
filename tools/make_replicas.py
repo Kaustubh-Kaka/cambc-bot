@@ -5,7 +5,8 @@ Each replica is a copy of a source bot (default bots/main-bot: v8 code with ever
 with its own deck, shard build and parameters, and without the per-map table. The archetypes come
 from tools/replay_units.py on the 60 platform matches (STRATEGY 7l); the evidence is in each spec.
 A fourth archetype (small-bag farmers: stellar+ryth+cassi&issac) was tried and dropped: main-v8 beat
-it 18/18, so it adds nothing to the pool.
+it 18/18, so it adds nothing to the pool. A big-bag Monster/Power farmer (BigHero6's deck/build/bags,
+2026-10-16) also lost 6/34 to v10: platform farmers' speed is in their logic, not their parameters.
 
   python3 tools/make_replicas.py                 # (re)generate all replicas
   python3 tools/make_replicas.py --only tank     # one of them
@@ -45,14 +46,6 @@ SPECS = {
         build=["jungle_shard_of_health", "monster_shard_of_strength", "power_shard_of_strength"],
         params=dict(bag_cap=60, bank_detour=6, place_locks=1, hunt_bag=10, hunt_radius=8, hunt_hp=0.4,
                     hunt_share=0.45, join_radius=6, join_ratio=0.8, fight_ratio=0.5, flee_frac=0.35)),
-    # cassi&issac+varg+stellar+ryth (BigHero6, 2026-10-16: beat v10 1056-462 on rows by round 412 with no
-    # fights): Monster -> Power on each champion's damage stat (Focus for Stellar/Cassi), ~96-gem tributes,
-    # first tribute ~r170, no locks, no hunting, 2x our gold. Needs v11+ code (stat_retarget).
-    "farm": dict(
-        src="bots/main-v11/src",
-        deck=["cassi_and_issac", "varg", "stellar", "ryth", "ren"],
-        build=["monster_shard_of_strength", "power_shard_of_strength", "jungle_shard_of_strength"],
-        params=dict(bag_cap=90, bank_detour=8, place_locks=0, hunt_bag=0, stat_retarget=1, endgame_bank=1)),
 }
 
 BUILD_RE = re.compile(r"(    // 9:.*?\n)(.*?)(\n\}\};)", re.S)
@@ -108,8 +101,7 @@ def main() -> None:
             print(f"opp-rep-{k:<6} {'+'.join(s['deck']):<36} {' > '.join(s['build'])}  {s['params']}")
         return
     for name in args.only or SPECS:
-        src = ROOT / SPECS[name].get("src", args.src)
-        print("wrote", generate(name, SPECS[name], src).relative_to(ROOT))
+        print("wrote", generate(name, SPECS[name], ROOT / args.src).relative_to(ROOT))
 
 
 if __name__ == "__main__":

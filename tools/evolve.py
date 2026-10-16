@@ -142,9 +142,9 @@ GBY = {g.name: g for g in GENES}
 DEFAULT = {g.name: g.default for g in GENES}
 BLOCKS = sorted({g.block for g in GENES})
 
-OPPONENTS = ["opp-meta4", "opp-meta3", "main-v8", "main-v7", "opp-meta2", "opp-hunter", "opp-locker", "main-v6"]
-VAL_OPPONENTS = ["main-v5", "main-v6", "main-v7", "main-v8", "opp-locker", "opp-hunter",
-                 "opp-meta1", "opp-meta2", "opp-meta3", "opp-meta4", "opp-k2", "d-tsr"]   # = pool v2
+OPPONENTS = ["opp-rep-ward", "opp-meta4", "main-v10", "opp-rep-tank", "opp-meta3", "opp-hunter", "opp-locker", "main-v8"]
+VAL_OPPONENTS = ["main-v6", "main-v7", "main-v8", "opp-locker", "opp-hunter", "opp-meta3", "opp-meta4", "opp-k2",
+                 "opp-rep-tank", "opp-rep-ward", "opp-rep-gank"]   # = pool v3
 
 
 def gkey(genome: dict) -> str:

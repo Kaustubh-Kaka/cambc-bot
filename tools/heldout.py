@@ -45,7 +45,7 @@ def main() -> None:
     def run(t):
         b, o, m, s = t
         g = harness.Game(str(m), s, 0, out / b / f"{o}-{m.stem}-s{s}")
-        if not (g.outdir / "stats.json").exists():
+        if harness.find_stats(g.outdir) is None:
             harness.play(g, b, o, None, None, 900, False)
         return t, pool_eval.read_game(g.outdir, s)
 

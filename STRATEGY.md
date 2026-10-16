@@ -187,20 +187,23 @@ Record the answers in `SUMMARY.md`. Several tactics depend on them.
 
 > **Current status (2026-10-16, night). Read this first.**
 > - **Platform bot: `main-v11` (platform version 7, submitted 2026-10-16 night).** Versions: 1 = v3, 2 = v5, 3 = v7, 4 = v8, 5 = v9, 6 = v10, 7 = v11.
-> - **`main-v11`** (7s) = v10 + abilities (7r) + draft map plan with ward spots and contest penalty + bush-recall fix + damage stat per champion (build 12, Focus for Stellar/Cassi) + safe-bag 70 + gold weight 0.1. `bots/main-bot` = main-v11.
+> - **`main-v11`** (7s) = v10 + abilities (7r) + draft map plan with ward spots and contest penalty + bush-recall fix + damage stat per champion (build 12, Focus for Stellar/Cassi) + safe-bag 70 + gold weight 0.1. `bots/main-bot` = the development line (main-v11 + `buddy`/`prio_mode`, both off; candidates via `tools/variant.py`).
 >   - vs main-v10 on engine 2.2.2: pool v3 **320 vs 299 (53/32, p = 0.03)**; held-out map variants 15–19 × 4 opponents **532 vs 472 (128/68, p < 0.001)**; head-to-head 20/34. No faults, no fuel exhaustion (v10's ambush round-2 fuel-out is gone).
 > - **Engine: cambc 2.2.2** (CLAUDE.md "Engine version"). Results before 2026-10-16 17:20 are from engine 2.1.6.
 > - **Map pool: 17 maps.** Pool v3 = 11 opponents × 17 maps × 2 sides = 374 games/bot.
 > - **Platform data (7s):** `tools/platform_pull.py` lists all our games (993 games = 199 matches by 2026-10-16 14:10; a match = 5 games) and pulls summaries (both teams' full stats). v10-era record 54%. Weakest maps: contest, rows, pilgrimage, ambush (≤ 18%), elkring 39%. Teams that beat us bank ~2× bigger bags, clear more camps incl. gold-only ones, buy emblems earlier and kill us more (`tools/platform_maps.py`).
 > - **Platform rules (user):** ranked matches are queued every 10 min; **unranked** matches can be requested up to 30 times per hour against any team (their current bot or the version from an earlier game; the version choice is website-only), on chosen maps (`cambc match-groups create`). The CLI is rate-limited per account (~1 request/min after a burst); the user can download games manually from each match page.
 >
-> **TODO, in order:**
-> 1. **Track v11 on the platform** (`platform_pull.py report --ver 11`), then unranked scrims (user approval) against the teams that beat us (No_thing_is_..., BigHero6, Unharmful, WOLVES, LLL, Civilian Conservation Corps) on rows, ambush, pilgrimage, contest, elkring, opponents pinned to their earlier version, to compare with v10's results.
-> 2. **Per-map search on v11 code** (mt4 was started on wip-abil and stopped after gen 1; restart with `--src bots/main-v11`, fresh tags, shard across machines). Add the damage-first builds (10–13) to `map_tune.BUILDS`; the map table's `build_variant` is overridden by v11's `build_force` 12, so per-map builds need `build_force = -1` in the table entries.
-> 3. **contest (1/15 on the platform):** we score 0 and die ~50 times; avoid fights there.
-> 4. **Fight losses** (elkring, collision: we die carrying 100+ gems): `bag_threat` (threat bank) was +8 (n.s.); look at per-death events once more summaries arrive.
-> 5. Replica opponents that farm like the platform winners (`opp-rep-farm` with their deck/build/bags still loses 6/34 to v10, so the difference is in their farming logic, not parameters).
-> 6. CLI items left: engine-version keys for search caches; README Windows notes.
+> - **v11 on the platform (7t):** 30 confirmed v11 games (user download, now in `replays/platform/`): 18–12 (60%; v10 54%). Rematch vs No_thing_is_... 3–2 (v10 1–4): ambush, interlock flipped; swirl, pilgrimage now close losses.
+> - **Team renamed to invisibleAgain (2026-10-17), probably a fresh team with a NEW team id.** `platform_pull.OUR_TEAM` still holds the old id (5fe68a94-…): look the new one up (`./cambc ladder --json` or `matches list` without --team) before pulling, and expect history to restart.
+>
+> **TODO, in order (user-approved 2026-10-17; 1–4 now, 5 runs unattended afterwards):**
+> 1. **Cut wasted trips** (7t: 66% of camp targets are abandoned after ~15 rounds of walking, mostly to enemy-side camps): stronger `contest_penalty` (0.6 / 0.9 vs 0.3); emit telemetry when a target is dropped silently (fight_camp resets `target` without `cleared` when the group is found empty and `engage_round < 0`); prefer near / recently-seen-alive groups.
+> 2. **Soft clustering** (strict pairs `buddy` 2 lost 65 games): score bonus for groups near teammates' claimed groups (shared-memory claims), so the team farms one area and is close when fights start; nobody is forced to follow.
+> 3. **Soft roles:** melee champions lead fights and hunt carriers; ranged casters farm and fight only with a melee ally near (role-scaled `fight_ratio`/hunting), with flexibility from HP, numbers and kill chances.
+> 4. **Cassi & Issac strategy:** the C&I deck on every map without a map table scored 324 vs v11's 320; build around it (Issac leads, Cassi stays behind him, both inside the team cluster), then a per-map search for that deck.
+> 5. **Per-map search** (mt5a/mt5b paused after gen 2: `--resume`) on the winning code, then assemble v12 (beat main-v11 on pool v3 --paired + `heldout.py`), submit with approval, then scrims (approval).
+> 6. Later: `cancel_recall`/`cancel_submit` (abort a tribute when an enemy arrives), engine-version keys for search caches, README Windows notes.
 
 | Milestone | Deliverable | Exit criterion |
 |---|---|---|
@@ -687,6 +690,18 @@ What M1 added:
    - **Feature A/B on dev-v11** (= wip-pre + ward_mode 2 + contest 0.3 + recall fix; 293/374, vs wip-abil 299, neutral on 2.2.2): b12 312 (37/18, p = 0.014), safe-bag 70 309 (p = 0.06), safe-bag 40 308, retarget only 308, gold 0.1 303 (fewer deaths), threat bank 20 301, gold 0.5/0.25 301/297.
    - **Combinations:** b12 + safe 70: 301; **+ gold 0.1: 320 (44/17, p = 0.001)** = main-v11; + threat bank: 312; with safe 40: 316.
    - **main-v11 validation** (see status block): beats main-v10 on pool v3 (p = 0.03) and on held-out variants (p < 0.001).
+7t. **v11 on the platform, team shape, turn order, pairing (2026-10-16/17):**
+   - main-v11 submitted as platform version 7. Its first 30 games (all `ver=11` in our stdout): 18–12.
+   - **Rematch vs No_thing_is_...:** pilgrimage v10 → v11: first tribute r211 → r79, gems/tribute 33 → 69, gold 1575 → 3625 (opponent 3940); lost 824–1006 instead of 460–1020. Swirl 812–1020, even gold, their first emblem r58 vs our r128.
+   - **contest correction:** v11 already targets only gold camps there (the 200-gem centre never passes the clear estimate), so `scarce_gold_weight` (bots/dev-v12) changed nothing (0 discordant games); dropped. contest is decided by fights (v11 mirror: 47 vs 16 deaths).
+   - **`tools/team_shape.py`** (replays): cohesion (ally within 4) us 0.27–0.28 vs them 0.47–0.48 in losses and wins; group size 1.4 vs 1.8; enemy-half time 17–19% vs 10–14%, of it idle (no gem/gold/kill gain in 15 rounds, no enemy near) 9–10% vs 4–6% (swirl ~30%, rows loss 21%, ambush 12–15%). Idle time is mostly under a `goal` (walking to a camp).
+   - **Goal outcomes (our stdout):** 788 targets cleared vs 1529 abandoned (goal→goal 405, bank 315, recall 305, disengage 269, stuck 132, death 83); median ~15 rounds walked before switching.
+   - **Roles (summaries, v10 losses):** opponents' Ren/Vendetta 8–12k champion damage and 4–8 kills a game; their Stellar 0 champion damage (pure farmer). On v11 the split is less pronounced.
+   - **API doc update (BotAPICpp.md, user):** no new API, a fuller reference of SDK 2.2.2; GameRules.md unchanged. Unused so far: `set_priority` (higher acts first within a team, from the next round), `cancel_recall`/`cancel_submit`, camp `is_asleep`/`is_awake`.
+   - **bots/dev-v13** (= main-v11 + `buddy`, `prio_mode`), pool v3 vs base 320: `prio_mode` 3 (lowest-HP champion near an enemy acts first) 323, 2 318, 1 310; `buddy` 1 (Cassi follows Issac) 318; `buddy` 2 (all pairs follow) **255**. Forced C&I deck (cassi_and_issac stellar varg tavi ryth, no map table) **324**, + buddy 1 309, + buddy 2 254.
+   - `tools/heldout.py` got `--maps` and `--originals`. map_tune now searches `build_force` (builds 12, 8, 4, 13, 10, 7), `bag_cap_safe`, `gold_weight`, and trains against main-v10 (mt5a/b on main-v11, paused after gen 2).
+7u. **Cleanup (2026-10-17):** removed main-v1..v5, main-dev, the pool v1/v2-only opponents, wip-abil/wip-pre, the draft-model tools (roster_*, round2_decks, fit_draft, draft_ml, draft_lomo, matches/roster) and the legacy platform tools (platform_games, deaths); dead bot code (`champ::simulate`, draft `log_map_features`) removed from main-bot (34-game check vs main-v11: identical games). `harness.play` stores `stats.json.gz` (1.3 MB → 75 KB; matches/ had grown to 28 GB) and readers use `harness.find_stats`. pool_eval defaults to v3; evolve's opponents now come from pool v3. `tools/variant.py` makes candidates.
+7v. **One replay store (2026-10-17):** every platform game (pulled, website downloads, the v10 match groups, the legacy v3/v5 downloads) is now `replays/platform/<matchId>/` with meta.json (list row + `ver` from our stdout or the legacy classification, `side`, `source`), replay, our stdout/fuel, summary.json.gz and the units.json cache: 1073 games (118 replays, 147 summaries; ver 3: 40, 5: 20, 10: 28 logged, 11: 30). Raw zips moved to `replays/archive/`; `replays/real/` (older log entries refer to it) is gone. `platform_pull.py import` takes website zips; our team is recognised by id or name (`OUR_IDS`, `OUR_NAMES`).
 8. **A stronger co-op protocol:** one rendezvous group per team (the lowest help-claimed id), with joiners committed until it is cleared. This is needed for rows-like maps.
 9. **Calibrate the estimator:** compare `cleared` telemetry (`hp_lost` vs `pred`) and fit `sim_dmg_fudge` per camp type.
 10. **Opponent pool:** partly done. `opp-locker` and `opp-hunter` exist, and every frozen `main-vN` is kept. Meta-deck bots `opp-meta1` and `opp-meta2` now exist (7g) but are not yet in `POOL`.

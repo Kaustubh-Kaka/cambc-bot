@@ -1,41 +1,30 @@
 #!/usr/bin/env python3
-"""Evaluate bots against a fixed, diverse opponent pool (all 9 maps x both sides per opponent).
+"""Evaluate bots against a fixed, diverse opponent pool (every map x both sides per opponent).
 
 Single (map, side) games are deterministic but chaotic: any code change reshuffles a few results,
-so one 18-game match against one opponent is too noisy to judge small changes. The pool gives
-252 games per bot.
+so one match against one opponent is too noisy to judge small changes.
 
-  python3 tools/pool_eval.py main-bot dev-j6 dev-dC        # compare bots on the same pool
-  python3 tools/pool_eval.py main-bot --pool main-v3 d-tsr
+  python3 tools/pool_eval.py <cand> <incumbent> --paired     # pool v3, 11 opponents x 17 maps x 2 sides = 374 games/bot
+  python3 tools/pool_eval.py main-bot --pool main-v10 opp-rep-ward
 
-Pool: frozen baselines, sparring decks, ES-era param variants (opp-c*), v3 code with other decks (opp-k*),
-opp-locker (places altar locks, as platform opponents do) and opp-hunter (chases champions).
-Only main-v4, opp-locker and opp-hunter can break altar locks; the v3-code opponents can't, so
-bots that place locks (main-v5+) score high against them. Read those three columns separately.
-
-Pool sets (--set): v1 = the original 14 (comparable with older scores), v2 = the harder pool from
-2026-10-15 (main-v5..v8, locker, hunter, the four meta-deck bots, opp-k2, d-tsr; main-v8 scored 308/324
-against v1+meta, so v1 no longer separates good bots).
-
-v3 (2026-10-15 night) = v2 without its saturated opponents (main-v5, opp-meta1/2: v5 code; d-tsr) plus
-the replica opponents from platform archetypes (tools/make_replicas.py: opp-rep-tank, -ward, -gank;
-main-v8 beat tank 11/18 and ward 10/18, the hardest opponents we have). 11 opponents, 198 games.
+v3 (2026-10-15 night): frozen baselines main-v6..v8, opp-locker (places altar locks, as platform opponents
+do), opp-hunter (chases champions), opp-meta3/4 (v8 code with platform meta decks), opp-k2 (v3 code, other
+deck) and the replicas of platform archetypes (tools/make_replicas.py: opp-rep-tank, -ward, -gank).
+The retired sets v1/v2 and their opponents (main-v1..v5, d-tsr/d-tsv, opp-c*, opp-k1/k3, opp-meta1/2) were
+removed on 2026-10-17; they are in git history.
 
 ladder = a pool that hardens by itself: a fixed core (locker, hunter, meta3/4, k2, the replicas) plus the
-3 newest frozen bots/main-vN found on disk. Freezing main-v9 moves it in and main-v6 out. Scores are only
-comparable between runs with the same composition (printed as the pool line); for a decision, run the
-candidate and the incumbent together and read --paired.
+3 newest frozen bots/main-vN found on disk. Scores are only comparable between runs with the same
+composition (printed as the pool line); for a decision, run the candidate and the incumbent together and
+read --paired.
 
 --paired (exactly 2 bots): game-by-game comparison on the same (opponent, map, side) with a two-sided
-sign test on the games where exactly one of them won. Opponents every bot beats 18/18 are flagged as
-saturated (they no longer separate bots; drop them from the next pool version).
+sign test on the games where exactly one of them won. Opponents every bot beats in every game are flagged
+as saturated (they no longer separate bots; drop them from the next pool version).
 
-Sharding (split across machines): every machine runs the same command with --shard i/n; each plays
-every n-th game into matches/pool/<bot>/. Copy those directories to one machine, then --report prints
-the table from the stats.json files without playing.
-  python3 tools/pool_eval.py main-bot --set v2 --shard 0/2     # machine A
-  python3 tools/pool_eval.py main-bot --set v2 --shard 1/2     # machine B
-  python3 tools/pool_eval.py main-bot --set v2 --report        # after copying matches/pool/main-bot
+Games always replay; matches/pool/<bot>/ keeps their stats (gzipped) only for --report and pool_maps.py.
+Sharding (split across machines): every machine runs the same command with --shard i/n; copy the
+matches/pool/<bot>/ directories to one machine, then --report prints the table without playing.
 """
 from __future__ import annotations
 
@@ -52,12 +41,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import harness  # noqa: E402
 
 ROOT = harness.ROOT
-POOL = ["main-v1", "main-v2", "main-v3", "main-v4", "d-tsr", "d-tsv",
-        "opp-c0", "opp-c3", "opp-c7", "opp-k1", "opp-k2", "opp-k3", "opp-locker", "opp-hunter"]
 POOLS = {
-    "v1": POOL,
-    "v2": ["main-v5", "main-v6", "main-v7", "main-v8", "opp-locker", "opp-hunter",
-           "opp-meta1", "opp-meta2", "opp-meta3", "opp-meta4", "opp-k2", "d-tsr"],
     "v3": ["main-v6", "main-v7", "main-v8", "opp-locker", "opp-hunter", "opp-meta3", "opp-meta4", "opp-k2",
            "opp-rep-tank", "opp-rep-ward", "opp-rep-gank"],
 }
@@ -82,9 +66,9 @@ def sign_test(a: int, b: int) -> float:
 
 
 def read_game(d: Path, side: int) -> dict | None:
-    """Result of one finished game directory (stats.json), from our side's view."""
-    f = d / "stats.json"
-    if not f.exists():
+    """Result of one finished game directory (stats.json[.gz]), from our side's view."""
+    f = harness.find_stats(d)
+    if f is None:
         return None
     st = harness.load_stats(f)
     teams = {t["team"]: t for t in st["teams"]}
@@ -96,7 +80,7 @@ def read_game(d: Path, side: int) -> dict | None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("bots", nargs="+")
-    ap.add_argument("--set", choices=sorted(POOLS) + ["ladder"], default="v1",
+    ap.add_argument("--set", choices=sorted(POOLS) + ["ladder"], default="v3",
                     help="named pool (default v1, the original 14; v3 is the current standard; ladder grows itself)")
     ap.add_argument("--pool", nargs="*", default=None, help="explicit opponent list (overrides --set)")
     ap.add_argument("--jobs", type=int, default=8)

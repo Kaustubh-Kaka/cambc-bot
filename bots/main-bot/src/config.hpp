@@ -102,6 +102,8 @@ struct Params {
     float recall_frac = 0.45f;       // with no safe target, recall below this HP fraction
     float heal_frac = 0.90f;         // stay on spawn until healed to this fraction
     int bag_cap = 40;                // bank gems once carrying this many
+    int buddy = 0;                   // 1: Cassi follows Issac's target; 2: also pair the other champions (follower adopts leader's target)
+    int prio_mode = 0;               // set_priority: 1 bag size first, 2 enemy-near then bag, 3 enemy-near lowest HP first
     int bag_cap_safe = 0;            // > 0: bank threshold while no enemy seen for safe_rounds (platform winners bank ~2x bigger bags)
     int safe_rounds = 30;
     int bag_threat = 0;              // > 0: bank now when an enemy is in sight (threat_radius + 3) and we carry this many

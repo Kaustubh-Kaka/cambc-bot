@@ -1,5 +1,5 @@
 #pragma once
-// Champion kit (read from the API, not hardcoded) and a turn-by-turn camp-clear simulator.
+// Champion kit (read from the API, not hardcoded) and a closed-form camp-clear estimate.
 // Sim rules verified in-engine (SUMMARY §12): first hit is free, a stunned camp skips its
 // attack, stationary champions can basic attack AND cast in the same turn, one cast per turn.
 #include <cambc.h>
@@ -76,81 +76,7 @@ inline void order(std::vector<Monster>& ms) {
     });
 }
 
-// Simulate a solo clear starting now. cooldowns: live per-slot cooldowns. mitigation: damage multiplier.
-inline SimResult simulate(std::vector<Monster> ms, float str, float focus, std::array<int, 2> cd,
-                          float mitigation, bool already_awake, int cap = 120) {
-    const Kit& k = kit();
-    order(ms);
-    SimResult r;
-    float shield = 0;
-    int shield_left = 0;
-    std::vector<char> stunned(ms.size(), 0);
-    auto alive = [&] { int n = 0; for (auto& m : ms) n += m.hp > 0; return n; };
-
-    for (int t = 1; t <= cap; ++t) {
-        // Camp phase (round start), skipped on the opening turn unless the camp is already awake.
-        if (t > 1 || already_awake) {
-            for (std::size_t i = 0; i < ms.size(); ++i) {
-                if (ms[i].hp <= 0) continue;
-                if (stunned[i]) { stunned[i] = 0; continue; }
-                float d = ms[i].str * mitigation;
-                const float absorbed = std::min(shield, d);
-                shield -= absorbed;
-                r.damage += d - absorbed;
-            }
-        }
-        if (shield_left > 0 && --shield_left == 0) shield = 0;
-
-        // Our turn: current target is the first alive monster in kill order.
-        auto target = std::find_if(ms.begin(), ms.end(), [](const Monster& m) { return m.hp > 0; });
-        if (target == ms.end()) { r.turns = t - 1; r.finished = true; return r; }
-        const std::size_t ti = std::size_t(target - ms.begin());
-        auto hit = [&](float dmg) {
-            target->hp -= dmg;
-            if (k.splash && dmg == str)  // splash a second monster on basic attacks
-                for (auto& m : ms) if (&m != &*target && m.hp > 0) { m.hp -= str; break; }
-        };
-        hit(str);  // basic attack
-
-        // One cast: pick the most valuable ready slot.
-        int best = -1;
-        float best_v = 0;
-        for (int s = 0; s < k.n_slots; ++s) {
-            if (cd[s] > 0) continue;
-            const auto& sl = k.slots[s];
-            float v = 0;
-            switch (sl.kind) {
-            case cambc::ability_kind::damage: v = sl.modifier * focus; break;
-            case cambc::ability_kind::cc: v = sl.modifier * focus + target->str * 1.5f; break;
-            case cambc::ability_kind::aoe_damage: v = sl.modifier * focus * std::min(alive(), 3); break;
-            case cambc::ability_kind::attack_reset: v = str; break;
-            case cambc::ability_kind::shield: v = (alive() && target->str > 0) ? sl.modifier * focus * 0.8f : 0; break;
-            default: break;
-            }
-            if (v > best_v) { best_v = v; best = s; }
-        }
-        if (best >= 0) {
-            const auto& sl = k.slots[best];
-            switch (sl.kind) {
-            case cambc::ability_kind::damage: target->hp -= sl.modifier * focus; break;
-            case cambc::ability_kind::cc: target->hp -= sl.modifier * focus; stunned[ti] = 1; break;
-            case cambc::ability_kind::aoe_damage:
-                for (auto& m : ms) if (m.hp > 0) m.hp -= sl.modifier * focus;
-                break;
-            case cambc::ability_kind::attack_reset: hit(str); break;
-            case cambc::ability_kind::shield: shield = sl.modifier * focus; shield_left = 5; break;
-            default: break;
-            }
-            cd[best] = 8 + 1;  // decremented below at turn end
-        }
-        for (auto& c : cd) if (c > 0) --c;
-        if (!alive()) { r.turns = t; r.finished = true; return r; }
-    }
-    r.turns = cap;
-    return r;
-}
-
-// Closed-form clear estimate, O(monsters): ~50x cheaper than simulate(). Kill order as in order().
+// Closed-form clear estimate, O(monsters) (a turn-by-turn simulator cost ~15k fuel; removed 2026-10-17). Kill order as in order().
 // Monster i (cumulative HP H_i) dies at T_i = ceil(H_i / dpt); it hits us T_i - 1 times (first hit free).
 // Each stun slot cancels one hit of the strongest live monster per 9-turn cycle; shields absorb per cycle.
 // pack: weight of the 2nd+ damaging monster. Telemetry shows packs hurt about half as much as the

@@ -14,6 +14,6 @@ tail -1 matches/pull1.out 2>/dev/null
 if pgrep -f pool_eval.py >/dev/null; then
     echo "== pool_eval running: games finished per bot (of 374)"
     for b in $(ps -eo args | grep -v "^/bin/.*sh " | grep " tools/pool_eval.py" | grep -v grep | head -1 | sed 's/.*pool_eval.py //; s/ --.*//'); do
-        echo "  $b $(find matches/pool/$b -name stats.json -newer matches/pool 2>/dev/null | wc -l | tr -d ' ')"
+        echo "  $b $(find matches/pool/$b -name 'stats.json*' -newer matches/pool 2>/dev/null | wc -l | tr -d ' ')"
     done
 fi

@@ -273,6 +273,22 @@ void Bot::init() {
     const int mine = int(cambc::self().champion_name());
     my_slot = int(std::find(types.begin(), types.end(), mine) - types.begin());
     if (my_slot >= int(cambc::constants::shared_memory_bytes)) my_slot = -1;
+    // Buddy pairs (slots are ranks of champion types; Cassi and Issac are adjacent types).
+    if (cfg::P.buddy && my_slot >= 0) {
+        const int cassi = int(cambc::champion_type::cassi), issac = int(cambc::champion_type::issac);
+        auto slot_of = [&](int t) { auto it = std::find(types.begin(), types.end(), t); return it == types.end() ? -1 : int(it - types.begin()); };
+        if (mine == cassi || mine == issac) {
+            buddy_slot = slot_of(mine == cassi ? issac : cassi);
+            buddy_follow = mine == cassi;
+        } else if (cfg::P.buddy >= 2) {
+            std::vector<int> rest;
+            for (int i = 0; i < int(types.size()); ++i) if (types[i] != cassi && types[i] != issac) rest.push_back(i);
+            const int k = int(std::find(rest.begin(), rest.end(), my_slot) - rest.begin());
+            const int pk = k ^ 1;
+            if (pk < int(rest.size())) { buddy_slot = rest[pk]; buddy_follow = (k & 1) == 1; }
+        }
+        if (buddy_slot >= int(cambc::constants::shared_memory_bytes)) buddy_slot = -1;
+    }
     (void)champ::kit();
 }
 
@@ -1065,6 +1081,17 @@ void Bot::act() {
     }
     last_pos = me.position();
 
+    // Buddy: follow the partner's claimed group while not mid-clear.
+    if (buddy_follow && buddy_slot >= 0 && engage_round < 0) {
+        const int g = (S().shm[buddy_slot] & 0x7f) - 1;
+        const int now = int(cambc::round_number());
+        if (g >= 0 && g < int(map.groups.size()) && g != target && now >= avoid_until[g] && now >= empty_until[g]) {
+            target = g;
+            coop = true;
+            tel::emit("buddy", "group", g, "slot", buddy_slot);
+        }
+    }
+
     for (int attempt = 0; attempt < 2; ++attempt) {
         mark("choose");
         if (target < 0) choose_target();
@@ -1084,6 +1111,27 @@ void Bot::act() {
     if (me.health() < me.max_health()) mapcache::step_along(map.spawn_field());
 }
 
+// Turn order within our team for the next round (higher acts first; GameRules "Who goes first").
+void Bot::set_turn_priority() {
+    auto& me = cambc::self();
+    if (!me.is_alive()) return;
+    int near = 1 << 20;
+    for (const auto& e : S().enemies)
+        if (e.is_visible() && e.is_alive()) near = std::min(near, dist(me.position(), e.position()));
+    const bool danger = near <= 6;
+    const int bag = std::min(int(me.gem_count()), 99);
+    int p = 0;
+    switch (cfg::P.prio_mode) {
+    case 1: p = bag; break;
+    case 2: p = (danger ? 100 : 0) + bag; break;
+    case 3: p = danger ? 1000 - int(100.0f * me.health() / std::max(1.0f, me.max_health())) : bag; break;
+    default: return;
+    }
+    if (p != prio_set) {
+        try { me.set_priority(p); prio_set = p; } catch (const cambc::error&) {}
+    }
+}
+
 void Bot::play_turn() {
     meter.begin();
     n_marks = 0;
@@ -1099,6 +1147,7 @@ void Bot::play_turn() {
     observe();
     if (fuel::can_spend(0)) act();
     record_snapshot();
+    if (cfg::P.prio_mode) set_turn_priority();
     mark("warm");
     mapcache::get().warm(45'000);  // a field costs up to ~12k; keep the turn well under budget
     mark("end");

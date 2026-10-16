@@ -16,10 +16,6 @@ __pycache__/
 .idea/
 
 # --- generated bots (rebuilt by tools/*.py) ---
-/bots/cand-*/
-/bots/rd-*/
-/bots/roster-*/
-/bots/lomo-*/
 /bots/dev-*/
 /bots/mt*-*/
 /bots/evo-*/
@@ -27,12 +23,8 @@ __pycache__/
 # --- match output: replays and per-game dirs are huge (~0.5 GB) ---
 /replays/
 /matches/*
-!/matches/roster/
 !/matches/es/
 # Keep datasets (slow to regenerate) and search summaries; drop replay dirs and logs.
-/matches/roster/*/games/
-/matches/roster/smoke/
-/matches/roster/check1/
 /matches/es/*/games/
 /matches/es/smoke/
 *.out

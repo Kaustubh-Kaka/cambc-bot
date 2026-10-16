@@ -5,7 +5,7 @@ tributes, deaths by cause, gem theft, fuel exhaustion, wards, buys and final bui
 engine's event log. Altar locks and positions still need tools/replay_units.py.
 
   python3 tools/stats_events.py matches/<tag>/<game>/stats.json [..]    # one block per game
-  python3 tools/stats_events.py replays/real/platform/<id>/summary.json.gz --json
+  python3 tools/stats_events.py replays/platform/<id>/summary.json.gz --json
 """
 from __future__ import annotations
 

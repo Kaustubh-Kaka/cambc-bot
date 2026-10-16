@@ -8,8 +8,8 @@ time in the enemy half, and each champion's item build in purchase order. The ag
 our side with the opponents' over all matches (platform downloads know our side from the
 team-a/team-b stdout name), split by result.
 
-  python3 tools/replay_units.py replays/real/extracted              # every match; caches units.json
-  python3 tools/replay_units.py replays/real/extracted --matches 055b90cb 1f2e  # id prefixes
+  python3 tools/replay_units.py replays/platform [--version v11]     # every platform game with a replay; caches units.json
+  python3 tools/replay_units.py replays/platform --matches 055b90cb 1f2e  # id prefixes
   python3 tools/replay_units.py matches/<tag>/*.zip --per-match      # local games (side a vs b)
   python3 tools/replay_units.py ... --json out.json                  # all metrics, machine-readable
 
@@ -29,7 +29,6 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import platform_pull  # noqa: E402
 import replay_stats  # noqa: E402
 
 ROOT = replay_stats.ROOT
@@ -217,7 +216,7 @@ def main() -> None:
     ap.add_argument("--deaths", action="store_true", help="with --per-match: list every death and tribute")
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 4)
     ap.add_argument("--force", action="store_true", help="re-decode cached replays")
-    ap.add_argument("--version", nargs="*", help="platform: only matches our bot version played (v3 v5 v7 v8)")
+    ap.add_argument("--version", nargs="*", help="platform: only matches our bot version played (v3 v5 v10 v11; meta.json ver)")
     ap.add_argument("--json", help="write all metrics to this file")
     args = ap.parse_args()
     files = collect(args.paths)
@@ -225,9 +224,6 @@ def main() -> None:
         files = [f for f in files if any((f.parent.name if f.name == "replay.repl26a" else f.stem).startswith(m)
                                          for m in args.matches)]
     decoded = decode_units(files, args.jobs, args.force)
-    summary = {}
-    if (s := next((f.parent.parent / "summary.json" for f in files if f.name == "replay.repl26a"), None)) and s.exists():
-        summary = {r["id"]: r for r in json.loads(s.read_text())}
     rows, out = [], {}
     for f, u in decoded.items():
         mid = f.parent.name if f.name == "replay.repl26a" else f.stem
@@ -236,10 +232,10 @@ def main() -> None:
             continue
         a = analyse(u)
         us = our_side(f)
-        meta = summary.get(mid[:8], {})
-        if (mj := f.parent / "meta.json").exists():  # tools/platform_pull.py layout
+        meta = {}
+        if (mj := f.parent / "meta.json").exists():  # replays/platform/<matchId>/ (tools/platform_pull.py)
             m = json.loads(mj.read_text())
-            meta = {"map": m["map"], "version": "v" + platform_pull.our_version(f.parent, us) if us else None}
+            meta = {"map": m["map"], "version": "v" + m.get("ver", "?") if us else None}
         if args.version and meta.get("version") not in args.version:
             continue
         out[mid] = {**a, "us": us, "map": meta.get("map"), "version": meta.get("version")}

@@ -6,7 +6,7 @@ The engine wasm ships inside the cambc binary's web assets; it is fetched once f
 `cambc mapeditor --no-browser` server and cached in .cache/ (gitignored). Validated 18/18 exact
 (round, gems, winner) against local stats.json.
 
-  python3 tools/replay_stats.py replays/real/extracted        # writes <match>/result.json for each
+  python3 tools/replay_stats.py replays/platform              # decode every platform replay
   python3 tools/replay_stats.py some/replay.repl26a --print   # just print
 """
 from __future__ import annotations

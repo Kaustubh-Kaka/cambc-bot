@@ -1,17 +1,25 @@
 #!/usr/bin/env python3
-"""Pull platform matches with the cambc >= 2.2 CLI (needs `./cambc login`) and report on them.
+"""Pull platform matches with the cambc >= 2.2 CLI (needs `./cambc login`), import manual downloads, report.
 
-  python3 tools/platform_pull.py pull                      # our new finished matches: meta + summary + bundle
-  python3 tools/platform_pull.py pull --top 10 --max 60    # also the 10 best ladder teams' recent matches
-  python3 tools/platform_pull.py report [--since 2026-10-16] [--ver 10] [--kind ranked] [--by map|opp|ver]
+  python3 tools/platform_pull.py pull [--no-bundles] [--losses-first] [--max N]   # our finished games, newest first
+  python3 tools/platform_pull.py pull --top 10 --max 60    # also the 10 best ladder teams' recent games
+  python3 tools/platform_pull.py import replays/downloads/*.zip   # match-group / game zips downloaded from the website
+  python3 tools/platform_pull.py report [--since 2026-10-16] [--ver 11] [--kind ranked] [--by map|opp|ver]
   python3 tools/platform_pull.py report --team <id|name> --meta   # any team's decks/builds (e.g. ladder leaders)
 
-Layout: replays/real/platform/<matchId>/ holds meta.json (the `matches list` row), summary.json.gz
-(`matches summary --json`: the full statistics of BOTH teams, same schema as local --statistics --json)
-and bundle.zip (`matches download`: replay, plus our stdout and .fuel when we played). Pulling is
-incremental (finished matches already on disk are skipped) and free, so each machine pulls its own copy
-(replays/ is gitignored). Our bot version comes from the `ver=N` field of the mapid telemetry line in
-our stdout (v9+).
+Store (one homogeneous layout for every platform game, whatever its source): replays/platform/<matchId>/
+  meta.json        the `matches list` row (map, kind, createdAt, teams with side/name/teamId/result/draftPicks,
+                   groupId) plus normalised fields: ver (our bot version: "11", "10", .., "<9" = v3-v8 without
+                   a ver= line, "?" = no stdout), side ("a"/"b" = ours, null if we did not play), source
+                   (pull / manual / legacy)
+  replay.repl26a   the engine replay (download or manual zip)
+  team-<side>.stdout / .fuel   our telemetry and fuel log (only when we played; ver= on the mapid line, v9+)
+  summary.json.gz  `matches summary --json`: both teams' full statistics (stats_events.py reads it)
+  units.json       decode cache of tools/replay_units.py
+Raw downloaded zips are moved to replays/archive/. Pulling is incremental (games on disk are skipped) and free,
+so each machine pulls its own copy (replays/ is gitignored). The CLI is rate-limited per account (a burst, then
+about 1 request/min across commands; one download at a time): the user can also download from the website and
+`import` the zips.
 """
 from __future__ import annotations
 
@@ -33,8 +41,37 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import harness  # noqa: E402
 import stats_events as se  # noqa: E402
 
-OUR_TEAM = "5fe68a94-2fa4-444c-89bd-edc008f65bee"  # weAreSoCooked
-DIR = harness.ROOT / "replays" / "real" / "platform"
+# Our team: renamed weAreSoCooked -> invisibleAgain on 2026-10-17, probably as a fresh team with a new id.
+# OUR_TEAM is used for platform queries; matches are recognised as ours by any id or name below.
+OUR_TEAM = "5fe68a94-2fa4-444c-89bd-edc008f65bee"
+OUR_IDS = {OUR_TEAM}
+OUR_NAMES = {"weAreSoCooked", "invisibleAgain"}
+DIR = harness.ROOT / "replays" / "platform"
+ARCHIVE = harness.ROOT / "replays" / "archive"
+VER = re.compile(rb"\|mapid\|[^\n]*?ver=(\d+)")
+
+
+def ours(team: dict) -> bool:
+    return team.get("teamId") in OUR_IDS or team.get("name") in OUR_NAMES
+
+
+def write_meta(m: dict, source: str) -> None:
+    """meta.json = the list row + ver/side/source (keeps an existing ver/source)."""
+    d = DIR / m["matchId"]
+    d.mkdir(parents=True, exist_ok=True)
+    old = json.loads((d / "meta.json").read_text()) if (d / "meta.json").exists() else {}
+    us = [t for t in m["teams"] if ours(t)]
+    m = {**m, "side": us[0]["side"] if us else None, "source": old.get("source", source)}
+    m["ver"] = old["ver"] if old.get("ver", "?") != "?" else stdout_version(d, m["side"])
+    (d / "meta.json").write_text(json.dumps(m))
+
+
+def stdout_version(d: Path, side: str | None) -> str:
+    so = d / f"team-{side}.stdout" if side else None
+    if not so or not so.exists():
+        return "?" if side else "-"
+    v = VER.search(so.read_bytes())
+    return v.group(1).decode() if v else "<9"
 
 
 def cli(*args: str, timeout: int = 120) -> str:
@@ -80,17 +117,55 @@ def fetch(m: dict, what: str) -> str:
             (d / "summary.json.gz").write_bytes(gzip.compress(Path(f"{tmp}/s.json").read_bytes(), 6))
         else:
             cli("matches", "download", m["matchId"], "-o", f"{tmp}/b.zip")
-            os.replace(f"{tmp}/b.zip", d / "bundle.zip")
-            unpack(d)
+            unpack(Path(f"{tmp}/b.zip"), d)
+            write_meta(m, "pull")  # the stdout now gives our version
     return m["matchId"]
 
 
-def unpack(d: Path) -> None:
-    """replay.repl26a (+ our team-x.stdout/.fuel) next to bundle.zip: the layout tools/replay_units.py reads."""
-    with zipfile.ZipFile(d / "bundle.zip") as z:
+def unpack(zip_path: Path, d: Path) -> None:
+    """A game zip (download or website) -> replay.repl26a + our team-x.stdout/.fuel in the match dir."""
+    with zipfile.ZipFile(zip_path) as z:
         for n in z.namelist():
             if n == "replay.repl26a" or n.endswith((".stdout", ".fuel")):
                 (d / Path(n).name).write_bytes(z.read(n))
+
+
+def import_zips(paths: list[str]) -> None:
+    """Website downloads: match-group zips (nested NN-<matchId>.zip games) or single game zips named by match id.
+    Games without a list row get one from a single `matches list` call; the zips move to replays/archive/."""
+    games = []
+    for p in map(Path, paths):
+        with zipfile.ZipFile(p) as z:
+            inner = [n for n in z.namelist() if n.endswith(".zip")]
+            if inner:
+                for n in inner:
+                    mid = Path(n).stem.split("-", 1)[1]
+                    d = DIR / mid
+                    d.mkdir(parents=True, exist_ok=True)
+                    with tempfile.TemporaryDirectory(dir=DIR) as tmp:
+                        (Path(tmp) / "g.zip").write_bytes(z.read(n))
+                        unpack(Path(tmp) / "g.zip", d)
+                    games.append(mid)
+            else:
+                mid = p.stem
+                (DIR / mid).mkdir(parents=True, exist_ok=True)
+                unpack(p, DIR / mid)
+                games.append(mid)
+    missing = [g for g in games if not (DIR / g / "meta.json").exists()]
+    if missing:
+        rows = {m["matchId"]: m for m in json.loads(cli("matches", "list", "--team", OUR_TEAM, "--limit", "100", "--json"))["matches"]}
+        for g in missing:
+            if g in rows:
+                write_meta(rows[g], "manual")
+            else:
+                print("  no list row (older than the newest 100 games?):", g)
+    for g in games:
+        if (DIR / g / "meta.json").exists():
+            write_meta(json.loads((DIR / g / "meta.json").read_text()), "manual")
+    (ARCHIVE / "downloads").mkdir(parents=True, exist_ok=True)
+    for p in map(Path, paths):
+        os.replace(p, ARCHIVE / "downloads" / p.name)
+    print(f"imported {len(games)} games -> {DIR}; zips -> {ARCHIVE / 'downloads'}")
 
 
 def pull(args) -> None:
@@ -108,15 +183,14 @@ def pull(args) -> None:
     # single download per account: HTTP 409), only ours unless --replays.
     todo = [m for m in rows.values() if not (DIR / m["matchId"] / "summary.json.gz").exists()]
     if args.losses_first:  # our lost games first (newest first within each group)
-        lost = lambda m: any(t["teamId"] == OUR_TEAM and t["result"] == "loss" for t in m["teams"])  # noqa: E731
+        lost = lambda m: any(ours(t) and t["result"] == "loss" for t in m["teams"])  # noqa: E731
         todo.sort(key=lambda m: not lost(m))
-    bund = [m for m in rows.values() if not (DIR / m["matchId"] / "bundle.zip").exists()
-            and (args.replays or OUR_TEAM in {x["teamId"] for x in m["teams"]})]
+    bund = [m for m in rows.values() if not (DIR / m["matchId"] / "replay.repl26a").exists()
+            and (args.replays or any(ours(x) for x in m["teams"]))]
     print(f"{len(rows)} finished matches from {len(teams)} team(s): {len(todo)} summaries, "
           f"{0 if args.no_bundles else len(bund)} bundles to fetch", flush=True)
     for m in rows.values():  # the list row alone has map, result, drafts and opponent
-        (DIR / m["matchId"]).mkdir(parents=True, exist_ok=True)
-        (DIR / m["matchId"] / "meta.json").write_text(json.dumps(m))
+        write_meta(m, "pull")
 
     def run(what: str, ms: list[dict]) -> None:
         done = 0
@@ -135,45 +209,32 @@ def pull(args) -> None:
     with ThreadPoolExecutor(2) as ex:
         list(ex.map(run, ("summary", "bundle"), (todo, [] if args.no_bundles else bund)))
 
-VER = re.compile(rb"\|mapid\|[^\n]*?ver=(\d+)")
-
-
-def our_version(d: Path, side: str) -> str:
-    try:
-        with zipfile.ZipFile(d / "bundle.zip") as z:
-            m = VER.search(z.read(f"team-{side}.stdout"))
-        return m.group(1).decode() if m else "<9"
-    except (FileNotFoundError, KeyError, zipfile.BadZipFile):
-        return "?"
-
-
 def fuel_out_turns(d: Path, side: str) -> int:
     """Turns of ours that hit the 100k cap (from team-x.fuel: 13-byte header, 8 budget records)."""
-    try:
-        with zipfile.ZipFile(d / "bundle.zip") as z:
-            raw = z.read(f"team-{side}.fuel")
-    except (FileNotFoundError, KeyError, zipfile.BadZipFile):
+    f = d / f"team-{side}.fuel"
+    if not f.exists():
         return -1
+    raw = f.read_bytes()
     used = [int.from_bytes(raw[i:i + 4], "little") for i in range(13, len(raw) - 7, 8)][8:]
     return sum(u >= 100000 for u in used)
 
 
-def load(team: str) -> list[dict]:
-    """One row per match of `team`. The list row (meta.json) gives map, result, opponent and drafts; us/them
-    stats profiles are None until summary.json.gz is pulled."""
+def load(team: str | None = None) -> list[dict]:
+    """One row per finished match of `team` (default: ours, by any known id/name). meta.json gives map, result,
+    opponent, drafts and our version; us/them stats profiles are None until summary.json.gz is pulled."""
     rows = []
     for d in sorted(DIR.glob("*/meta.json")):
         m = json.loads(d.read_text())
-        mine = [t for t in m["teams"] if team in (t["teamId"], t["name"])]
+        mine = [t for t in m["teams"] if (ours(t) if team in (None, OUR_TEAM) else team in (t.get("teamId"), t.get("name")))]
         if not mine or m["status"] != "finished":
             continue
         us = mine[0]
         them = [t for t in m["teams"] if t is not us][0]
-        r = {"id": m["matchId"], "date": m["createdAt"][:16], "kind": m["kind"], "map": m["map"],
+        r = {"id": m["matchId"], "date": (m.get("createdAt") or "")[:16], "kind": m["kind"], "map": m["map"],
              "opp": them["name"], "side": us["side"], "result": us["result"] or "?",
              "draft": [harness.DRAFT_PICKS[i] for i in us["draftPicks"] or []],
              "opp_draft": [harness.DRAFT_PICKS[i] for i in them["draftPicks"] or []],
-             "ver": our_version(d.parent, us["side"]) if us["teamId"] == OUR_TEAM else "-",
+             "ver": m.get("ver", "?") if ours(us) else "-",
              "round": 0, "us": None, "them": None, "dir": d.parent}
         if (d.parent / "summary.json.gz").exists():
             p = se.profile(se.load_raw(d.parent / "summary.json.gz"))
@@ -181,9 +242,9 @@ def load(team: str) -> list[dict]:
             r.update(round=p["round"], us=p["teams"][key], them=p["teams"]["teamB" if key == "teamA" else "teamA"])
         rows.append(r)
     rows.sort(key=lambda r: r["date"])
-    # Matches without a bundle: take the version of the surrounding bundles when both sides agree
+    # Matches without our stdout: take the version of the surrounding known ones when both sides agree
     # (a submission switches all later matches).
-    known = [(i, r["ver"]) for i, r in enumerate(rows) if r["ver"] not in ("?", "-")]
+    known = [(i, r["ver"]) for i, r in enumerate(rows) if r["ver"] not in ("?", "-", "<9")]
     for (i, v), (j, w) in zip(known, known[1:]):
         if v == w:
             for r in rows[i + 1:j]:
@@ -275,6 +336,8 @@ def main() -> None:
     p.add_argument("--replays", action="store_true", help="also download replays of matches we did not play")
     p.add_argument("--no-bundles", action="store_true", help="summaries only")
     p.add_argument("--losses-first", action="store_true", help="fetch our lost games before the rest")
+    i = sub.add_parser("import")
+    i.add_argument("zips", nargs="+", help="match-group or game zips downloaded from the website")
     r = sub.add_parser("report")
     r.add_argument("--team", help="team id or name (default: ours)")
     r.add_argument("--since", help="ISO date/time prefix, e.g. 2026-10-16T12")
@@ -284,7 +347,7 @@ def main() -> None:
     r.add_argument("--matches", action="store_true", help="one line per match")
     r.add_argument("--meta", action="store_true", help="decks, picks and builds")
     args = ap.parse_args()
-    pull(args) if args.cmd == "pull" else report(args)
+    {"pull": pull, "report": report, "import": lambda a: import_zips(a.zips)}[args.cmd](args)
 
 
 if __name__ == "__main__":
