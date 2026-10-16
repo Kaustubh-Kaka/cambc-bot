@@ -7,7 +7,7 @@
 namespace cfg {
 
 // Frozen version this code becomes (logged on the mapid line so platform games can be attributed).
-inline constexpr int bot_version = 10;
+inline constexpr int bot_version = 11;
 
 // Draft preference, best first. Data (67 starter-level games): bruisers lead on gems/game and
 // gems/death; Cassi & Issac's linked death doubles downtime. deck_gen.hpp (written by tools/)
@@ -31,7 +31,7 @@ inline constexpr auto deck3 = deck;
 // Shard purchase orders (one family of five shards at a time; five matching shards combine
 // into an emblem automatically). Params::build_variant selects one; the last family repeats.
 using Build = std::array<cambc::item_type, 3>;
-inline const std::array<Build, 10> builds{{
+inline const std::array<Build, 14> builds{{
     // 0: Jungle (-30% camp damage) -> Monster (+10% camp damage) -> Power
     {cambc::item_type::jungle_shard_of_strength, cambc::item_type::monster_shard_of_strength,
      cambc::item_type::power_shard_of_strength},
@@ -62,6 +62,20 @@ inline const std::array<Build, 10> builds{{
     // 9: Jungle on health -> Durability on health -> Power on strength
     {cambc::item_type::jungle_shard_of_health, cambc::item_type::durability_shard_of_health,
      cambc::item_type::power_shard_of_strength},
+    // 10-13: damage first, the platform meta (Power counts as 6 extra shards). With Params::stat_retarget
+    // the *_of_strength items become *_of_focus for champions whose abilities make Focus the better stat.
+    // 10: Power -> Monster -> Jungle
+    {cambc::item_type::power_shard_of_strength, cambc::item_type::monster_shard_of_strength,
+     cambc::item_type::jungle_shard_of_strength},
+    // 11: Monster -> Power -> Jungle
+    {cambc::item_type::monster_shard_of_strength, cambc::item_type::power_shard_of_strength,
+     cambc::item_type::jungle_shard_of_strength},
+    // 12: Jungle -> Power -> Monster (8's survivable opening, then damage)
+    {cambc::item_type::jungle_shard_of_strength, cambc::item_type::power_shard_of_strength,
+     cambc::item_type::durability_shard_of_health},
+    // 13: Power -> Jungle on health -> Monster
+    {cambc::item_type::power_shard_of_strength, cambc::item_type::jungle_shard_of_health,
+     cambc::item_type::monster_shard_of_strength},
 }};
 inline constexpr int shards_per_family = 5;
 
@@ -72,11 +86,25 @@ struct Params {
     float gold_scarce_frac = 0.4f;   // gem-scarce: fewer than this fraction of camp groups carry gems
     int shop_trip_gold = 300;        // go home to shop with an empty bag and at least this much gold (0 = off)
     int shop_anywhere = 1;           // 1: try to shop every turn (only Tavi's passive allows it away from spawn)
+    // Dash (Issac, Vesper Vale, Vendetta, Ren: ground, up to 2 tiles, may cross holes, 8-turn cooldown).
+    int dash_escape = 1;             // 1: dash toward spawn when fleeing, disengaging or retreating hurt
+    int dash_chase = 1;              // 1: dash at a hunted carrier that is out of reach
+    int dash_travel = 1;             // 1: dash along long walks while no enemy is in sight
+    int dash_travel_min = 6;         // ...only when the destination is at least this far
+    int heal_allies = 1;             // 1: Willow heals the most injured ally in range (heal >= 70% used)
+    // Map plan from the draft (plan.hpp). ward_mode 2 = ward the plan's gank-path spots when in range.
+    int plan_opening = 1;            // 1: first target = the draft's opening assignment (pairs as co-op)
+    int plan_table = 1;              // 1: at spawn, score groups by the draft's path distances (no field yet)
+    float contest_penalty = 0.0f;    // score x (1 - this) for groups nearer the enemy spawn than ours
+    int contest_margin = 0;          // ...counted as contested when de + margin < da
     float safety_frac = 0.30f;       // HP fraction that must remain after a simulated clear
     float retreat_frac = 0.20f;      // mid-fight: pull out when HP falls below this
     float recall_frac = 0.45f;       // with no safe target, recall below this HP fraction
     float heal_frac = 0.90f;         // stay on spawn until healed to this fraction
     int bag_cap = 40;                // bank gems once carrying this many
+    int bag_cap_safe = 0;            // > 0: bank threshold while no enemy seen for safe_rounds (platform winners bank ~2x bigger bags)
+    int safe_rounds = 30;
+    int bag_threat = 0;              // > 0: bank now when an enemy is in sight (threat_radius + 3) and we carry this many
     int bank_detour = 12;            // bank any bag if an altar is within this many steps
     int capture_turns = 5;           // capture timer (constants::capture_time)
     float sim_dmg_fudge = 1.15f;     // inflate estimated damage taken
@@ -85,6 +113,8 @@ struct Params {
     float fight_ratio = 0.8f;        // engage an enemy champion if our HP >= ratio * theirs
     float flee_frac = 0.5f;          // when losing a fight, flee below this HP fraction
     int build_variant = 0;           // index into builds
+    int build_force = -1;            // >= 0: use this build on every map (overrides the map table)
+    int stat_retarget = 0;           // 1: strength items -> focus items for Focus-main champions (champ::focus_main)
     int threat_radius = 5;           // allies/enemies within this many tiles count toward local strength
     float disengage_ratio = 0.0f;    // leave when ally HP nearby < ratio * enemy HP nearby (0 = off)
     int disengage_min_dist = 4;      // ...but only while the nearest such enemy is at least this far
@@ -153,6 +183,8 @@ inline void select_map(std::uint32_t id) {
     if (const auto* e = map_entry(id); e && e->apply) e->apply(P);
 }
 
-inline const Build& build() { return builds[std::size_t(P.build_variant) % builds.size()]; }
+inline const Build& build() {
+    return builds[std::size_t(P.build_force >= 0 ? P.build_force : P.build_variant) % builds.size()];
+}
 
 } // namespace cfg

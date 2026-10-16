@@ -29,6 +29,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import platform_pull  # noqa: E402
 import replay_stats  # noqa: E402
 
 ROOT = replay_stats.ROOT
@@ -236,6 +237,9 @@ def main() -> None:
         a = analyse(u)
         us = our_side(f)
         meta = summary.get(mid[:8], {})
+        if (mj := f.parent / "meta.json").exists():  # tools/platform_pull.py layout
+            m = json.loads(mj.read_text())
+            meta = {"map": m["map"], "version": "v" + platform_pull.our_version(f.parent, us) if us else None}
         if args.version and meta.get("version") not in args.version:
             continue
         out[mid] = {**a, "us": us, "map": meta.get("map"), "version": meta.get("version")}

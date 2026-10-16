@@ -191,6 +191,27 @@ inline SimResult estimate(std::vector<Monster>& ms, float str, float focus, floa
     return r;
 }
 
+// True when a Focus shard adds more damage per turn than a Strength shard: growth values times what each
+// stat feeds (basic attacks + resets + Varg's splash vs the Focus multipliers of damaging casts, 8-turn
+// cooldowns; AoE counted for 1.5 targets). Stellar and Cassi come out Focus; physical kits Strength.
+inline bool focus_main() {
+    static const bool r = [] {
+        const Kit& k = kit();
+        const auto st = cambc::self().base_stats();
+        float per_str = 1.0f, per_foc = 0.0f;
+        for (int s = 0; s < k.n_slots; ++s) {
+            const auto& sl = k.slots[s];
+            if (sl.kind == cambc::ability_kind::attack_reset) per_str += 1.0f / 8;
+            else if (sl.kind == cambc::ability_kind::damage || sl.kind == cambc::ability_kind::cc)
+                per_foc += sl.modifier / 8;
+            else if (sl.kind == cambc::ability_kind::aoe_damage) per_foc += 1.5f * sl.modifier / 8;
+        }
+        if (k.splash) per_str *= 1.6f;
+        return st.focus_growth * per_foc > st.strength_growth * per_str;
+    }();
+    return r;
+}
+
 // Rough damage per turn for target scoring (no sim).
 inline float dpt(float str, float focus) {
     const Kit& k = kit();

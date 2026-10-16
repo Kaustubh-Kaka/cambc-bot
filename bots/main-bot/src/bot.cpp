@@ -13,6 +13,7 @@
 #include "config.hpp"
 #include "log.hpp"
 #include "mapcache.hpp"
+#include "plan.hpp"
 
 using cambc::team;
 using cambc::vec2;
@@ -196,6 +197,57 @@ bool approach(const cambc::unit& target) {
 
 bool at_spawn() { return mapcache::get().ally_spawn.is_set(cambc::self().position()); }
 
+// Dash: land on the free tile within 2 that minimises score(tile), if it beats staying by at least
+// `gain`. Uses the turn's single cast; walking-compatible, so it stacks with this turn's move.
+template<class F>
+bool dash_by(F score, int gain, const char* why) {
+    const auto& kit = champ::kit();
+    int slot = -1;
+    for (int s = 0; s < kit.n_slots; ++s) if (kit.slots[s].kind == cambc::ability_kind::dash) slot = s;
+    if (slot < 0) return false;
+    auto& me = cambc::self();
+    auto abilities = me.abilities();
+    auto& a = abilities[slot];
+    if (!a.is_ready()) return false;
+    const vec2 here = me.position();
+    const auto occupied = cambc::vision::champion_tiles() | cambc::vision::camp_tiles()
+        | cambc::vision::teleport_tiles();
+    const auto& walls = mapcache::get().walls;  // walls, holes, altars, enemy spawn: no landing
+    const int base = score(here);
+    std::vector<std::pair<int, vec2>> cands;
+    for (int dy = -2; dy <= 2; ++dy)
+        for (int dx = -2; dx <= 2; ++dx) {
+            const vec2 t = here + vec2{dx, dy};
+            if (t == here || !cambc::map::is_in_bounds(t) || walls.is_set(t) || occupied.is_set(t)) continue;
+            const int sc = score(t);
+            if (sc <= base - gain) cands.push_back({sc, t});
+        }
+    std::sort(cands.begin(), cands.end(), [](const auto& x, const auto& y) { return x.first < y.first; });
+    for (int i = 0; i < int(cands.size()) && i < 3; ++i) {
+        try {
+            if (a.use(cands[i].second)) {
+                tel::emit("dash", "why", why, "gain", base - cands[i].first);
+                return true;
+            }
+        } catch (const cambc::error&) {}  // path blocked by a wall: try the next landing
+    }
+    return false;
+}
+
+bool dash_along(const cambc::distance_field& f, int gain, const char* why) {
+    return dash_by([&](vec2 t) { return int(f.get(t)); }, gain, why);
+}
+
+// Stun-relevant strength for cast scoring: stunning Marcella (stun immune) prevents nothing.
+float stun_str(const cambc::champion& c) {
+    return c.champion_name() == cambc::champion_type::marcella ? 0.0f : c.strength();
+}
+
+bool no_enemy_in_sight() {
+    for (const auto& e : S().enemies) if (e.is_visible() && e.is_alive()) return false;
+    return true;
+}
+
 } // namespace
 
 // ---------------------------------------------------------------- setup & memory
@@ -336,7 +388,10 @@ void Bot::shop() {
     while (true) {
         const auto& build = cfg::build();
         const int family = std::min<int>(shards_bought / cfg::shards_per_family, int(build.size()) - 1);
-        const auto item = build[family];
+        auto item = build[family];
+        // Strength items sit 2 before the same family's focus items (sdk item_type enum layout).
+        const auto idx = static_cast<std::uint32_t>(static_cast<cambc::item_type::enum_type>(item));
+        if (cfg::P.stat_retarget && idx % 6 == 0 && champ::focus_main()) item = cambc::item_type(idx + 2);
         if (me.gold_count() < item.cost() || !me.can_buy(item)) break;
         me.buy(item);
         ++shards_bought;
@@ -390,6 +445,7 @@ bool Bot::fight_champions_inner() {
                 engage_round = -1;
                 tel::emit("disengage", "hp", me.health(), "ally_hp", ahp, "enemy_hp", ehp, "d", nearest);
                 mapcache::step_along(mapcache::get().spawn_field());
+                if (cfg::P.dash_escape) dash_along(mapcache::get().spawn_field(), 2, "escape");
                 return true;
             }
         }
@@ -419,7 +475,7 @@ bool Bot::fight_champions_inner() {
             if (ahp >= ehp * cfg::P.join_ratio) {
                 tel::phase = "join";
                 const bool moved = approach(*pick);
-                if (dist(me.position(), pick->position()) <= me.attack_range()) strike(*pick, moved, pick->strength());
+                if (dist(me.position(), pick->position()) <= me.attack_range()) strike(*pick, moved, stun_str(*pick));
                 return true;
             }
         }
@@ -433,12 +489,13 @@ bool Bot::fight_champions_inner() {
         if (cfg::P.fire_tribute && fire_tribute()) return true;
         tel::phase = "flee";
         mapcache::step_along(mapcache::get().spawn_field());
+        if (cfg::P.dash_escape) dash_along(mapcache::get().spawn_field(), 2, "escape");
         tel::emit("flee", "hp", me.health(), "enemy_hp", best->health());
         return true;
     }
     if (!winning) return false;
     tel::phase = "pvp";
-    strike(*best, false, best->strength());
+    strike(*best, false, stun_str(*best));
     return !me.can_attack();
 }
 
@@ -478,8 +535,12 @@ bool Bot::hunt() {
     }
     if (target >= 0) { claim(-1); target = -1; engage_round = -1; }
     const bool moved = approach(*prey);
+    if (cfg::P.dash_chase && prey->is_visible() && dist(me.position(), prey->position()) > me.attack_range()) {
+        const vec2 pp = prey->position();
+        dash_by([&](vec2 t) { return dist(t, pp); }, 1, "chase");
+    }
     if (prey->is_visible() && dist(me.position(), prey->position()) <= me.attack_range())
-        strike(*prey, moved, prey->strength());
+        strike(*prey, moved, stun_str(*prey));
     return true;
 }
 
@@ -491,8 +552,17 @@ void Bot::place_ward_forward() {
     last_ward_round = now;
     auto& me = cambc::self();
     auto& map = mapcache::get();
-    const auto& ef = map.enemy_field();
     const vec2 p = me.position();
+    // Plan spots (gank paths into our camps) within placement range and not already warded by us.
+    if (cfg::P.ward_mode == 2 && plan::get().ok) {
+        const auto ours = cambc::vision::ward_tiles(team::ally).positions();
+        for (auto spot : plan::get().wards) {
+            if (dist(p, spot) > int(cambc::constants::ward_placement_radius)) continue;
+            if (std::any_of(ours.begin(), ours.end(), [&](vec2 w) { return dist(w, spot) <= 2; })) continue;
+            try { if (me.place_ward(spot)) return; } catch (const cambc::error&) {}
+        }
+    }
+    const auto& ef = map.enemy_field();
     vec2 best = p;
     int best_d = ef.get(p);
     for (int dy = -2; dy <= 2; ++dy)
@@ -561,6 +631,31 @@ void Bot::share_danger() {
 
 // Tribute instead of running when next to an altar and the channel can finish: damage does not cancel
 // it, and banked gems are safe even if we die right after (the killer then gets 50g, not our bag).
+// Healer kit (Willow): heal the most-injured visible ally in range when most of the heal would land.
+// Uses this turn's single cast, so it only fires for real missing HP.
+void Bot::heal_allies() {
+    const auto& kit = champ::kit();
+    int slot = -1;
+    for (int s = 0; s < kit.n_slots; ++s) if (kit.slots[s].kind == cambc::ability_kind::heal) slot = s;
+    if (slot < 0) return;
+    auto& me = cambc::self();
+    auto abilities = me.abilities();
+    auto& a = abilities[slot];
+    if (!a.is_ready()) return;
+    const cambc::champion* best = nullptr;
+    float best_missing = 0;
+    for (const auto& c : S().allies) {
+        if (!c.is_visible() || !c.is_alive() || c.position() == me.position()) continue;
+        if (dist(me.position(), c.position()) > int(kit.slots[slot].range)) continue;
+        const float missing = c.max_health() - c.health();
+        if (missing > best_missing) { best_missing = missing; best = &c; }
+    }
+    if (!best || best_missing < a.heal_amount() * 0.7f) return;
+    try {
+        if (a.use(*best)) tel::emit("heal", "missing", best_missing);
+    } catch (const cambc::error&) {}
+}
+
 bool Bot::fire_tribute() {
     auto& me = cambc::self();
     const int bag = int(me.gem_count());
@@ -579,7 +674,8 @@ bool Bot::fire_tribute() {
         default: break;
         }
     }
-    if (stunner && ticks > cfg::P.fire_stun_ticks) return false;
+    const bool immune = me.passive() == cambc::passive_type::stun_immunity;  // Marcella
+    if (stunner && !immune && ticks > cfg::P.fire_stun_ticks) return false;
     if (me.health() <= edmg * float(ticks + 1) * cfg::P.fire_margin) return false;
     const auto locks = cambc::vision::altar_locks(team::enemy);
     for (auto altar : mapcache::get().altars) {
@@ -665,7 +761,10 @@ bool Bot::bank_gems(bool force) {
             tel::emit("tributefail", "code", int(e.code()));
         }
     }
-    return mapcache::step_along(field);
+    const bool stepped = mapcache::step_along(field);
+    if (cfg::P.dash_travel && field.get(me.position()) >= cfg::P.dash_travel_min && no_enemy_in_sight())
+        dash_along(field, 2, "travel");
+    return stepped;
 }
 
 // Approach, fight and capture the current target. Returns false when the target is finished/invalid.
@@ -709,6 +808,7 @@ bool Bot::fight_camp() {
         target = -1;
         engage_round = -1;
         mapcache::step_along(map.spawn_field());
+        if (cfg::P.dash_escape) dash_along(map.spawn_field(), 2, "escape");
         return true;
     }
 
@@ -723,7 +823,12 @@ bool Bot::fight_camp() {
     if (!tgt) {
         // Far: follow the cached field to the group. Close: walk to the nearest free tile within
         // attack range of the first monster (the field ends on spawn tiles, which may be out of reach).
-        if (map.group_field(target).get(me.position()) > 3) moved = mapcache::step_along(map.group_field(target));
+        if (map.group_field(target).get(me.position()) > 3) {
+            moved = mapcache::step_along(map.group_field(target));
+            if (cfg::P.dash_travel && map.group_field(target).get(me.position()) >= cfg::P.dash_travel_min
+                && no_enemy_in_sight())
+                dash_along(map.group_field(target), 2, "travel");
+        }
         else moved = approach(*live[0]);
         for (auto* c : live) if (in_range(c)) { tgt = c; break; }
         if (!tgt || champ::kit().ranged) {
@@ -760,6 +865,22 @@ void Bot::choose_target() {
 
     vec2 danger{};
     const bool has_danger = cfg::P.share_danger && danger_at(danger);
+    const auto& pl = plan::get();
+    const bool table = pl.ok && pl.groups == int(map.groups.size());
+
+    // First choice: the draft's opening assignment (a pair shares a group as co-op).
+    if (cfg::P.plan_opening && !opening_used) {
+        opening_used = true;
+        const int e = table ? pl.open[std::size_t(me.champion_name()) % plan::kTypes] : 0;
+        const int g = (e & 0x7f) - 1;
+        if (g >= 0 && g < int(map.groups.size()) && claim_of_other(g) != 1) {
+            target = g;
+            coop = (e & 0x80) != 0;
+            engage_pred = 0;
+            tel::emit("goal", "group", target, "plan", 1, "coop", coop, "gems", map.groups[target].gems);
+            return;
+        }
+    }
 
     for (int pass = 0; pass < (gems_scarce ? 3 : 2); ++pass) {
         int best = -1;
@@ -769,7 +890,9 @@ void Bot::choose_target() {
         for (const auto& g : map.groups) {
             if (cambc::fuel_remaining() < 30'000) break;  // hard floor: finish the turn safely
             if (now < empty_until[g.id] || now < avoid_until[g.id]) continue;
-            const float dmul = has_danger && dist(g.anchor, danger) <= cfg::P.danger_radius ? cfg::P.danger_penalty : 1.0f;
+            float dmul = has_danger && dist(g.anchor, danger) <= cfg::P.danger_radius ? cfg::P.danger_penalty : 1.0f;
+            if (cfg::P.contest_penalty > 0 && table && int(pl.de[g.id]) + cfg::P.contest_margin < int(pl.da[g.id]))
+                dmul *= 1.0f - cfg::P.contest_penalty;
             if (dmul <= 0) continue;
             const int other = claim_of_other(g.id);
             if (other == 1) continue;                       // someone is soloing it
@@ -779,7 +902,9 @@ void Bot::choose_target() {
             // Big objectives (monolith, 200+ gems): a help call gathers the whole team.
             const bool big = g.has_monolith || g.gems >= 200;
             // Best case (no clear time): skip groups that cannot beat the current best.
-            const float travel = float(map.group_distance(g.id, me.position()));
+            // Path distance once the group's field exists; before that, from spawn, the draft's table.
+            const float travel = float(!map.has_group_field(g.id) && cfg::P.plan_table && table && at_spawn()
+                ? int(pl.da[g.id]) : map.group_distance(g.id, me.position()));
             // Pass 2 (last resort, no gem camp possible solo or with help): gold counts at least gold_floor.
             // On contest/stampede-like maps gold camps buy shards until the gem objective becomes possible,
             // and lifetime gold decides a 0-0 game.
@@ -847,6 +972,7 @@ void Bot::act() {
         if (bank_gems(true)) return;
     }
 
+    if (cfg::P.heal_allies) heal_allies();
     mark("champions");
     if (fight_champions()) return;
     if (cfg::P.aggro_redirect && aggro_redirect()) return;
@@ -864,12 +990,19 @@ void Bot::act() {
         bool threatened = false;
         for (const auto& [tile, hp] : S().camp_hp) threatened |= hp > 0 && dist(me.position(), tile) <= 3;
         for (const auto& e : S().enemies) threatened |= e.is_visible() && dist(me.position(), e.position()) <= 5;
+        // Last turn's recall was cancelled by damage from something we cannot see (an enemy in a bush:
+        // ambush, v10 lost Stellar and Tavi re-channelling in place). Walk away instead.
+        const int now_r = int(cambc::round_number());
+        threatened |= recall_round == now_r - 1 && me.health() < recall_hp;
         if (bank_gems(false)) return;
         if (!threatened && map.spawn_field().get(me.position()) > 8) {
+            recall_round = now_r;
+            recall_hp = me.health();
             me.recall();
             tel::emit("recall", "hp", me.health(), "bag", me.gem_count(), "shop", shop_trip);
         } else {
             mapcache::step_along(map.spawn_field());
+            if (cfg::P.dash_escape && threatened) dash_along(map.spawn_field(), 2, "escape");
         }
         claim(-1);
         return;
@@ -894,7 +1027,19 @@ void Bot::act() {
     }
 
     mark("bank");
-    if (!engaged && int(me.gem_count()) >= cfg::P.bag_cap && bank_gems(true)) return;
+    int near_enemy = 1 << 20;
+    for (const auto& e : S().enemies)
+        if (e.is_visible() && e.is_alive()) near_enemy = std::min(near_enemy, dist(me.position(), e.position()));
+    const int now_b = int(cambc::round_number());
+    if (near_enemy < (1 << 20)) last_enemy_round = now_b;
+    const bool safe = now_b - last_enemy_round > cfg::P.safe_rounds;
+    const int cap = safe ? std::max(cfg::P.bag_cap, cfg::P.bag_cap_safe) : cfg::P.bag_cap;
+    if (cfg::P.bag_threat > 0 && near_enemy <= cfg::P.threat_radius + 3 && int(me.gem_count()) >= cfg::P.bag_threat
+        && bank_gems(true)) {
+        tel::emit("threatbank", "bag", me.gem_count(), "d", near_enemy);
+        return;
+    }
+    if (!engaged && int(me.gem_count()) >= cap && bank_gems(true)) return;
     if (!engaged && bank_gems(false)) return;
 
     // Stuck detection. Walking: no new closest approach to the target in 15 turns (catches

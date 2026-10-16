@@ -40,5 +40,10 @@ inline constexpr Params P = [] {
     p.share_danger = 0;
     p.ward_every = 2;
     p.ward_mode = 1;
+    // v11 base: draft map plan with ward spots and contest penalty (STRATEGY 7r).
+    p.ward_mode = 2;
+    p.contest_penalty = 0.3f;
+    // main-v11 (STRATEGY 7s): damage stat per champion (build 12 + Focus retarget), safe-bag 70, gold 0.1.
+    p.stat_retarget = 1; p.build_force = 12; p.bag_cap_safe = 70; p.gold_weight = 0.1f;
     return p;
 }();

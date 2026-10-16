@@ -22,11 +22,16 @@ class Bot {
     // Current plan.
     int target = -1;                   // camp group id
     int engage_round = -1;             // first round we hit the current target
+    int last_enemy_round = -1000;    // last round we saw an enemy champion
+    int recall_round = -10;          // last turn we started a recall, and our HP then
+    float recall_hp = 0;
     float engage_hp = 0;               // our HP at engage, for sim calibration
     float engage_pred = 0;             // simulated damage at engage
     int my_slot = -1;                  // shared-memory byte owned by this champion
     int team_n = 1;                    // ally champion bodies (set in init)
-    bool gems_scarce = false;          // few camp groups carry gems (contest, stampede): gold fallback on
+    void heal_allies();
+    bool gems_scarce = false;
+    bool opening_used = false;         // the draft's opening target was taken (or skipped)          // few camp groups carry gems (contest, stampede): gold fallback on
     bool coop = false;                 // current target needs (or joined) a team clear
     int progress_target = -1, best_fd = 0, best_fd_round = 0;  // stuck detection
     int last_strike = -1;              // last round we struck the target

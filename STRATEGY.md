@@ -185,35 +185,22 @@ Record the answers in `SUMMARY.md`. Several tactics depend on them.
 
 ## 4. Implementation roadmap
 
-> **Current status (2026-10-16, evening). Read this first.**
-> - **Platform bot: `main-v10` (platform version 6)** = main-v9 + play on gem-scarce maps (7q). Versions: 1 = v3, 2 = v5, 3 = v7, 4 = v8, 5 = v9, 6 = v10. `bots/main-bot` = main-v10.
-> - **Engine: cambc 2.2.2** (local and platform; see CLAUDE.md "Engine version"). Every result before 2026-10-16 17:20 is from engine 2.1.6 and the old terrain of 6 maps, so re-measure before relying on it.
-> - **Map pool: 17 maps** (8 new on 2026-10-16). Pool v3 = 11 opponents × 17 maps × 2 sides = 374 games/bot.
-> - **Platform record (v10, 20 match-group games, 7q/7r):** 12–8. Pilgrimage 0/3 (stuck at 688–780 gems). Strongest opponent e5a6 (Varg + Vendetta + Ryth/Ren/Tavi). The meta is now **Power shards** (Power-focus on casters, Power-str/hp on bruisers; Tavi: Treasure). Ambush ran out of fuel on round 2 on the platform (exactly 100k).
-> - **Unmerged, all measured on engine 2.1.6:**
->   - `bots/dev-abil` = v10 + dash, Willow heal, Marcella (7n): Willow deck +60/374 (p < 0.001), Issac/Vesper deck +17, Vendetta/Ren deck neutral.
->   - `bots/dev-pre` = dev-abil + map plan from the draft (7r): plan +5, + ward spots (`ward_mode` 2) +9, + contest penalty 0.3 +13 (p = 0.13), vs dev-abil 302/374.
->   - mt3a (per-map, v10 code, old engine): accepted eight, elkring, expanse (`search/mt3a/map_table_gen.hpp`, tracked copy with best.json and the log). mt3b (9 maps) not run.
+> **Current status (2026-10-16, night). Read this first.**
+> - **Platform bot: `main-v10` (platform version 6).** Versions: 1 = v3, 2 = v5, 3 = v7, 4 = v8, 5 = v9, 6 = v10.
+> - **Frozen and validated, NOT yet submitted: `main-v11`** (7s) = v10 + abilities (7r) + draft map plan with ward spots and contest penalty + bush-recall fix + damage stat per champion (build 12, Focus for Stellar/Cassi) + safe-bag 70 + gold weight 0.1. `bots/main-bot` = main-v11. **Submit only with user approval.**
+>   - vs main-v10 on engine 2.2.2: pool v3 **320 vs 299 (53/32, p = 0.03)**; held-out map variants 15–19 × 4 opponents **532 vs 472 (128/68, p < 0.001)**; head-to-head 20/34. No faults, no fuel exhaustion (v10's ambush round-2 fuel-out is gone).
+> - **Engine: cambc 2.2.2** (CLAUDE.md "Engine version"). Results before 2026-10-16 17:20 are from engine 2.1.6.
+> - **Map pool: 17 maps.** Pool v3 = 11 opponents × 17 maps × 2 sides = 374 games/bot.
+> - **Platform data (7s):** `tools/platform_pull.py` lists all our games (993 games = 199 matches by 2026-10-16 14:10; a match = 5 games) and pulls summaries (both teams' full stats). v10-era record 54%. Weakest maps: contest, rows, pilgrimage, ambush (≤ 18%), elkring 39%. Teams that beat us bank ~2× bigger bags, clear more camps incl. gold-only ones, buy emblems earlier and kill us more (`tools/platform_maps.py`).
+> - **Platform rules (user):** ranked matches are queued every 10 min; **unranked** matches can be requested up to 30 times per hour against any team (their current bot or the version from an earlier game; the version choice is website-only), on chosen maps (`cambc match-groups create`). The CLI is rate-limited per account (~1 request/min after a burst); the user can download games manually from each match page.
 >
-> **TODO, in order (written 2026-10-16 before a context compaction; details in 7r):**
-> 1. **CLI revamp (cambc 2.2.2), tools only:**
->    a. Harness: done: `--release` build+run, `--json` stats, `harness.load_stats()` schema adapter (pool_eval, pool_maps, roster_check use it). To do: benchmark `run-batch --release --jobs N` with per-row `--statistics path --json` against per-game `run` (it was 9% faster on 2.1.6), and switch `harness` to batches if it wins (keep the per-game dir layout and the telemetry read from the replay zip). Use `--timeout`.
->    b. Use the richer stats JSON (`events`, `championTimelines`, `teamTimelines`, `heatmaps`, per-champion `metrics` incl. healingReceived) for analysis instead of replay decoding where possible: deaths/kills/score timelines.
->    c. Key every game cache (evolve `games.json`, map_tune cache, validate files) by engine version (`match.engineBuildHash` or `cambc --version`) so 2.1.6 and 2.2.2 results never mix.
->    d. Update the evolve/map_tune/pool_eval docstrings and README for 2.2.2 and the Windows install (`python -m pip install --upgrade cambc`, copy the binary to `cambc.exe`).
-> 2. **Platform data pipeline (new CLI; the user runs `./cambc login` first, a 7-day session):**
->    a. New `tools/platform_pull.py`: `cambc ladder --json` (team ids, ranks); `cambc matches list --team <us> --json [--kind ranked] [--cursor]` paginated and incremental; `cambc matches download <id> -o ...` (replay) + `cambc matches summary <id> --json -o ...` (stats) into `replays/real/platform/<id>/`, with an index of match id → map, opponent, version (from our stdout `ver=`), result.
->    b. Replace `platform_games.py --classify` with summary-based classification; keep `replay_units.py` for positional behaviour (needs the v0_0_2 engine; `replay_stats.engine_wasm()` takes the newest). Also accept the "match-group" zips (5 nested game zips with `team-x.fuel`).
->    c. Fuel check per platform game from `team-x.fuel` (8-byte records, a 100000 turn = ran out); report per map/champion.
->    d. Learning: per-opponent profiles for top ladder teams (decks, builds, bag sizes, locks/wards, kill patterns); refresh replica opponents (`make_replicas.py`; new archetype names, e.g. a Power-build Varg/Vendetta replica of e5a6) and rebuild the pool (v4).
->    e. `cambc match-groups create <team id> --maps a,b,c,d,e`: unranked scrims against chosen teams on chosen maps (e.g. pilgrimage). **Uses the team's shared quota: only with user approval.**
-> 3. **Re-baseline on 2.2.2:** pool v3 for main-v10 and main-v9 (`pool_eval main-v10 main-v9 --set v3 --paired`).
-> 4. **Ambush fuel fix** (it ran out on the platform): build the first target's camp field on the 2x setup turn (or skip `choose` work on round 2 on maps of 80×80 or more). Verify with telemetry on ambush, swirl, pilgrimage and expanse.
-> 5. **v11 candidate:** dev-pre (+ `ward_mode` 2 + `contest_penalty` 0.3) + the ambush fix + mt3a's 3 entries merged into main-bot's map table. Validate against main-v10 on 2.2.2 (pool v3 --paired + unseen variants via `evolve.py validate`), freeze main-v11 (bump `cfg::bot_version`), and **submit only with user approval**.
-> 6. **Per-map search on 2.2.2 + new code:** mt3b (interlock, lanes, monolith, packs, pilgrimage, rows, rushbait-v2, stampede, swirl) on Windows, then re-check mt3a's entries on 2.2.2. The deck space now values Willow/dashers (abilities fixed).
-> 7. **Pilgrimage** (0/3): look at why our economy is slow there (gem-scarce map, coop clears); per-map entry or behaviour fix.
-> 8. **Builds per champion type** (7n): the platform meta is Power shards; search builds per role (caster focus vs bruiser).
-> 9. Remaining 7n items: draft-fuel use beyond the plan, and the opp-rep-ward weakness.
+> **TODO, in order:**
+> 1. **Submit main-v11** (user approval), then unranked scrims (user approval) against the teams that beat us (No_thing_is_..., BigHero6, Unharmful, WOLVES, LLL, Civilian Conservation Corps) on rows, ambush, pilgrimage, contest, elkring, opponents pinned to their earlier version, to compare with v10's results.
+> 2. **Per-map search on v11 code** (mt4 was started on wip-abil and stopped after gen 1; restart with `--src bots/main-v11`, fresh tags, shard across machines). Add the damage-first builds (10–13) to `map_tune.BUILDS`; the map table's `build_variant` is overridden by v11's `build_force` 12, so per-map builds need `build_force = -1` in the table entries.
+> 3. **contest (1/15 on the platform):** we score 0 and die ~50 times; avoid fights there.
+> 4. **Fight losses** (elkring, collision: we die carrying 100+ gems): `bag_threat` (threat bank) was +8 (n.s.); look at per-death events once more summaries arrive.
+> 5. Replica opponents that farm like the platform winners (`opp-rep-farm` with their deck/build/bags still loses 6/34 to v10, so the difference is in their farming logic, not parameters).
+> 6. CLI items left: engine-version keys for search caches; README Windows notes.
 
 | Milestone | Deliverable | Exit criterion |
 |---|---|---|
@@ -686,6 +673,20 @@ What M1 added:
      - Opponent builds are mostly Power shards.
      - Ambush: our 3rd champion used exactly 100000 fuel on round 2 (out of fuel).
      - Our stdout now includes the draft's lines. Decoded with `replay_units.py` using the v0_0_2 engine (`replay_stats.CAMBC` pointed at 2.2.2).
+7s. **cambc 2.2.2 tooling, platform pipeline, main-v11 (2026-10-16 night):**
+   - **Tooling:**
+     - `run-batch --release --jobs 8` is no faster than per-game `run` (14.9 vs 14.6 s for 34 games); the harness keeps per-game runs. More than 8 jobs doesn't help.
+     - cambc 2.2.2 bug: a bot's first `--release` build fails ("CMake did not generate compile_commands.json") until it has had one debug build; `harness.build` does the debug build when `.cambc/build` is missing.
+     - `tools/stats_events.py`: per-team profile from the 2.2 statistics events (tributes with gems, deaths with cause and position, gem drops, fuel exhaustion, wards, camp clears, buys, emblems, locks). Same schema for local stats.json and platform summaries.
+     - `tools/platform_pull.py` (pull/report), `tools/platform_maps.py` (per-map strategy, lost games), `tools/heldout.py` (paired comparison on held-out map variants), `sh tools/status.sh` (progress of background jobs).
+   - **Platform findings** (64 summaries, mostly v10; mirrored camp-group ids per side):
+     - Losses (us/them): gems per tribute rows 44/84, ambush 51/84, expanse 29/66, interlock 32/68; camps cleared ambush 7/23, contest 24/80; gold 1.3–2.5× ours; first emblem earlier. We valued gold at 0 except on gem-scarce maps (`gold_weight` 0), so gold-only camps were never targets.
+     - Ambush: we cycle two gem camps; our champions died re-channelling recall while hit from bushes (reproduced locally on v10). The round-2 fuel-out is harmless: guarding it (move_towards when the field doesn't fit) dropped ambush 16 → 10/22, as the 7q guard did.
+     - contest 1/15: score 0, ~50 deaths a game.
+   - **Builds:** `champ::focus_main()` compares Strength vs Focus damage per shard from growth values and the kit; `stat_retarget` turns *_of_strength items into *_of_focus for Focus champions (Stellar, Cassi). Builds 10–13 (damage first); `build_force` overrides the map table. Pool v3 (vs 299): b12 (Jungle → Power main stat → Durability health) 312, r8 303, b13 303; damage-first b10/b11/b2 248–257 (local opponents punish them); b10 without retarget 222 vs 257 with.
+   - **Feature A/B on dev-v11** (= wip-pre + ward_mode 2 + contest 0.3 + recall fix; 293/374, vs wip-abil 299, neutral on 2.2.2): b12 312 (37/18, p = 0.014), safe-bag 70 309 (p = 0.06), safe-bag 40 308, retarget only 308, gold 0.1 303 (fewer deaths), threat bank 20 301, gold 0.5/0.25 301/297.
+   - **Combinations:** b12 + safe 70: 301; **+ gold 0.1: 320 (44/17, p = 0.001)** = main-v11; + threat bank: 312; with safe 40: 316.
+   - **main-v11 validation** (see status block): beats main-v10 on pool v3 (p = 0.03) and on held-out variants (p < 0.001).
 8. **A stronger co-op protocol:** one rendezvous group per team (the lowest help-claimed id), with joiners committed until it is cleared. This is needed for rows-like maps.
 9. **Calibrate the estimator:** compare `cleared` telemetry (`hp_lost` vs `pred`) and fit `sim_dmg_fudge` per camp type.
 10. **Opponent pool:** partly done. `opp-locker` and `opp-hunter` exist, and every frozen `main-vN` is kept. Meta-deck bots `opp-meta1` and `opp-meta2` now exist (7g) but are not yet in `POOL`.

@@ -87,6 +87,10 @@ def load_stats(path: Path) -> dict:
 def build(bot: str) -> None:
     # --release (cambc >= 2.2): the platform's build (no debug_block, no fuel-pause imports). Games run with
     # --release too; a mismatch would make `cambc run` rebuild on demand, racing parallel games.
+    # cambc 2.2.2 bug: a bot's first --release build fails ("CMake did not generate compile_commands.json")
+    # until it has had one debug build, so fresh candidate copies get a debug build first.
+    if not (ROOT / "bots" / bot / ".cambc" / "build").exists():
+        subprocess.run([str(CAMBC), "build", bot], cwd=ROOT, capture_output=True, text=True)
     r = subprocess.run([str(CAMBC), "build", bot, "--release"], cwd=ROOT, capture_output=True, text=True)
     if r.returncode != 0:
         sys.exit(f"build failed for {bot}:\n{r.stdout}\n{r.stderr}")
