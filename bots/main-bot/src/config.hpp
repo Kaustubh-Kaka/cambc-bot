@@ -6,6 +6,9 @@
 
 namespace cfg {
 
+// Frozen version this code becomes (logged on the mapid line so platform games can be attributed).
+inline constexpr int bot_version = 10;
+
 // Draft preference, best first. Data (67 starter-level games): bruisers lead on gems/game and
 // gems/death; Cassi & Issac's linked death doubles downtime. deck_gen.hpp (written by tools/)
 // overrides it for roster experiments.
@@ -65,6 +68,10 @@ inline constexpr int shards_per_family = 5;
 // Every tunable number. tools/train_es.py writes params_gen.hpp to override the defaults.
 struct Params {
     float gold_weight = 0.25f;       // value of 1 gold relative to 1 gem in target scoring
+    float gold_floor = 0.05f;        // last-resort gold value on gem-scarce maps (gold camps buy shards)
+    float gold_scarce_frac = 0.4f;   // gem-scarce: fewer than this fraction of camp groups carry gems
+    int shop_trip_gold = 300;        // go home to shop with an empty bag and at least this much gold (0 = off)
+    int shop_anywhere = 1;           // 1: try to shop every turn (only Tavi's passive allows it away from spawn)
     float safety_frac = 0.30f;       // HP fraction that must remain after a simulated clear
     float retreat_frac = 0.20f;      // mid-fight: pull out when HP falls below this
     float recall_frac = 0.45f;       // with no safe target, recall below this HP fraction

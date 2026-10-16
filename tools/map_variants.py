@@ -50,7 +50,9 @@ def main() -> None:
         res = dict(pool.map(gen, maps))
     for m, vs in res.items():
         print(f"{m:<10} {len(vs)} variants, {sum(len(v['edits']) for v in vs) / max(len(vs), 1):.1f} edits each")
-    (OUT / "index.json").write_text(json.dumps(res, indent=1))
+    idx = OUT / "index.json"  # merge: a --maps run must not drop the other maps' entries
+    old = json.loads(idx.read_text()) if idx.exists() else {}
+    idx.write_text(json.dumps({**old, **res}, indent=1))
 
 
 if __name__ == "__main__":

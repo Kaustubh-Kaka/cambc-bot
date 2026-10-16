@@ -25,6 +25,8 @@ class Bot {
     float engage_hp = 0;               // our HP at engage, for sim calibration
     float engage_pred = 0;             // simulated damage at engage
     int my_slot = -1;                  // shared-memory byte owned by this champion
+    int team_n = 1;                    // ally champion bodies (set in init)
+    bool gems_scarce = false;          // few camp groups carry gems (contest, stampede): gold fallback on
     bool coop = false;                 // current target needs (or joined) a team clear
     int progress_target = -1, best_fd = 0, best_fd_round = 0;  // stuck detection
     int last_strike = -1;              // last round we struck the target

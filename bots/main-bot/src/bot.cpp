@@ -204,7 +204,7 @@ void Bot::init() {
     auto& map = mapcache::get();
     const std::uint32_t id = map.id();
     cfg::select_map(id);
-    tel::emit("mapid", "id", id, "table", cfg::map_entry(id) != nullptr);
+    tel::emit("mapid", "id", id, "table", cfg::map_entry(id) != nullptr, "ver", cfg::bot_version);
     if (cfg::P.ward_mode || cfg::P.share_danger) (void)map.enemy_field();  // ~12k: on the 2x-fuel setup turn
     empty_until.assign(map.groups.size(), 0);
     avoid_until.assign(map.groups.size(), 0);
@@ -213,6 +213,10 @@ void Bot::init() {
     // Shared-memory slot: rank of our champion type among allies (same answer in every ally process).
     std::vector<int> types;
     for (const auto& c : cambc::champions(team::ally)) types.push_back(int(c.champion_name()));
+    team_n = std::max(1, int(types.size()));
+    int gem_groups = 0;
+    for (const auto& g : map.groups) gem_groups += g.gems > 0;
+    gems_scarce = float(gem_groups) < cfg::P.gold_scarce_frac * float(map.groups.size());
     std::sort(types.begin(), types.end());
     const int mine = int(cambc::self().champion_name());
     my_slot = int(std::find(types.begin(), types.end(), mine) - types.begin());
@@ -746,7 +750,8 @@ void Bot::choose_target() {
     const float dpt = std::max(1.0f, champ::dpt(str, focus));
 
     // Score every group; reject unsafe ones with the closed-form estimate (cheap enough for all groups).
-    // Pass 1: solo-safe groups, plus joining allies who asked for help. Pass 2 (nothing found): ask for help.
+    // Pass 0: solo-safe groups, plus joining allies who asked for help. Pass 1 (nothing found): ask for help
+    // on a gem objective. Pass 2 (still nothing): gold camps at gold_floor.
     const float floor_hp = me.max_health() * cfg::P.safety_frac;
     int allies = 0;
     // vision::champions costs ~3k fuel; the global champions() costs 25-40k (measured).
@@ -756,7 +761,7 @@ void Bot::choose_target() {
     vec2 danger{};
     const bool has_danger = cfg::P.share_danger && danger_at(danger);
 
-    for (int pass = 0; pass < 2; ++pass) {
+    for (int pass = 0; pass < (gems_scarce ? 3 : 2); ++pass) {
         int best = -1;
         float best_score = 0, best_dmg = 0;
         int best_turns = 0;
@@ -769,10 +774,17 @@ void Bot::choose_target() {
             const int other = claim_of_other(g.id);
             if (other == 1) continue;                       // someone is soloing it
             const bool join = other == 2;
-            if (pass == 1 && join) continue;
+            if (pass >= 1 && join) continue;
+            if (pass == 1 && g.gems == 0) continue;         // only ask for help on gem objectives
+            // Big objectives (monolith, 200+ gems): a help call gathers the whole team.
+            const bool big = g.has_monolith || g.gems >= 200;
             // Best case (no clear time): skip groups that cannot beat the current best.
             const float travel = float(map.group_distance(g.id, me.position()));
-            const float value = float(g.gems) + cfg::P.gold_weight * float(g.gold);
+            // Pass 2 (last resort, no gem camp possible solo or with help): gold counts at least gold_floor.
+            // On contest/stampede-like maps gold camps buy shards until the gem objective becomes possible,
+            // and lifetime gold decides a 0-0 game.
+            const float gw = pass == 2 ? std::max(cfg::P.gold_weight, cfg::P.gold_floor) : cfg::P.gold_weight;
+            const float value = float(g.gems) + gw * float(g.gold);
             const float bonus = (join ? cfg::P.coop_bonus : 1.0f) * dmul;
             if (bonus * value / (travel + float(cfg::P.capture_turns)) <= best_score) continue;
             bool all_seen = true, any_alive = false;
@@ -792,7 +804,7 @@ void Bot::choose_target() {
                 est.finished = true;
             } else {
                 auto& ms = monsters_of(g);
-                const int helpers = (join || pass == 1) ? team_help : 1;  // requester and joiner must agree
+                const int helpers = (join || pass == 1) ? (big ? team_n : team_help) : 1;  // requester and joiner must agree
                 est = champ::estimate(ms, str, focus, mitigation(), dpt, helpers, cfg::P.pack_discount);
             }
             const float dmg = est.damage * cfg::P.sim_dmg_fudge;
@@ -826,7 +838,7 @@ void Bot::act() {
 
     const bool home = at_spawn();
     if (cfg::P.place_locks) place_lock(home);
-    if (home) shop();
+    if (home || cfg::P.shop_anywhere) shop();  // can_buy fails away from spawn, except for Tavi (passive)
     if (cfg::P.ward_mode && !home) place_ward_forward();
 
     // Our bag wins the game: tribute now. The channel is not cancelled by damage, only by stun/death/lock.
@@ -845,14 +857,17 @@ void Bot::act() {
     mark("recall");
     const bool engaged = engage_round >= 0 && target >= 0;
     // Low HP and not mid-fight: go home. Recall if spawn is far; damage cancels a recall.
-    if (!engaged && me.health() < me.max_health() * cfg::P.recall_frac) {
+    // Also go shopping with an empty bag and a full purse (on quiet maps nobody is ever sent home).
+    const bool shop_trip = !home && me.gem_count() == 0 && cfg::P.shop_trip_gold > 0
+        && int(me.gold_count()) >= cfg::P.shop_trip_gold;
+    if (!engaged && (me.health() < me.max_health() * cfg::P.recall_frac || shop_trip)) {
         bool threatened = false;
         for (const auto& [tile, hp] : S().camp_hp) threatened |= hp > 0 && dist(me.position(), tile) <= 3;
         for (const auto& e : S().enemies) threatened |= e.is_visible() && dist(me.position(), e.position()) <= 5;
         if (bank_gems(false)) return;
         if (!threatened && map.spawn_field().get(me.position()) > 8) {
             me.recall();
-            tel::emit("recall", "hp", me.health(), "bag", me.gem_count());
+            tel::emit("recall", "hp", me.health(), "bag", me.gem_count(), "shop", shop_trip);
         } else {
             mapcache::step_along(map.spawn_field());
         }

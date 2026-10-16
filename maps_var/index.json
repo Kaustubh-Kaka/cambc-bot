@@ -1,1946 +1,1089 @@
 {
- "collision": [
+ "ambush": [
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/collision/collision-v00.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/ambush/ambush-v00.map26a",
    "edits": [
     [
      "RemoveBush",
-     5,
-     17
-    ],
-    [
-     "RemoveBush",
-     8,
-     22
-    ],
-    [
-     "AddWall",
-     9,
-     2
-    ],
-    [
-     "AddWall",
-     26,
-     28
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/collision/collision-v01.map26a",
-   "edits": [
-    [
-     "RemoveWall",
-     33,
-     7
-    ],
-    [
-     "AddBush",
-     36,
-     28
-    ],
-    [
-     "AddBush",
-     37,
-     28
-    ],
-    [
-     "AddBush",
-     36,
-     29
-    ],
-    [
-     "AddBush",
-     37,
-     29
-    ],
-    [
-     "RemoveWall",
-     24,
-     8
-    ],
-    [
-     "AddBush",
-     20,
-     40
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/collision/collision-v02.map26a",
-   "edits": [
-    [
-     "RemoveWall",
-     33,
-     33
-    ],
-    [
-     "AddWall",
-     29,
-     31
-    ],
-    [
-     "RemoveBush",
-     1,
-     10
-    ],
-    [
-     "RemoveBush",
-     9,
-     26
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/collision/collision-v03.map26a",
-   "edits": [
-    [
-     "AddBush",
-     19,
-     6
-    ],
-    [
-     "AddBush",
-     20,
-     6
-    ],
-    [
-     "AddBush",
-     19,
-     7
-    ],
-    [
-     "AddBush",
-     20,
-     7
-    ],
-    [
-     "RemoveWall",
-     31,
-     33
-    ],
-    [
-     "RemoveBush",
-     8,
-     18
-    ],
-    [
-     "RemoveBush",
-     1,
-     9
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/collision/collision-v04.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     8,
-     22
-    ],
-    [
-     "AddBush",
-     40,
-     16
-    ],
-    [
-     "RemoveWall",
-     25,
-     9
-    ],
-    [
-     "AddWall",
-     24,
-     38
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/collision/collision-v05.map26a",
-   "edits": [
-    [
-     "RemoveWall",
-     28,
-     12
-    ],
-    [
-     "RemoveBush",
-     3,
-     11
-    ],
-    [
-     "AddBush",
-     14,
-     13
-    ],
-    [
-     "AddWall",
-     29,
-     15
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/collision/collision-v06.map26a",
-   "edits": [
-    [
-     "AddWall",
-     13,
-     32
-    ],
-    [
-     "AddBush",
-     28,
-     35
-    ],
-    [
-     "RemoveWall",
-     31,
-     25
-    ],
-    [
-     "AddBush",
-     31,
-     32
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/collision/collision-v07.map26a",
-   "edits": [
-    [
-     "RemoveWall",
-     24,
-     32
-    ],
-    [
-     "RemoveBush",
-     1,
-     7
-    ],
-    [
-     "RemoveWall",
-     29,
-     28
-    ],
-    [
-     "RemoveWall",
-     27,
-     29
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/collision/collision-v08.map26a",
-   "edits": [
-    [
-     "RemoveWall",
-     40,
-     33
-    ],
-    [
-     "AddBush",
-     12,
-     12
-    ],
-    [
-     "RemoveBush",
-     0,
-     13
-    ],
-    [
-     "AddBush",
-     29,
-     32
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/collision/collision-v09.map26a",
-   "edits": [
-    [
-     "AddBush",
-     38,
-     14
-    ],
-    [
-     "AddBush",
-     29,
-     25
-    ],
-    [
-     "AddBush",
-     30,
-     25
-    ],
-    [
-     "AddBush",
-     29,
-     26
-    ],
-    [
-     "AddBush",
-     28,
-     34
-    ],
-    [
-     "AddBush",
-     26,
-     26
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/collision/collision-v10.map26a",
-   "edits": [
-    [
-     "AddBush",
-     36,
-     29
-    ],
-    [
-     "AddBush",
-     37,
-     29
-    ],
-    [
-     "AddBush",
-     36,
-     30
-    ],
-    [
-     "AddBush",
-     37,
-     30
-    ],
-    [
-     "RemoveWall",
-     38,
-     33
-    ],
-    [
-     "AddBush",
-     16,
-     36
-    ],
-    [
-     "AddBush",
-     39,
-     27
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/collision/collision-v11.map26a",
-   "edits": [
-    [
-     "RemoveWall",
-     37,
-     33
-    ],
-    [
-     "AddBush",
-     15,
-     16
-    ],
-    [
-     "AddBush",
-     16,
-     16
-    ],
-    [
-     "AddBush",
-     15,
-     17
-    ],
-    [
-     "AddBush",
-     16,
-     17
-    ],
-    [
-     "AddBush",
-     18,
-     23
-    ],
-    [
-     "AddBush",
-     19,
-     23
-    ],
-    [
-     "AddBush",
-     18,
-     24
-    ],
-    [
-     "AddBush",
-     19,
-     24
-    ],
-    [
-     "AddBush",
-     8,
-     8
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/collision/collision-v12.map26a",
-   "edits": [
-    [
-     "AddBush",
-     29,
-     32
-    ],
-    [
-     "AddBush",
-     6,
-     32
-    ],
-    [
-     "AddBush",
-     7,
-     32
-    ],
-    [
-     "AddBush",
-     6,
-     33
-    ],
-    [
-     "AddBush",
-     7,
-     33
-    ],
-    [
-     "RemoveWall",
-     33,
-     7
-    ],
-    [
-     "AddBush",
-     10,
-     30
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/collision/collision-v13.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     2,
-     8
-    ],
-    [
-     "AddBush",
-     24,
-     29
-    ],
-    [
-     "RemoveBush",
-     4,
-     24
-    ],
-    [
-     "AddBush",
-     5,
-     13
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/collision/collision-v14.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     12,
-     23
-    ],
-    [
-     "AddWall",
-     22,
-     31
-    ],
-    [
-     "AddBush",
-     26,
-     6
-    ],
-    [
-     "RemoveBush",
-     4,
-     24
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/collision/collision-v15.map26a",
-   "edits": [
-    [
-     "AddBush",
-     13,
-     16
-    ],
-    [
-     "AddBush",
-     14,
-     16
-    ],
-    [
-     "AddBush",
-     14,
-     17
-    ],
-    [
-     "RemoveWall",
-     31,
-     33
-    ],
-    [
-     "RemoveWall",
-     33,
-     23
-    ],
-    [
-     "AddBush",
-     23,
-     34
-    ],
-    [
-     "AddBush",
-     24,
-     34
-    ],
-    [
-     "AddBush",
-     23,
-     35
-    ],
-    [
-     "AddBush",
-     24,
-     35
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/collision/collision-v16.map26a",
-   "edits": [
-    [
-     "RemoveWall",
-     27,
-     29
-    ],
-    [
-     "AddBush",
-     17,
-     36
-    ],
-    [
-     "AddBush",
-     18,
-     36
-    ],
-    [
-     "AddBush",
-     17,
-     37
-    ],
-    [
-     "AddBush",
-     18,
-     37
-    ],
-    [
-     "AddBush",
-     15,
-     40
-    ],
-    [
-     "AddBush",
-     16,
-     40
-    ],
-    [
-     "RemoveWall",
-     32,
-     16
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/collision/collision-v17.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     9,
-     17
-    ],
-    [
-     "RemoveWall",
-     27,
-     33
-    ],
-    [
-     "RemoveWall",
-     24,
-     7
-    ],
-    [
-     "AddBush",
-     31,
-     19
-    ],
-    [
-     "AddBush",
-     32,
-     19
-    ],
-    [
-     "AddBush",
-     31,
-     20
-    ],
-    [
-     "AddBush",
-     32,
-     20
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/collision/collision-v18.map26a",
-   "edits": [
-    [
-     "AddBush",
-     10,
-     2
-    ],
-    [
-     "AddBush",
-     11,
-     2
-    ],
-    [
-     "RemoveBush",
-     8,
-     15
-    ],
-    [
-     "RemoveBush",
-     1,
-     30
-    ],
-    [
-     "RemoveBush",
-     1,
-     30
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/collision/collision-v19.map26a",
-   "edits": [
-    [
-     "AddWall",
-     32,
-     12
-    ],
-    [
-     "AddWall",
-     27,
-     17
-    ],
-    [
-     "RemoveWall",
-     29,
-     33
-    ],
-    [
-     "RemoveBush",
-     1,
-     33
-    ]
-   ]
-  }
- ],
- "corners": [
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/corners/corners-v00.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     35,
-     43
-    ],
-    [
-     "RemoveBush",
-     48,
-     24
-    ],
-    [
-     "AddBush",
-     0,
-     36
-    ],
-    [
-     "AddBush",
-     1,
-     36
-    ],
-    [
-     "AddBush",
-     0,
-     37
-    ],
-    [
-     "AddBush",
-     1,
-     37
-    ],
-    [
-     "RemoveWall",
-     13,
-     50
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/corners/corners-v01.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     48,
-     22
-    ],
-    [
-     "AddBush",
-     57,
-     64
-    ],
-    [
-     "AddBush",
-     56,
-     46
-    ],
-    [
-     "AddBush",
-     11,
-     13
-    ],
-    [
-     "AddBush",
-     12,
-     13
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/corners/corners-v02.map26a",
-   "edits": [
-    [
-     "AddWall",
-     63,
-     27
-    ],
-    [
-     "RemoveWall",
-     29,
-     61
-    ],
-    [
-     "RemoveWall",
-     41,
-     63
-    ],
-    [
-     "AddBush",
-     11,
-     27
-    ],
-    [
-     "AddBush",
-     12,
-     27
-    ],
-    [
-     "AddBush",
-     11,
-     28
-    ],
-    [
-     "AddBush",
-     12,
-     28
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/corners/corners-v03.map26a",
-   "edits": [
-    [
-     "AddBush",
-     49,
-     33
-    ],
-    [
-     "AddBush",
-     38,
-     60
-    ],
-    [
-     "AddBush",
-     36,
-     47
-    ],
-    [
-     "RemoveWall",
-     57,
-     49
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/corners/corners-v04.map26a",
-   "edits": [
-    [
-     "AddWall",
-     60,
-     26
-    ],
-    [
-     "AddBush",
-     2,
-     61
-    ],
-    [
-     "AddBush",
-     52,
-     27
-    ],
-    [
-     "AddBush",
-     53,
-     27
-    ],
-    [
-     "AddBush",
-     52,
-     28
-    ],
-    [
-     "AddBush",
-     53,
-     28
-    ],
-    [
-     "RemoveWall",
-     27,
-     64
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/corners/corners-v05.map26a",
-   "edits": [
-    [
-     "RemoveWall",
-     29,
-     58
-    ],
-    [
-     "RemoveWall",
-     29,
+     59,
      62
     ],
     [
-     "RemoveWall",
-     29,
-     60
+     "AddBush",
+     8,
+     23
     ],
     [
-     "RemoveWall",
+     "AddBush",
+     9,
+     23
+    ],
+    [
+     "AddBush",
+     8,
+     24
+    ],
+    [
+     "AddBush",
+     9,
+     24
+    ],
+    [
+     "AddBush",
+     28,
+     68
+    ],
+    [
+     "AddBush",
      29,
-     57
+     68
+    ],
+    [
+     "AddBush",
+     28,
+     69
+    ],
+    [
+     "AddBush",
+     29,
+     69
+    ],
+    [
+     "AddBush",
+     63,
+     92
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/corners/corners-v06.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/ambush/ambush-v01.map26a",
    "edits": [
     [
-     "AddBush",
-     56,
-     45
-    ],
-    [
-     "AddBush",
-     57,
-     45
-    ],
-    [
-     "AddBush",
-     56,
-     46
-    ],
-    [
-     "AddBush",
-     57,
-     46
-    ],
-    [
-     "RemoveWall",
-     41,
-     55
-    ],
-    [
-     "RemoveWall",
-     47,
-     64
-    ],
-    [
-     "RemoveWall",
-     57,
-     49
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/corners/corners-v07.map26a",
-   "edits": [
-    [
-     "RemoveWall",
-     41,
-     61
+     "RemoveBush",
+     58,
+     44
     ],
     [
      "AddWall",
-     16,
-     13
+     67,
+     88
     ],
     [
      "AddBush",
-     28,
-     6
+     49,
+     46
     ],
     [
      "AddBush",
-     29,
-     6
+     88,
+     35
     ],
     [
      "AddBush",
-     28,
-     7
+     89,
+     35
     ],
     [
      "AddBush",
-     29,
-     7
+     88,
+     36
     ],
     [
-     "RemoveBush",
-     18,
-     26
+     "AddBush",
+     89,
+     36
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/corners/corners-v08.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/ambush/ambush-v02.map26a",
    "edits": [
     [
      "RemoveBush",
-     22,
-     25
+     26,
+     45
+    ],
+    [
+     "AddWall",
+     68,
+     83
+    ],
+    [
+     "AddBush",
+     59,
+     23
+    ],
+    [
+     "AddBush",
+     41,
+     86
     ],
     [
      "AddBush",
      42,
-     12
+     86
     ],
     [
      "AddBush",
-     40,
-     27
+     41,
+     87
     ],
     [
      "AddBush",
-     34,
-     55
-    ],
-    [
-     "AddBush",
-     35,
-     55
-    ],
-    [
-     "AddBush",
-     34,
-     56
-    ],
-    [
-     "AddBush",
-     35,
-     56
+     42,
+     87
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/corners/corners-v09.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/ambush/ambush-v03.map26a",
    "edits": [
     [
+     "AddBush",
+     24,
+     2
+    ],
+    [
+     "AddBush",
+     25,
+     2
+    ],
+    [
+     "AddBush",
+     24,
+     3
+    ],
+    [
+     "AddBush",
+     25,
+     3
+    ],
+    [
+     "AddBush",
+     0,
+     59
+    ],
+    [
      "AddWall",
+     90,
+     58
+    ],
+    [
+     "AddBush",
      7,
-     13
+     68
     ],
     [
-     "RemoveWall",
-     57,
-     48
+     "AddBush",
+     8,
+     68
     ],
     [
-     "AddWall",
-     62,
-     39
+     "AddBush",
+     7,
+     69
     ],
     [
-     "AddWall",
-     40,
+     "AddBush",
+     8,
      69
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/corners/corners-v10.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/ambush/ambush-v04.map26a",
    "edits": [
     [
      "AddBush",
-     12,
-     49
+     79,
+     65
+    ],
+    [
+     "AddBush",
+     80,
+     65
+    ],
+    [
+     "AddBush",
+     79,
+     66
+    ],
+    [
+     "AddBush",
+     80,
+     66
+    ],
+    [
+     "AddBush",
+     16,
+     18
+    ],
+    [
+     "AddBush",
+     17,
+     18
+    ],
+    [
+     "AddBush",
+     16,
+     19
+    ],
+    [
+     "AddBush",
+     17,
+     19
     ],
     [
      "AddWall",
-     64,
-     49
-    ],
-    [
-     "AddBush",
-     39,
-     24
-    ],
-    [
-     "AddBush",
-     40,
-     24
-    ],
-    [
-     "AddBush",
-     39,
-     25
-    ],
-    [
-     "AddBush",
-     40,
-     25
+     89,
+     38
     ],
     [
      "RemoveWall",
+     36,
+     17
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/ambush/ambush-v05.map26a",
+   "edits": [
+    [
+     "AddBush",
+     39,
+     8
+    ],
+    [
+     "AddWall",
+     46,
+     11
+    ],
+    [
+     "AddBush",
      57,
+     54
+    ],
+    [
+     "RemoveWall",
+     16,
      51
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/corners/corners-v11.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/ambush/ambush-v06.map26a",
    "edits": [
-    [
-     "AddBush",
-     29,
-     9
-    ],
     [
      "AddWall",
-     49,
-     39
-    ],
-    [
-     "AddBush",
-     12,
-     22
-    ],
-    [
-     "AddBush",
-     53,
-     29
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/corners/corners-v12.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     1,
-     20
-    ],
-    [
-     "RemoveBush",
-     21,
-     26
-    ],
-    [
-     "AddBush",
-     34,
-     67
-    ],
-    [
-     "AddBush",
-     49,
-     54
-    ],
-    [
-     "AddBush",
-     50,
-     54
-    ],
-    [
-     "AddBush",
-     49,
-     55
-    ],
-    [
-     "AddBush",
-     50,
-     55
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/corners/corners-v13.map26a",
-   "edits": [
-    [
-     "AddBush",
-     69,
-     14
-    ],
-    [
-     "AddBush",
-     17,
-     60
-    ],
-    [
-     "AddWall",
-     8,
-     59
+     96,
+     38
     ],
     [
      "RemoveWall",
-     41,
-     55
+     56,
+     69
+    ],
+    [
+     "AddWall",
+     15,
+     3
+    ],
+    [
+     "RemoveWall",
+     56,
+     84
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/corners/corners-v14.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/ambush/ambush-v07.map26a",
+   "edits": [
+    [
+     "RemoveWall",
+     29,
+     37
+    ],
+    [
+     "RemoveBush",
+     61,
+     62
+    ],
+    [
+     "AddBush",
+     73,
+     95
+    ],
+    [
+     "AddBush",
+     63,
+     87
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/ambush/ambush-v08.map26a",
    "edits": [
     [
      "AddBush",
-     64,
-     32
+     72,
+     27
     ],
     [
-     "AddBush",
-     5,
+     "RemoveBush",
+     57,
+     61
+    ],
+    [
+     "RemoveBush",
+     40,
+     61
+    ],
+    [
+     "RemoveWall",
+     32,
+     31
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/ambush/ambush-v09.map26a",
+   "edits": [
+    [
+     "AddWall",
+     48,
      36
     ],
     [
-     "AddBush",
-     57,
-     55
-    ],
-    [
-     "AddBush",
-     58,
-     55
-    ],
-    [
-     "AddBush",
-     57,
+     "RemoveBush",
+     41,
      56
     ],
     [
      "AddBush",
-     58,
-     56
+     45,
+     57
+    ],
+    [
+     "RemoveBush",
+     61,
+     61
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/ambush/ambush-v10.map26a",
+   "edits": [
+    [
+     "RemoveBush",
+     60,
+     61
     ],
     [
      "AddWall",
-     6,
+     72,
+     82
+    ],
+    [
+     "RemoveWall",
+     71,
+     73
+    ],
+    [
+     "RemoveBush",
+     58,
      38
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/corners/corners-v15.map26a",
-   "edits": [
-    [
-     "AddBush",
-     33,
-     50
-    ],
-    [
-     "AddBush",
-     34,
-     50
-    ],
-    [
-     "AddBush",
-     33,
-     51
-    ],
-    [
-     "AddBush",
-     34,
-     51
-    ],
-    [
-     "AddBush",
-     30,
-     39
-    ],
-    [
-     "AddBush",
-     28,
-     31
-    ],
-    [
-     "RemoveBush",
-     35,
-     44
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/corners/corners-v16.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/ambush/ambush-v11.map26a",
    "edits": [
     [
      "RemoveWall",
-     41,
-     63
-    ],
-    [
-     "RemoveBush",
-     35,
-     42
-    ],
-    [
-     "RemoveWall",
-     24,
-     64
-    ],
-    [
-     "RemoveWall",
-     24,
-     64
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/corners/corners-v17.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     19,
-     26
-    ],
-    [
-     "RemoveBush",
-     35,
-     44
-    ],
-    [
-     "AddBush",
-     43,
-     45
+     65,
+     62
     ],
     [
      "AddWall",
-     21,
-     69
+     97,
+     81
+    ],
+    [
+     "RemoveWall",
+     44,
+     75
+    ],
+    [
+     "AddWall",
+     69,
+     87
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/corners/corners-v18.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/ambush/ambush-v12.map26a",
    "edits": [
     [
+     "RemoveBush",
+     36,
+     37
+    ],
+    [
+     "AddWall",
+     40,
+     58
+    ],
+    [
+     "AddBush",
+     82,
+     24
+    ],
+    [
+     "AddBush",
+     90,
+     63
+    ],
+    [
+     "AddBush",
+     91,
+     63
+    ],
+    [
+     "AddBush",
+     90,
+     64
+    ],
+    [
+     "AddBush",
+     91,
+     64
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/ambush/ambush-v13.map26a",
+   "edits": [
+    [
+     "AddBush",
+     26,
+     69
+    ],
+    [
+     "AddBush",
+     27,
+     69
+    ],
+    [
+     "AddBush",
+     26,
+     70
+    ],
+    [
+     "AddBush",
+     27,
+     70
+    ],
+    [
      "RemoveWall",
-     29,
+     56,
+     42
+    ],
+    [
+     "RemoveBush",
+     57,
+     38
+    ],
+    [
+     "AddBush",
+     14,
+     59
+    ],
+    [
+     "AddBush",
+     15,
+     59
+    ],
+    [
+     "AddBush",
+     14,
      60
     ],
     [
      "AddBush",
-     0,
-     57
-    ],
-    [
-     "AddBush",
-     38,
-     19
-    ],
-    [
-     "AddBush",
-     39,
-     19
-    ],
-    [
-     "AddBush",
-     38,
-     20
-    ],
-    [
-     "AddBush",
-     39,
-     20
-    ],
-    [
-     "AddBush",
-     61,
-     33
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/corners/corners-v19.map26a",
-   "edits": [
-    [
-     "AddBush",
-     50,
-     36
-    ],
-    [
-     "AddBush",
-     13,
-     47
-    ],
-    [
-     "AddBush",
-     14,
-     47
-    ],
-    [
-     "AddBush",
-     14,
-     48
-    ],
-    [
-     "AddWall",
-     32,
-     62
-    ],
-    [
-     "RemoveWall",
-     57,
-     49
-    ]
-   ]
-  }
- ],
- "elkring": [
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/elkring/elkring-v00.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     14,
-     21
-    ],
-    [
-     "AddBush",
-     19,
-     7
-    ],
-    [
-     "RemoveBush",
-     8,
-     21
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/elkring/elkring-v01.map26a",
-   "edits": [
-    [
-     "AddBush",
-     10,
-     6
-    ],
-    [
-     "AddBush",
-     22,
-     24
-    ],
-    [
-     "AddBush",
-     23,
-     24
-    ],
-    [
-     "AddBush",
-     22,
-     25
-    ],
-    [
-     "AddBush",
-     23,
-     25
-    ],
-    [
-     "AddBush",
-     23,
-     0
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/elkring/elkring-v02.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     7,
-     21
-    ],
-    [
-     "AddWall",
-     6,
-     2
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/elkring/elkring-v03.map26a",
-   "edits": [
-    [
-     "AddWall",
      15,
-     7
-    ],
-    [
-     "AddBush",
-     18,
-     6
-    ],
-    [
-     "AddBush",
-     19,
-     6
-    ],
-    [
-     "AddBush",
-     18,
-     7
-    ],
-    [
-     "AddBush",
-     19,
-     7
-    ],
-    [
-     "AddBush",
-     20,
-     12
-    ],
-    [
-     "AddBush",
-     21,
-     12
-    ],
-    [
-     "AddBush",
-     20,
-     13
-    ],
-    [
-     "AddBush",
-     21,
-     13
-    ],
-    [
-     "AddBush",
-     20,
-     13
-    ],
-    [
-     "AddBush",
-     21,
-     13
-    ],
-    [
-     "AddBush",
-     20,
-     14
-    ],
-    [
-     "AddBush",
-     21,
-     14
+     60
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/elkring/elkring-v04.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/ambush/ambush-v14.map26a",
    "edits": [
-    [
-     "AddBush",
-     16,
-     28
-    ],
-    [
-     "AddWall",
-     15,
-     7
-    ],
     [
      "RemoveBush",
-     7,
-     20
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/elkring/elkring-v05.map26a",
-   "edits": [
-    [
-     "AddBush",
-     10,
-     19
+     25,
+     63
     ],
     [
-     "AddWall",
-     11,
+     "AddBush",
+     40,
      29
     ],
     [
      "AddBush",
+     41,
+     29
+    ],
+    [
+     "AddBush",
+     40,
+     30
+    ],
+    [
+     "AddBush",
+     41,
+     30
+    ],
+    [
+     "AddBush",
+     18,
+     9
+    ],
+    [
+     "AddBush",
      19,
-     27
+     9
     ],
     [
      "AddBush",
-     20,
-     27
-    ],
-    [
-     "AddBush",
-     19,
-     28
-    ],
-    [
-     "AddBush",
-     20,
-     28
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/elkring/elkring-v06.map26a",
-   "edits": [
-    [
-     "AddBush",
-     21,
-     5
-    ],
-    [
-     "AddWall",
-     28,
-     18
-    ],
-    [
-     "AddWall",
-     6,
+     18,
      10
     ],
     [
      "AddBush",
-     20,
-     28
+     19,
+     10
+    ],
+    [
+     "AddBush",
+     85,
+     22
+    ],
+    [
+     "AddBush",
+     85,
+     23
+    ],
+    [
+     "AddBush",
+     86,
+     23
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/elkring/elkring-v07.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/ambush/ambush-v15.map26a",
    "edits": [
     [
      "AddBush",
-     9,
-     11
+     59,
+     96
+    ],
+    [
+     "AddBush",
+     60,
+     96
+    ],
+    [
+     "AddBush",
+     59,
+     97
+    ],
+    [
+     "AddBush",
+     60,
+     97
+    ],
+    [
+     "AddBush",
+     86,
+     58
     ],
     [
      "RemoveBush",
-     9,
-     21
+     40,
+     55
     ],
     [
      "AddBush",
-     19,
-     26
-    ],
-    [
-     "AddBush",
-     20,
-     26
-    ],
-    [
-     "AddBush",
-     19,
-     27
-    ],
-    [
-     "AddBush",
-     20,
-     27
-    ],
-    [
-     "RemoveBush",
-     7,
-     15
+     28,
+     17
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/elkring/elkring-v08.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/ambush/ambush-v16.map26a",
    "edits": [
     [
+     "RemoveWall",
+     56,
+     66
+    ],
+    [
+     "AddBush",
+     91,
+     34
+    ],
+    [
+     "AddBush",
+     92,
+     34
+    ],
+    [
+     "AddBush",
+     91,
+     35
+    ],
+    [
+     "AddBush",
+     92,
+     35
+    ],
+    [
      "AddWall",
-     12,
-     11
+     48,
+     67
     ],
     [
      "RemoveBush",
-     15,
-     8
+     61,
+     31
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/ambush/ambush-v17.map26a",
+   "edits": [
+    [
+     "RemoveBush",
+     39,
+     55
     ],
     [
      "AddBush",
-     16,
-     1
+     94,
+     72
     ],
     [
      "AddBush",
-     16,
-     2
+     20,
+     69
     ],
+    [
+     "RemoveBush",
+     41,
+     38
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/ambush/ambush-v18.map26a",
+   "edits": [
     [
      "AddWall",
+     34,
+     23
+    ],
+    [
+     "RemoveBush",
+     42,
+     54
+    ],
+    [
+     "AddBush",
+     40,
+     43
+    ],
+    [
+     "RemoveBush",
+     72,
+     53
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/ambush/ambush-v19.map26a",
+   "edits": [
+    [
+     "AddBush",
+     61,
+     10
+    ],
+    [
+     "AddBush",
      22,
-     5
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/elkring/elkring-v09.map26a",
-   "edits": [
-    [
-     "AddBush",
-     8,
-     11
+     25
     ],
     [
      "AddBush",
-     15,
-     0
+     23,
+     25
     ],
     [
      "AddBush",
-     16,
-     0
+     22,
+     26
     ],
     [
-     "AddBush",
-     15,
-     1
-    ],
-    [
-     "AddBush",
-     16,
-     1
+     "RemoveWall",
+     27,
+     38
     ],
     [
      "AddWall",
-     23,
+     94,
+     50
+    ]
+   ]
+  }
+ ],
+ "contest": [
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/contest/contest-v00.map26a",
+   "edits": [
+    [
+     "RemoveBush",
+     28,
+     22
+    ],
+    [
+     "AddBush",
+     2,
+     11
+    ],
+    [
+     "RemoveBush",
+     21,
+     24
+    ],
+    [
+     "AddBush",
+     12,
+     3
+    ],
+    [
+     "AddBush",
+     13,
+     3
+    ],
+    [
+     "AddBush",
+     12,
+     4
+    ],
+    [
+     "AddBush",
+     13,
      4
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/elkring/elkring-v10.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/contest/contest-v01.map26a",
    "edits": [
     [
-     "AddBush",
-     27,
+     "RemoveWall",
+     32,
+     21
+    ],
+    [
+     "RemoveBush",
+     26,
      21
     ],
     [
      "AddBush",
-     14,
-     23
+     36,
+     35
     ],
     [
      "AddBush",
-     15,
-     23
+     37,
+     35
     ],
     [
      "AddBush",
-     14,
-     24
+     36,
+     36
     ],
     [
      "AddBush",
-     15,
-     24
+     37,
+     36
+    ],
+    [
+     "RemoveWall",
+     29,
+     14
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/contest/contest-v02.map26a",
+   "edits": [
+    [
+     "AddWall",
+     47,
+     17
     ],
     [
      "AddWall",
-     6,
-     12
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/elkring/elkring-v11.map26a",
-   "edits": [
-    [
-     "AddBush",
-     27,
-     15
-    ],
-    [
-     "AddBush",
-     28,
-     15
-    ],
-    [
-     "AddBush",
-     27,
-     16
-    ],
-    [
-     "AddBush",
-     28,
-     16
-    ],
-    [
-     "AddBush",
-     23,
-     22
-    ],
-    [
-     "AddBush",
-     24,
-     22
-    ],
-    [
-     "AddBush",
-     23,
-     23
-    ],
-    [
-     "AddBush",
-     24,
-     23
-    ],
-    [
-     "RemoveBush",
-     13,
-     21
-    ],
-    [
-     "AddWall",
-     20,
-     26
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/elkring/elkring-v12.map26a",
-   "edits": [
-    [
-     "AddBush",
-     16,
-     5
-    ],
-    [
-     "AddBush",
-     17,
-     5
-    ],
-    [
-     "AddBush",
-     16,
-     6
-    ],
-    [
-     "AddBush",
-     17,
-     6
-    ],
-    [
-     "AddBush",
-     13,
-     27
-    ],
-    [
-     "AddBush",
-     14,
-     27
-    ],
-    [
-     "AddBush",
-     13,
-     28
-    ],
-    [
-     "AddBush",
-     14,
-     28
-    ],
-    [
-     "AddBush",
-     14,
-     20
-    ],
-    [
-     "AddBush",
-     15,
-     20
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/elkring/elkring-v13.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     22,
-     12
-    ],
-    [
-     "AddBush",
      19,
-     26
-    ],
-    [
-     "AddBush",
-     20,
-     26
-    ],
-    [
-     "AddBush",
-     19,
-     27
-    ],
-    [
-     "AddBush",
-     20,
-     27
-    ],
-    [
-     "RemoveBush",
-     7,
-     16
-    ],
-    [
-     "RemoveBush",
-     7,
-     16
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/elkring/elkring-v14.map26a",
-   "edits": [
-    [
-     "AddBush",
-     17,
-     11
-    ],
-    [
-     "AddBush",
-     18,
-     11
-    ],
-    [
-     "AddBush",
-     18,
-     12
-    ],
-    [
-     "AddBush",
-     21,
-     10
-    ],
-    [
-     "RemoveBush",
-     16,
-     21
-    ],
-    [
-     "RemoveBush",
-     11,
-     21
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/elkring/elkring-v15.map26a",
-   "edits": [
-    [
-     "AddBush",
-     7,
-     9
-    ],
-    [
-     "RemoveBush",
-     7,
-     16
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/elkring/elkring-v16.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     13,
-     21
-    ],
-    [
-     "AddWall",
-     7,
      8
     ],
     [
      "AddWall",
-     10,
-     29
+     29,
+     18
     ],
     [
      "AddBush",
-     6,
-     10
+     48,
+     15
+    ],
+    [
+     "AddBush",
+     49,
+     15
+    ],
+    [
+     "AddBush",
+     48,
+     16
+    ],
+    [
+     "AddBush",
+     49,
+     16
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/elkring/elkring-v17.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/contest/contest-v03.map26a",
    "edits": [
     [
      "AddWall",
-     20,
+     22,
+     44
+    ],
+    [
+     "AddWall",
+     8,
      22
+    ],
+    [
+     "RemoveWall",
+     29,
+     21
+    ],
+    [
+     "AddWall",
+     40,
+     3
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/contest/contest-v04.map26a",
+   "edits": [
+    [
+     "RemoveWall",
+     13,
+     29
+    ],
+    [
+     "AddBush",
+     31,
+     48
+    ],
+    [
+     "AddBush",
+     49,
+     21
+    ],
+    [
+     "RemoveWall",
+     19,
+     35
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/contest/contest-v05.map26a",
+   "edits": [
+    [
+     "AddBush",
+     29,
+     36
+    ],
+    [
+     "RemoveBush",
+     25,
+     21
+    ],
+    [
+     "RemoveWall",
+     28,
+     20
+    ],
+    [
+     "AddBush",
+     24,
+     45
+    ],
+    [
+     "AddBush",
+     25,
+     45
+    ],
+    [
+     "AddBush",
+     24,
+     46
+    ],
+    [
+     "AddBush",
+     25,
+     46
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/contest/contest-v06.map26a",
+   "edits": [
+    [
+     "AddBush",
+     29,
+     3
+    ],
+    [
+     "RemoveBush",
+     28,
+     25
+    ],
+    [
+     "AddWall",
+     20,
+     42
+    ],
+    [
+     "RemoveWall",
+     33,
+     21
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/contest/contest-v07.map26a",
+   "edits": [
+    [
+     "AddWall",
+     23,
+     7
+    ],
+    [
+     "RemoveWall",
+     28,
+     14
+    ],
+    [
+     "RemoveBush",
+     28,
+     28
+    ],
+    [
+     "RemoveBush",
+     21,
+     22
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/contest/contest-v08.map26a",
+   "edits": [
+    [
+     "AddBush",
+     3,
+     10
+    ],
+    [
+     "AddBush",
+     4,
+     10
+    ],
+    [
+     "AddBush",
+     3,
+     11
+    ],
+    [
+     "AddBush",
+     4,
+     11
+    ],
+    [
+     "RemoveBush",
+     28,
+     22
+    ],
+    [
+     "RemoveWall",
+     21,
+     35
+    ],
+    [
+     "AddWall",
+     3,
+     38
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/contest/contest-v09.map26a",
+   "edits": [
+    [
+     "RemoveWall",
+     28,
+     20
+    ],
+    [
+     "AddWall",
+     10,
+     35
+    ],
+    [
+     "RemoveBush",
+     26,
+     28
+    ],
+    [
+     "AddWall",
+     42,
+     34
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/contest/contest-v10.map26a",
+   "edits": [
+    [
+     "AddBush",
+     13,
+     40
+    ],
+    [
+     "AddBush",
+     8,
+     29
     ],
     [
      "AddBush",
@@ -1948,4131 +1091,4321 @@
      29
     ],
     [
-     "RemoveBush",
-     22,
-     9
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/elkring/elkring-v18.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     18,
-     8
-    ],
-    [
-     "RemoveBush",
-     10,
-     21
-    ],
-    [
-     "AddWall",
-     7,
-     13
-    ],
-    [
-     "RemoveBush",
-     22,
-     14
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/elkring/elkring-v19.map26a",
-   "edits": [
-    [
      "AddBush",
-     24,
-     17
-    ],
-    [
-     "AddBush",
-     25,
-     17
-    ],
-    [
-     "AddBush",
-     24,
-     18
-    ],
-    [
-     "AddBush",
-     25,
-     18
-    ],
-    [
-     "RemoveBush",
-     16,
-     8
-    ],
-    [
-     "RemoveBush",
      8,
-     21
-    ]
-   ]
-  }
- ],
- "expanse": [
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/expanse/expanse-v00.map26a",
-   "edits": [
-    [
-     "AddWall",
-     64,
-     6
+     30
     ],
     [
-     "RemoveWall",
+     "AddBush",
+     9,
+     30
+    ],
+    [
+     "RemoveBush",
+     28,
+     28
+    ],
+    [
+     "AddBush",
      47,
-     71
-    ],
-    [
-     "AddBush",
-     29,
-     14
-    ],
-    [
-     "AddBush",
-     30,
-     14
-    ],
-    [
-     "AddBush",
-     29,
-     15
-    ],
-    [
-     "AddBush",
-     30,
-     15
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/expanse/expanse-v01.map26a",
-   "edits": [
-    [
-     "AddBush",
-     31,
-     7
-    ],
-    [
-     "AddWall",
-     37,
-     9
-    ],
-    [
-     "AddBush",
-     45,
-     43
-    ],
-    [
-     "RemoveWall",
-     61,
-     65
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/expanse/expanse-v02.map26a",
-   "edits": [
-    [
-     "RemoveWall",
-     77,
-     40
-    ],
-    [
-     "AddWall",
-     45,
-     45
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/expanse/expanse-v03.map26a",
-   "edits": [
-    [
-     "AddBush",
-     1,
-     68
-    ],
-    [
-     "AddBush",
-     16,
-     25
-    ],
-    [
-     "AddWall",
-     62,
-     66
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/expanse/expanse-v04.map26a",
-   "edits": [
-    [
-     "AddBush",
-     59,
-     71
-    ],
-    [
-     "AddBush",
-     44,
-     47
-    ],
-    [
-     "AddBush",
-     45,
-     47
-    ],
-    [
-     "AddBush",
-     44,
-     48
-    ],
-    [
-     "AddBush",
-     45,
-     48
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/expanse/expanse-v05.map26a",
-   "edits": [
-    [
-     "AddBush",
-     55,
      29
     ],
     [
      "AddBush",
-     21,
-     26
+     48,
+     29
     ],
     [
      "AddBush",
-     22,
-     26
+     47,
+     30
     ],
     [
      "AddBush",
-     21,
-     27
-    ],
-    [
-     "AddBush",
-     22,
-     27
-    ],
-    [
-     "AddWall",
-     24,
-     39
+     48,
+     30
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/expanse/expanse-v06.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/contest/contest-v11.map26a",
    "edits": [
+    [
+     "RemoveBush",
+     26,
+     28
+    ],
+    [
+     "AddWall",
+     31,
+     30
+    ],
+    [
+     "RemoveWall",
+     33,
+     21
+    ],
+    [
+     "AddWall",
+     30,
+     29
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/contest/contest-v12.map26a",
+   "edits": [
+    [
+     "AddBush",
+     8,
+     11
+    ],
+    [
+     "AddBush",
+     36,
+     46
+    ],
+    [
+     "AddWall",
+     37,
+     2
+    ],
+    [
+     "AddBush",
+     4,
+     12
+    ],
+    [
+     "AddBush",
+     5,
+     12
+    ],
+    [
+     "AddBush",
+     4,
+     13
+    ],
+    [
+     "AddBush",
+     5,
+     13
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/contest/contest-v13.map26a",
+   "edits": [
+    [
+     "AddBush",
+     10,
+     27
+    ],
+    [
+     "AddBush",
+     14,
+     29
+    ],
+    [
+     "AddBush",
+     14,
+     30
+    ],
+    [
+     "RemoveBush",
+     28,
+     22
+    ],
+    [
+     "RemoveBush",
+     26,
+     28
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/contest/contest-v14.map26a",
+   "edits": [
+    [
+     "AddBush",
+     36,
+     34
+    ],
+    [
+     "AddWall",
+     20,
+     40
+    ],
+    [
+     "RemoveBush",
+     25,
+     28
+    ],
+    [
+     "RemoveBush",
+     28,
+     24
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/contest/contest-v15.map26a",
+   "edits": [
+    [
+     "AddBush",
+     10,
+     38
+    ],
+    [
+     "RemoveBush",
+     27,
+     21
+    ],
+    [
+     "RemoveBush",
+     26,
+     28
+    ],
+    [
+     "AddBush",
+     11,
+     47
+    ],
+    [
+     "AddBush",
+     12,
+     47
+    ],
+    [
+     "AddBush",
+     11,
+     48
+    ],
+    [
+     "AddBush",
+     12,
+     48
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/contest/contest-v16.map26a",
+   "edits": [
+    [
+     "AddWall",
+     37,
+     26
+    ],
+    [
+     "AddWall",
+     30,
+     17
+    ],
+    [
+     "AddBush",
+     18,
+     36
+    ],
+    [
+     "AddBush",
+     19,
+     36
+    ],
+    [
+     "AddBush",
+     18,
+     37
+    ],
+    [
+     "AddBush",
+     19,
+     37
+    ],
+    [
+     "RemoveBush",
+     28,
+     26
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/contest/contest-v17.map26a",
+   "edits": [
+    [
+     "AddWall",
+     2,
+     23
+    ],
+    [
+     "RemoveWall",
+     29,
+     21
+    ],
+    [
+     "AddBush",
+     28,
+     34
+    ],
+    [
+     "AddBush",
+     29,
+     34
+    ],
+    [
+     "AddBush",
+     28,
+     35
+    ],
+    [
+     "AddBush",
+     29,
+     35
+    ],
+    [
+     "RemoveBush",
+     21,
+     23
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/contest/contest-v18.map26a",
+   "edits": [
+    [
+     "RemoveWall",
+     28,
+     15
+    ],
+    [
+     "AddWall",
+     13,
+     25
+    ],
+    [
+     "AddBush",
+     37,
+     24
+    ],
+    [
+     "AddBush",
+     38,
+     24
+    ],
+    [
+     "AddBush",
+     37,
+     25
+    ],
+    [
+     "AddBush",
+     38,
+     25
+    ],
+    [
+     "AddWall",
+     44,
+     24
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/contest/contest-v19.map26a",
+   "edits": [
+    [
+     "RemoveBush",
+     21,
+     22
+    ],
+    [
+     "AddBush",
+     49,
+     7
+    ],
+    [
+     "RemoveWall",
+     19,
+     35
+    ],
+    [
+     "AddBush",
+     19,
+     20
+    ]
+   ]
+  }
+ ],
+ "eight": [
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/eight/eight-v00.map26a",
+   "edits": [
+    [
+     "RemoveBush",
+     20,
+     25
+    ],
+    [
+     "AddBush",
+     19,
+     24
+    ],
+    [
+     "AddBush",
+     28,
+     29
+    ],
+    [
+     "RemoveWall",
+     3,
+     21
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/eight/eight-v01.map26a",
+   "edits": [
+    [
+     "RemoveBush",
+     20,
+     26
+    ],
     [
      "AddBush",
      18,
      23
     ],
     [
+     "AddBush",
+     19,
+     23
+    ],
+    [
+     "AddBush",
+     18,
+     24
+    ],
+    [
+     "AddBush",
+     19,
+     24
+    ],
+    [
      "AddWall",
+     34,
+     3
+    ],
+    [
+     "RemoveBush",
      20,
-     11
-    ],
-    [
-     "AddWall",
-     27,
-     56
-    ],
-    [
-     "RemoveWall",
-     29,
-     65
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/expanse/expanse-v07.map26a",
-   "edits": [
-    [
-     "RemoveWall",
-     42,
-     39
-    ],
-    [
-     "RemoveWall",
-     60,
-     65
-    ],
-    [
-     "AddBush",
-     27,
-     11
-    ],
-    [
-     "AddBush",
-     28,
-     11
-    ],
-    [
-     "AddBush",
-     27,
-     12
-    ],
-    [
-     "AddBush",
-     28,
-     12
-    ],
-    [
-     "AddWall",
-     64,
-     31
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/expanse/expanse-v08.map26a",
-   "edits": [
-    [
-     "AddBush",
-     13,
-     57
-    ],
-    [
-     "AddBush",
-     14,
-     57
-    ],
-    [
-     "AddBush",
-     13,
-     58
-    ],
-    [
-     "AddBush",
-     14,
-     58
-    ],
-    [
-     "AddWall",
-     66,
-     14
-    ],
-    [
-     "AddBush",
-     42,
-     35
-    ],
-    [
-     "AddBush",
-     43,
-     35
-    ],
-    [
-     "AddBush",
-     42,
-     36
-    ],
-    [
-     "AddBush",
-     43,
-     36
-    ],
-    [
-     "AddBush",
-     68,
-     22
-    ],
-    [
-     "AddBush",
-     68,
      23
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/expanse/expanse-v09.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/eight/eight-v02.map26a",
    "edits": [
     [
+     "AddWall",
+     32,
+     8
+    ],
+    [
+     "RemoveBush",
+     20,
+     26
+    ],
+    [
      "RemoveWall",
-     46,
-     31
+     37,
+     20
     ],
     [
      "AddWall",
-     55,
-     36
-    ],
-    [
-     "AddBush",
-     67,
-     13
-    ],
-    [
-     "AddBush",
-     68,
-     13
-    ],
-    [
-     "AddBush",
-     67,
-     14
-    ],
-    [
-     "AddBush",
-     68,
-     14
+     39,
+     20
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/expanse/expanse-v10.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/eight/eight-v03.map26a",
+   "edits": [
+    [
+     "RemoveBush",
+     20,
+     0
+    ],
+    [
+     "AddBush",
+     7,
+     5
+    ],
+    [
+     "AddBush",
+     8,
+     5
+    ],
+    [
+     "AddBush",
+     7,
+     6
+    ],
+    [
+     "AddBush",
+     8,
+     6
+    ],
+    [
+     "AddWall",
+     2,
+     4
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/eight/eight-v04.map26a",
    "edits": [
     [
      "AddBush",
-     78,
-     35
+     28,
+     13
     ],
     [
      "AddBush",
-     79,
-     35
+     29,
+     13
     ],
     [
      "AddBush",
-     78,
-     36
+     28,
+     14
     ],
     [
      "AddBush",
-     79,
-     36
+     29,
+     14
+    ],
+    [
+     "AddBush",
+     25,
+     21
+    ],
+    [
+     "AddBush",
+     17,
+     6
+    ],
+    [
+     "AddBush",
+     18,
+     6
+    ],
+    [
+     "AddBush",
+     17,
+     7
+    ],
+    [
+     "AddBush",
+     18,
+     7
+    ],
+    [
+     "AddBush",
+     26,
+     21
+    ],
+    [
+     "AddBush",
+     27,
+     21
+    ],
+    [
+     "AddBush",
+     26,
+     22
+    ],
+    [
+     "AddBush",
+     27,
+     22
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/eight/eight-v05.map26a",
+   "edits": [
+    [
+     "AddWall",
+     32,
+     4
+    ],
+    [
+     "RemoveBush",
+     20,
+     25
+    ],
+    [
+     "AddBush",
+     0,
+     25
+    ],
+    [
+     "AddBush",
+     8,
+     9
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/eight/eight-v06.map26a",
+   "edits": [
+    [
+     "AddWall",
+     31,
+     25
+    ],
+    [
+     "RemoveBush",
+     20,
+     27
+    ],
+    [
+     "AddBush",
+     23,
+     5
+    ],
+    [
+     "AddBush",
+     24,
+     5
+    ],
+    [
+     "AddBush",
+     23,
+     6
+    ],
+    [
+     "AddBush",
+     24,
+     6
+    ],
+    [
+     "AddBush",
+     19,
+     22
+    ],
+    [
+     "AddBush",
+     19,
+     23
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/eight/eight-v07.map26a",
+   "edits": [
+    [
+     "RemoveBush",
+     20,
+     22
+    ],
+    [
+     "RemoveBush",
+     20,
+     26
+    ],
+    [
+     "RemoveBush",
+     20,
+     1
     ],
     [
      "RemoveWall",
-     32,
-     14
+     3,
+     20
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/expanse/expanse-v11.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/eight/eight-v08.map26a",
+   "edits": [
+    [
+     "RemoveBush",
+     20,
+     24
+    ],
+    [
+     "RemoveWall",
+     37,
+     9
+    ],
+    [
+     "RemoveBush",
+     20,
+     7
+    ],
+    [
+     "AddBush",
+     34,
+     9
+    ],
+    [
+     "AddBush",
+     35,
+     9
+    ],
+    [
+     "AddBush",
+     34,
+     10
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/eight/eight-v09.map26a",
+   "edits": [
+    [
+     "AddWall",
+     8,
+     6
+    ],
+    [
+     "RemoveWall",
+     3,
+     20
+    ],
+    [
+     "RemoveBush",
+     20,
+     23
+    ],
+    [
+     "RemoveWall",
+     3,
+     9
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/eight/eight-v10.map26a",
    "edits": [
     [
      "AddBush",
+     20,
+     19
+    ],
+    [
+     "AddBush",
+     2,
+     9
+    ],
+    [
+     "AddBush",
+     27,
+     24
+    ],
+    [
+     "AddBush",
+     28,
+     24
+    ],
+    [
+     "AddBush",
+     27,
+     25
+    ],
+    [
+     "AddBush",
+     28,
+     25
+    ],
+    [
+     "AddWall",
+     6,
+     19
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/eight/eight-v11.map26a",
+   "edits": [
+    [
+     "RemoveWall",
+     3,
+     20
+    ],
+    [
+     "AddBush",
+     25,
+     16
+    ],
+    [
+     "AddBush",
+     26,
+     16
+    ],
+    [
+     "AddBush",
+     26,
+     17
+    ],
+    [
+     "AddBush",
+     23,
+     20
+    ],
+    [
+     "AddBush",
+     7,
+     0
+    ],
+    [
+     "AddBush",
+     8,
+     0
+    ],
+    [
+     "AddBush",
+     7,
+     1
+    ],
+    [
+     "AddBush",
+     8,
+     1
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/eight/eight-v12.map26a",
+   "edits": [
+    [
+     "RemoveWall",
+     37,
+     21
+    ],
+    [
+     "AddBush",
+     33,
+     28
+    ],
+    [
+     "AddBush",
+     25,
+     21
+    ],
+    [
+     "AddBush",
+     26,
+     21
+    ],
+    [
+     "AddBush",
+     25,
+     22
+    ],
+    [
+     "AddBush",
+     26,
+     22
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/eight/eight-v13.map26a",
+   "edits": [
+    [
+     "AddBush",
+     6,
+     8
+    ],
+    [
+     "AddWall",
+     12,
+     8
+    ],
+    [
+     "AddBush",
      0,
-     42
+     5
     ],
     [
      "AddBush",
      1,
-     42
+     5
     ],
     [
      "AddBush",
      0,
-     43
+     6
     ],
     [
      "AddBush",
      1,
+     6
+    ],
+    [
+     "AddBush",
+     23,
+     5
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/eight/eight-v14.map26a",
+   "edits": [
+    [
+     "RemoveBush",
+     20,
+     2
+    ],
+    [
+     "AddBush",
+     8,
+     11
+    ],
+    [
+     "AddBush",
+     9,
+     11
+    ],
+    [
+     "AddBush",
+     8,
+     12
+    ],
+    [
+     "AddBush",
+     9,
+     12
+    ],
+    [
+     "AddBush",
+     22,
+     1
+    ],
+    [
+     "RemoveWall",
+     3,
+     20
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/eight/eight-v15.map26a",
+   "edits": [
+    [
+     "RemoveBush",
+     20,
+     28
+    ],
+    [
+     "AddBush",
+     19,
+     5
+    ],
+    [
+     "AddBush",
+     34,
+     26
+    ],
+    [
+     "AddBush",
+     35,
+     26
+    ],
+    [
+     "AddBush",
+     34,
+     27
+    ],
+    [
+     "AddBush",
+     35,
+     27
+    ],
+    [
+     "AddBush",
+     36,
+     29
+    ],
+    [
+     "AddBush",
+     37,
+     29
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/eight/eight-v16.map26a",
+   "edits": [
+    [
+     "AddWall",
+     27,
+     18
+    ],
+    [
+     "RemoveWall",
+     3,
+     9
+    ],
+    [
+     "AddBush",
+     17,
+     5
+    ],
+    [
+     "AddBush",
+     18,
+     5
+    ],
+    [
+     "AddBush",
+     17,
+     6
+    ],
+    [
+     "AddBush",
+     18,
+     6
+    ],
+    [
+     "RemoveBush",
+     20,
+     3
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/eight/eight-v17.map26a",
+   "edits": [
+    [
+     "AddBush",
+     32,
+     2
+    ],
+    [
+     "AddBush",
+     33,
+     2
+    ],
+    [
+     "AddBush",
+     32,
+     3
+    ],
+    [
+     "AddBush",
+     33,
+     3
+    ],
+    [
+     "AddBush",
+     1,
+     2
+    ],
+    [
+     "AddBush",
+     2,
+     2
+    ],
+    [
+     "AddBush",
+     1,
+     3
+    ],
+    [
+     "AddBush",
+     2,
+     3
+    ],
+    [
+     "AddWall",
+     34,
+     29
+    ],
+    [
+     "AddBush",
+     30,
+     20
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/eight/eight-v18.map26a",
+   "edits": [
+    [
+     "RemoveBush",
+     20,
+     5
+    ],
+    [
+     "RemoveWall",
+     3,
+     9
+    ],
+    [
+     "RemoveBush",
+     20,
+     23
+    ],
+    [
+     "RemoveBush",
+     20,
+     6
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/eight/eight-v19.map26a",
+   "edits": [
+    [
+     "AddBush",
+     2,
+     25
+    ],
+    [
+     "AddBush",
+     3,
+     25
+    ],
+    [
+     "AddBush",
+     2,
+     26
+    ],
+    [
+     "AddBush",
+     3,
+     26
+    ],
+    [
+     "AddBush",
+     13,
+     16
+    ],
+    [
+     "AddWall",
+     23,
+     7
+    ],
+    [
+     "AddBush",
+     25,
+     29
+    ],
+    [
+     "AddBush",
+     26,
+     29
+    ]
+   ]
+  }
+ ],
+ "fragment": [
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/fragment/fragment-v00.map26a",
+   "edits": [
+    [
+     "RemoveBush",
+     14,
+     21
+    ],
+    [
+     "AddBush",
+     10,
+     2
+    ],
+    [
+     "AddBush",
+     19,
+     14
+    ],
+    [
+     "AddBush",
+     20,
+     14
+    ],
+    [
+     "AddBush",
+     19,
+     15
+    ],
+    [
+     "AddBush",
+     20,
+     15
+    ],
+    [
+     "AddBush",
+     19,
+     21
+    ],
+    [
+     "AddBush",
+     20,
+     21
+    ],
+    [
+     "AddBush",
+     19,
+     22
+    ],
+    [
+     "AddBush",
+     20,
+     22
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/fragment/fragment-v01.map26a",
+   "edits": [
+    [
+     "RemoveWall",
+     22,
+     12
+    ],
+    [
+     "AddBush",
+     18,
+     12
+    ],
+    [
+     "AddBush",
+     24,
+     15
+    ],
+    [
+     "AddWall",
+     27,
+     25
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/fragment/fragment-v02.map26a",
+   "edits": [
+    [
+     "RemoveWall",
+     7,
+     16
+    ],
+    [
+     "RemoveWall",
+     7,
+     17
+    ],
+    [
+     "RemoveWall",
+     22,
+     13
+    ],
+    [
+     "RemoveWall",
+     21,
+     13
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/fragment/fragment-v03.map26a",
+   "edits": [
+    [
+     "AddBush",
+     20,
+     17
+    ],
+    [
+     "AddBush",
+     21,
+     17
+    ],
+    [
+     "AddBush",
+     20,
+     18
+    ],
+    [
+     "AddBush",
+     21,
+     18
+    ],
+    [
+     "AddBush",
+     19,
+     19
+    ],
+    [
+     "RemoveBush",
+     14,
+     9
+    ],
+    [
+     "RemoveWall",
+     7,
+     17
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/fragment/fragment-v04.map26a",
+   "edits": [
+    [
+     "AddBush",
+     22,
+     19
+    ],
+    [
+     "RemoveBush",
+     15,
+     9
+    ],
+    [
+     "AddBush",
+     8,
+     9
+    ],
+    [
+     "AddBush",
+     9,
+     9
+    ],
+    [
+     "AddBush",
+     8,
+     10
+    ],
+    [
+     "AddBush",
+     9,
+     10
+    ],
+    [
+     "AddBush",
+     28,
+     15
+    ],
+    [
+     "AddBush",
+     29,
+     15
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/fragment/fragment-v05.map26a",
+   "edits": [
+    [
+     "AddWall",
+     9,
+     14
+    ],
+    [
+     "RemoveWall",
+     22,
+     13
+    ],
+    [
+     "RemoveWall",
+     21,
+     13
+    ],
+    [
+     "AddBush",
+     18,
+     21
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/fragment/fragment-v06.map26a",
+   "edits": [
+    [
+     "AddBush",
+     11,
+     5
+    ],
+    [
+     "AddBush",
+     11,
+     6
+    ],
+    [
+     "AddBush",
+     18,
+     12
+    ],
+    [
+     "AddBush",
+     21,
+     21
+    ],
+    [
+     "AddBush",
+     22,
+     21
+    ],
+    [
+     "AddBush",
+     21,
+     22
+    ],
+    [
+     "AddBush",
+     22,
+     22
+    ],
+    [
+     "AddWall",
+     20,
+     15
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/fragment/fragment-v07.map26a",
+   "edits": [
+    [
+     "RemoveBush",
+     8,
+     14
+    ],
+    [
+     "AddWall",
+     15,
+     17
+    ],
+    [
+     "AddBush",
+     21,
+     17
+    ],
+    [
+     "AddBush",
+     22,
+     17
+    ],
+    [
+     "AddBush",
+     21,
+     18
+    ],
+    [
+     "AddBush",
+     22,
+     18
+    ],
+    [
+     "AddBush",
+     7,
+     7
+    ],
+    [
+     "AddBush",
+     8,
+     7
+    ],
+    [
+     "AddBush",
+     7,
+     8
+    ],
+    [
+     "AddBush",
+     8,
+     8
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/fragment/fragment-v08.map26a",
+   "edits": [
+    [
+     "RemoveWall",
+     22,
+     13
+    ],
+    [
+     "AddBush",
+     18,
+     15
+    ],
+    [
+     "AddBush",
+     19,
+     15
+    ],
+    [
+     "AddBush",
+     18,
+     16
+    ],
+    [
+     "AddBush",
+     19,
+     16
+    ],
+    [
+     "RemoveWall",
+     7,
+     16
+    ],
+    [
+     "AddWall",
+     18,
+     17
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/fragment/fragment-v09.map26a",
+   "edits": [
+    [
+     "AddBush",
+     7,
+     2
+    ],
+    [
+     "AddBush",
+     16,
+     11
+    ],
+    [
+     "AddBush",
+     17,
+     11
+    ],
+    [
+     "AddBush",
+     16,
+     12
+    ],
+    [
+     "AddBush",
+     17,
+     12
+    ],
+    [
+     "AddBush",
+     17,
+     16
+    ],
+    [
+     "AddBush",
+     18,
+     16
+    ],
+    [
+     "AddBush",
+     17,
+     17
+    ],
+    [
+     "AddBush",
+     18,
+     17
+    ],
+    [
+     "AddWall",
+     1,
+     2
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/fragment/fragment-v10.map26a",
+   "edits": [
+    [
+     "AddBush",
+     21,
+     23
+    ],
+    [
+     "AddWall",
+     23,
+     24
+    ],
+    [
+     "AddBush",
+     7,
+     6
+    ],
+    [
+     "AddBush",
+     8,
+     6
+    ],
+    [
+     "AddBush",
+     7,
+     7
+    ],
+    [
+     "AddBush",
+     8,
+     7
+    ],
+    [
+     "AddWall",
+     24,
+     15
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/fragment/fragment-v11.map26a",
+   "edits": [
+    [
+     "AddWall",
+     28,
+     15
+    ],
+    [
+     "RemoveWall",
+     7,
+     16
+    ],
+    [
+     "AddWall",
+     20,
+     26
+    ],
+    [
+     "AddBush",
+     8,
+     3
+    ],
+    [
+     "AddBush",
+     9,
+     3
+    ],
+    [
+     "AddBush",
+     8,
+     4
+    ],
+    [
+     "AddBush",
+     9,
+     4
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/fragment/fragment-v12.map26a",
+   "edits": [
+    [
+     "AddBush",
+     29,
+     24
+    ],
+    [
+     "AddBush",
+     29,
+     25
+    ],
+    [
+     "AddBush",
+     26,
+     28
+    ],
+    [
+     "RemoveBush",
+     15,
+     9
+    ],
+    [
+     "RemoveBush",
+     14,
+     8
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/fragment/fragment-v13.map26a",
+   "edits": [
+    [
+     "AddBush",
+     21,
+     20
+    ],
+    [
+     "RemoveBush",
+     15,
+     21
+    ],
+    [
+     "AddBush",
+     0,
+     1
+    ],
+    [
+     "AddBush",
+     1,
+     1
+    ],
+    [
+     "AddBush",
+     0,
+     2
+    ],
+    [
+     "AddBush",
+     1,
+     2
+    ],
+    [
+     "RemoveWall",
+     22,
+     13
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/fragment/fragment-v14.map26a",
+   "edits": [
+    [
+     "AddWall",
+     12,
+     10
+    ],
+    [
+     "RemoveBush",
+     22,
+     16
+    ],
+    [
+     "AddBush",
+     8,
+     8
+    ],
+    [
+     "AddBush",
+     1,
+     14
+    ],
+    [
+     "AddBush",
+     2,
+     14
+    ],
+    [
+     "AddBush",
+     1,
+     15
+    ],
+    [
+     "AddBush",
+     2,
+     15
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/fragment/fragment-v15.map26a",
+   "edits": [
+    [
+     "AddWall",
+     25,
+     15
+    ],
+    [
+     "AddBush",
+     11,
+     6
+    ],
+    [
+     "AddBush",
+     11,
+     7
+    ],
+    [
+     "AddWall",
+     8,
+     11
+    ],
+    [
+     "AddWall",
+     10,
+     8
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/fragment/fragment-v16.map26a",
+   "edits": [
+    [
+     "RemoveBush",
+     14,
+     20
+    ],
+    [
+     "RemoveBush",
+     14,
+     20
+    ],
+    [
+     "RemoveBush",
+     21,
+     15
+    ],
+    [
+     "AddBush",
+     19,
+     26
+    ],
+    [
+     "AddBush",
+     20,
+     26
+    ],
+    [
+     "AddBush",
+     19,
+     27
+    ],
+    [
+     "AddBush",
+     20,
+     27
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/fragment/fragment-v17.map26a",
+   "edits": [
+    [
+     "AddWall",
+     14,
+     12
+    ],
+    [
+     "RemoveBush",
+     22,
+     16
+    ],
+    [
+     "AddBush",
+     28,
+     15
+    ],
+    [
+     "AddBush",
+     29,
+     15
+    ],
+    [
+     "AddWall",
+     28,
+     29
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/fragment/fragment-v18.map26a",
+   "edits": [
+    [
+     "AddWall",
+     18,
+     21
+    ],
+    [
+     "RemoveWall",
+     22,
+     12
+    ],
+    [
+     "RemoveBush",
+     8,
+     14
+    ],
+    [
+     "RemoveWall",
+     7,
+     17
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/fragment/fragment-v19.map26a",
+   "edits": [
+    [
+     "AddBush",
+     29,
+     25
+    ],
+    [
+     "RemoveBush",
+     15,
+     21
+    ],
+    [
+     "RemoveBush",
+     7,
+     15
+    ],
+    [
+     "RemoveBush",
+     7,
+     13
+    ]
+   ]
+  }
+ ],
+ "pilgrimage": [
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/pilgrimage/pilgrimage-v00.map26a",
+   "edits": [
+    [
+     "RemoveBush",
+     27,
+     54
+    ],
+    [
+     "RemoveBush",
+     11,
+     0
+    ],
+    [
+     "RemoveBush",
+     38,
+     0
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/pilgrimage/pilgrimage-v01.map26a",
+   "edits": [
+    [
+     "AddWall",
+     25,
+     29
+    ],
+    [
+     "RemoveBush",
+     11,
+     0
+    ],
+    [
+     "RemoveBush",
+     5,
+     51
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/pilgrimage/pilgrimage-v02.map26a",
+   "edits": [
+    [
+     "RemoveBush",
+     33,
+     58
+    ],
+    [
+     "RemoveBush",
+     37,
+     55
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/pilgrimage/pilgrimage-v03.map26a",
+   "edits": [
+    [
+     "RemoveBush",
+     12,
+     44
+    ],
+    [
+     "AddBush",
+     24,
+     36
+    ],
+    [
+     "AddBush",
+     9,
+     59
+    ],
+    [
+     "AddBush",
+     10,
+     59
+    ],
+    [
+     "AddBush",
+     9,
+     60
+    ],
+    [
+     "AddBush",
+     10,
+     60
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/pilgrimage/pilgrimage-v04.map26a",
+   "edits": [
+    [
+     "AddBush",
+     46,
+     30
+    ],
+    [
+     "AddBush",
+     47,
+     56
+    ],
+    [
+     "AddBush",
+     48,
+     56
+    ],
+    [
+     "AddBush",
+     47,
+     57
+    ],
+    [
+     "AddBush",
+     48,
+     57
+    ],
+    [
+     "AddBush",
+     34,
+     6
+    ],
+    [
+     "RemoveBush",
+     30,
+     59
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/pilgrimage/pilgrimage-v05.map26a",
+   "edits": [
+    [
+     "AddBush",
+     43,
+     30
+    ],
+    [
+     "AddBush",
+     35,
+     33
+    ],
+    [
+     "AddBush",
+     32,
+     29
+    ],
+    [
+     "AddBush",
+     33,
+     29
+    ],
+    [
+     "AddBush",
+     32,
+     30
+    ],
+    [
+     "AddBush",
+     33,
+     30
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/pilgrimage/pilgrimage-v06.map26a",
+   "edits": [
+    [
+     "AddBush",
+     31,
+     40
+    ],
+    [
+     "AddBush",
+     37,
+     56
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/pilgrimage/pilgrimage-v07.map26a",
+   "edits": [
+    [
+     "AddBush",
+     18,
+     55
+    ],
+    [
+     "AddBush",
+     19,
+     55
+    ],
+    [
+     "AddBush",
+     18,
+     56
+    ],
+    [
+     "AddBush",
+     19,
+     56
+    ],
+    [
+     "AddBush",
+     33,
+     12
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/pilgrimage/pilgrimage-v08.map26a",
+   "edits": [
+    [
+     "AddBush",
+     42,
+     22
+    ],
+    [
+     "AddBush",
+     43,
+     22
+    ],
+    [
+     "AddBush",
+     42,
+     23
+    ],
+    [
+     "AddBush",
+     43,
+     23
+    ],
+    [
+     "AddWall",
+     19,
+     54
+    ],
+    [
+     "AddBush",
+     43,
+     22
+    ],
+    [
+     "RemoveBush",
+     10,
+     3
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/pilgrimage/pilgrimage-v09.map26a",
+   "edits": [
+    [
+     "AddBush",
+     49,
+     35
+    ],
+    [
+     "AddBush",
+     19,
      43
+    ],
+    [
+     "AddBush",
+     19,
+     44
+    ],
+    [
+     "AddWall",
+     19,
+     10
+    ],
+    [
+     "RemoveBush",
+     37,
+     55
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/pilgrimage/pilgrimage-v10.map26a",
+   "edits": [
+    [
+     "AddBush",
+     26,
+     15
+    ],
+    [
+     "AddBush",
+     37,
+     38
+    ],
+    [
+     "AddBush",
+     37,
+     39
+    ],
+    [
+     "RemoveBush",
+     32,
+     59
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/pilgrimage/pilgrimage-v11.map26a",
+   "edits": [
+    [
+     "RemoveBush",
+     13,
+     56
+    ],
+    [
+     "RemoveBush",
+     47,
+     49
+    ],
+    [
+     "RemoveBush",
+     12,
+     53
+    ],
+    [
+     "AddBush",
+     11,
+     7
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/pilgrimage/pilgrimage-v12.map26a",
+   "edits": [
+    [
+     "RemoveBush",
+     10,
+     1
+    ],
+    [
+     "AddWall",
+     29,
+     4
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/pilgrimage/pilgrimage-v13.map26a",
+   "edits": [
+    [
+     "AddBush",
+     41,
+     35
+    ],
+    [
+     "AddWall",
+     16,
+     63
+    ],
+    [
+     "RemoveBush",
+     39,
+     3
+    ],
+    [
+     "AddBush",
+     27,
+     49
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/pilgrimage/pilgrimage-v14.map26a",
+   "edits": [
+    [
+     "RemoveBush",
+     10,
+     54
+    ],
+    [
+     "AddBush",
+     36,
+     63
+    ],
+    [
+     "AddBush",
+     40,
+     64
+    ],
+    [
+     "RemoveBush",
+     40,
+     54
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/pilgrimage/pilgrimage-v15.map26a",
+   "edits": [
+    [
+     "AddBush",
+     3,
+     38
+    ],
+    [
+     "AddWall",
+     41,
+     23
+    ],
+    [
+     "AddBush",
+     9,
+     31
+    ],
+    [
+     "AddBush",
+     9,
+     32
+    ],
+    [
+     "RemoveBush",
+     17,
+     49
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/pilgrimage/pilgrimage-v16.map26a",
+   "edits": [
+    [
+     "AddBush",
+     35,
+     26
+    ],
+    [
+     "AddWall",
+     35,
+     62
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/pilgrimage/pilgrimage-v17.map26a",
+   "edits": [
+    [
+     "AddBush",
+     24,
+     29
+    ],
+    [
+     "AddBush",
+     25,
+     29
+    ],
+    [
+     "AddBush",
+     24,
+     30
+    ],
+    [
+     "AddBush",
+     25,
+     30
+    ],
+    [
+     "RemoveBush",
+     27,
+     34
+    ],
+    [
+     "AddBush",
+     33,
+     32
+    ],
+    [
+     "RemoveBush",
+     27,
+     34
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/pilgrimage/pilgrimage-v18.map26a",
+   "edits": [
+    [
+     "RemoveBush",
+     13,
+     55
+    ],
+    [
+     "AddWall",
+     45,
+     8
+    ],
+    [
+     "AddBush",
+     22,
+     63
+    ],
+    [
+     "AddBush",
+     23,
+     63
+    ],
+    [
+     "AddBush",
+     22,
+     64
+    ],
+    [
+     "AddBush",
+     23,
+     64
+    ],
+    [
+     "AddBush",
+     17,
+     62
+    ],
+    [
+     "AddBush",
+     18,
+     62
+    ],
+    [
+     "AddBush",
+     17,
+     63
+    ],
+    [
+     "AddBush",
+     18,
+     63
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/pilgrimage/pilgrimage-v19.map26a",
+   "edits": [
+    [
+     "AddBush",
+     12,
+     57
+    ],
+    [
+     "AddBush",
+     13,
+     57
+    ],
+    [
+     "AddBush",
+     12,
+     58
+    ],
+    [
+     "AddBush",
+     13,
+     58
+    ],
+    [
+     "AddBush",
+     12,
+     36
+    ],
+    [
+     "RemoveBush",
+     25,
+     53
+    ],
+    [
+     "AddBush",
+     49,
+     27
+    ],
+    [
+     "AddBush",
+     49,
+     28
+    ]
+   ]
+  }
+ ],
+ "rushbait-v2": [
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rushbait-v2/rushbait-v2-v00.map26a",
+   "edits": [
+    [
+     "RemoveBush",
+     6,
+     4
+    ],
+    [
+     "AddWall",
+     19,
+     56
+    ],
+    [
+     "RemoveWall",
+     10,
+     57
+    ],
+    [
+     "AddBush",
+     14,
+     64
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rushbait-v2/rushbait-v2-v01.map26a",
+   "edits": [
+    [
+     "RemoveWall",
+     11,
+     52
+    ],
+    [
+     "AddBush",
+     7,
+     36
+    ],
+    [
+     "AddBush",
+     13,
+     45
+    ],
+    [
+     "AddBush",
+     14,
+     45
+    ],
+    [
+     "AddBush",
+     6,
+     17
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rushbait-v2/rushbait-v2-v02.map26a",
+   "edits": [
+    [
+     "AddBush",
+     21,
+     62
+    ],
+    [
+     "AddBush",
+     4,
+     62
+    ],
+    [
+     "AddBush",
+     5,
+     62
+    ],
+    [
+     "AddBush",
+     4,
+     63
+    ],
+    [
+     "AddBush",
+     5,
+     63
+    ],
+    [
+     "RemoveWall",
+     13,
+     52
     ],
     [
      "AddBush",
      0,
      52
-    ],
-    [
-     "AddBush",
-     65,
-     67
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/expanse/expanse-v12.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rushbait-v2/rushbait-v2-v03.map26a",
    "edits": [
-    [
-     "AddWall",
-     79,
-     74
-    ],
-    [
-     "AddBush",
-     28,
-     44
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/expanse/expanse-v13.map26a",
-   "edits": [
-    [
-     "AddWall",
-     10,
-     4
-    ],
-    [
-     "AddBush",
-     35,
-     38
-    ],
-    [
-     "AddWall",
-     54,
-     55
-    ],
-    [
-     "RemoveWall",
-     50,
-     17
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/expanse/expanse-v14.map26a",
-   "edits": [
-    [
-     "AddWall",
-     69,
-     74
-    ],
-    [
-     "AddWall",
-     62,
-     55
-    ],
     [
      "AddBush",
      24,
-     33
-    ],
-    [
-     "AddBush",
-     25,
-     33
-    ],
-    [
-     "AddBush",
-     24,
-     34
-    ],
-    [
-     "AddBush",
-     25,
-     34
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/expanse/expanse-v15.map26a",
-   "edits": [
-    [
-     "RemoveWall",
-     37,
-     30
+     28
     ],
     [
      "AddWall",
-     44,
+     18,
+     11
+    ],
+    [
+     "RemoveBush",
+     27,
      76
     ],
     [
-     "RemoveWall",
-     50,
-     15
+     "AddBush",
+     1,
+     5
+    ],
+    [
+     "AddBush",
+     2,
+     5
+    ],
+    [
+     "AddBush",
+     1,
+     6
+    ],
+    [
+     "AddBush",
+     2,
+     6
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/expanse/expanse-v16.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rushbait-v2/rushbait-v2-v04.map26a",
    "edits": [
     [
      "AddBush",
-     17,
-     45
+     3,
+     67
     ],
     [
      "AddBush",
-     18,
-     45
+     4,
+     67
     ],
     [
      "AddBush",
-     17,
-     46
-    ],
-    [
-     "AddBush",
-     18,
-     46
-    ],
-    [
-     "AddWall",
-     21,
+     3,
      68
     ],
     [
      "AddBush",
-     9,
-     41
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/expanse/expanse-v17.map26a",
-   "edits": [
-    [
-     "AddBush",
-     28,
-     70
-    ],
-    [
-     "AddBush",
-     18,
-     20
+     4,
+     68
     ],
     [
      "RemoveWall",
-     29,
-     62
+     8,
+     52
+    ],
+    [
+     "AddBush",
+     17,
+     68
+    ],
+    [
+     "AddBush",
+     26,
+     18
+    ],
+    [
+     "AddBush",
+     27,
+     18
+    ],
+    [
+     "AddBush",
+     26,
+     19
+    ],
+    [
+     "AddBush",
+     27,
+     19
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/expanse/expanse-v18.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rushbait-v2/rushbait-v2-v05.map26a",
    "edits": [
     [
+     "RemoveBush",
+     26,
+     4
+    ],
+    [
+     "RemoveBush",
+     3,
+     3
+    ],
+    [
      "AddBush",
-     6,
-     65
+     5,
+     12
     ],
     [
      "AddBush",
      6,
-     66
+     12
+    ],
+    [
+     "AddBush",
+     5,
+     13
+    ],
+    [
+     "AddBush",
+     6,
+     13
+    ],
+    [
+     "AddBush",
+     2,
+     56
+    ],
+    [
+     "AddBush",
+     3,
+     56
+    ],
+    [
+     "AddBush",
+     2,
+     57
+    ],
+    [
+     "AddBush",
+     3,
+     57
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/expanse/expanse-v19.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rushbait-v2/rushbait-v2-v06.map26a",
    "edits": [
     [
+     "RemoveBush",
+     3,
+     3
+    ],
+    [
+     "AddBush",
+     5,
+     45
+    ],
+    [
+     "AddBush",
+     6,
+     45
+    ],
+    [
+     "AddBush",
+     5,
+     46
+    ],
+    [
+     "AddBush",
+     6,
+     46
+    ],
+    [
+     "RemoveBush",
+     21,
+     75
+    ],
+    [
+     "RemoveWall",
+     8,
+     52
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rushbait-v2/rushbait-v2-v07.map26a",
+   "edits": [
+    [
+     "AddBush",
+     6,
+     27
+    ],
+    [
+     "RemoveWall",
+     21,
+     12
+    ],
+    [
+     "RemoveBush",
+     20,
+     75
+    ],
+    [
+     "RemoveBush",
+     25,
+     4
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rushbait-v2/rushbait-v2-v08.map26a",
+   "edits": [
+    [
+     "RemoveBush",
+     24,
+     75
+    ],
+    [
      "AddWall",
+     4,
+     18
+    ],
+    [
+     "RemoveWall",
+     13,
+     62
+    ],
+    [
+     "RemoveBush",
+     16,
+     76
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rushbait-v2/rushbait-v2-v09.map26a",
+   "edits": [
+    [
+     "RemoveBush",
+     21,
+     3
+    ],
+    [
+     "AddBush",
+     3,
+     15
+    ],
+    [
+     "AddBush",
+     19,
+     50
+    ],
+    [
+     "AddBush",
+     20,
+     50
+    ],
+    [
+     "AddBush",
+     19,
+     51
+    ],
+    [
+     "AddBush",
+     20,
+     51
+    ],
+    [
+     "AddBush",
      27,
+     54
+    ],
+    [
+     "AddBush",
+     28,
+     54
+    ],
+    [
+     "AddBush",
+     27,
+     55
+    ],
+    [
+     "AddBush",
+     28,
+     55
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rushbait-v2/rushbait-v2-v10.map26a",
+   "edits": [
+    [
+     "AddBush",
+     16,
+     53
+    ],
+    [
+     "AddBush",
+     17,
+     53
+    ],
+    [
+     "AddBush",
+     16,
+     54
+    ],
+    [
+     "AddBush",
+     17,
+     54
+    ],
+    [
+     "RemoveWall",
+     8,
+     67
+    ],
+    [
+     "RemoveBush",
+     26,
+     75
+    ],
+    [
+     "RemoveWall",
+     21,
+     22
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rushbait-v2/rushbait-v2-v11.map26a",
+   "edits": [
+    [
+     "RemoveBush",
+     19,
+     4
+    ],
+    [
+     "RemoveBush",
+     14,
      76
     ],
     [
      "AddBush",
-     31,
-     47
+     28,
+     43
     ],
     [
      "AddBush",
-     53,
-     46
-    ]
-   ]
-  }
- ],
- "interlock": [
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/interlock/interlock-v00.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     13,
-     21
+     29,
+     43
     ],
     [
      "AddBush",
-     26,
-     9
-    ],
-    [
-     "RemoveWall",
-     32,
-     7
+     28,
+     44
     ],
     [
      "AddBush",
-     37,
-     20
+     29,
+     44
     ],
     [
      "AddBush",
-     38,
-     20
+     7,
+     78
     ],
     [
      "AddBush",
-     37,
-     21
-    ],
-    [
-     "AddBush",
-     38,
-     21
+     8,
+     78
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/interlock/interlock-v01.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rushbait-v2/rushbait-v2-v12.map26a",
    "edits": [
     [
-     "RemoveWall",
-     7,
-     37
-    ],
-    [
-     "RemoveBush",
+     "AddBush",
      19,
-     32
-    ],
-    [
-     "RemoveWall",
-     13,
-     32
-    ],
-    [
-     "AddBush",
-     27,
-     34
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/interlock/interlock-v02.map26a",
-   "edits": [
-    [
-     "RemoveWall",
-     34,
-     15
-    ],
-    [
-     "RemoveWall",
-     27,
-     13
-    ],
-    [
-     "AddBush",
-     11,
-     27
-    ],
-    [
-     "AddBush",
-     12,
-     27
-    ],
-    [
-     "AddBush",
-     11,
-     28
-    ],
-    [
-     "AddBush",
-     12,
-     28
+     70
     ],
     [
      "AddBush",
      20,
-     38
+     70
     ],
     [
      "AddBush",
-     21,
-     38
+     19,
+     71
     ],
     [
      "AddBush",
      20,
-     39
+     71
     ],
     [
-     "AddBush",
+     "RemoveWall",
      21,
-     39
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/interlock/interlock-v03.map26a",
-   "edits": [
-    [
-     "AddBush",
-     28,
-     25
+     33
     ],
     [
-     "AddBush",
-     29,
-     25
-    ],
-    [
-     "AddBush",
-     28,
-     26
-    ],
-    [
-     "AddBush",
-     29,
-     26
-    ],
-    [
-     "AddWall",
-     2,
-     11
-    ],
-    [
-     "AddBush",
-     27,
-     18
+     "RemoveWall",
+     21,
+     22
     ],
     [
      "RemoveBush",
-     22,
-     7
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/interlock/interlock-v04.map26a",
-   "edits": [
-    [
-     "AddBush",
-     8,
-     3
-    ],
-    [
-     "AddBush",
-     9,
-     3
-    ],
-    [
-     "AddBush",
-     8,
-     4
-    ],
-    [
-     "AddBush",
-     9,
-     4
-    ],
-    [
-     "AddWall",
-     6,
-     31
-    ],
-    [
-     "RemoveWall",
-     7,
-     32
-    ],
-    [
-     "AddBush",
-     0,
-     20
-    ],
-    [
-     "AddBush",
-     1,
-     20
-    ],
-    [
-     "AddBush",
-     0,
-     21
-    ],
-    [
-     "AddBush",
-     1,
-     21
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/interlock/interlock-v05.map26a",
-   "edits": [
-    [
-     "AddBush",
-     33,
-     7
-    ],
-    [
-     "AddBush",
-     10,
-     30
-    ],
-    [
-     "RemoveBush",
-     13,
-     23
-    ],
-    [
-     "AddBush",
-     37,
-     8
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/interlock/interlock-v06.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     15,
-     32
-    ],
-    [
-     "RemoveWall",
-     15,
-     11
-    ],
-    [
-     "RemoveBush",
-     17,
-     32
-    ],
-    [
-     "AddBush",
-     17,
-     31
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/interlock/interlock-v07.map26a",
-   "edits": [
-    [
-     "RemoveWall",
-     38,
-     15
-    ],
-    [
-     "RemoveWall",
-     10,
-     26
-    ],
-    [
-     "AddBush",
-     8,
-     13
-    ],
-    [
-     "RemoveWall",
-     32,
-     2
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/interlock/interlock-v08.map26a",
-   "edits": [
-    [
-     "AddBush",
-     12,
-     38
-    ],
-    [
-     "AddBush",
-     13,
-     38
-    ],
-    [
-     "AddBush",
-     12,
-     39
-    ],
-    [
-     "AddBush",
-     13,
-     39
-    ],
-    [
-     "AddWall",
      14,
-     1
-    ],
-    [
-     "AddWall",
-     16,
-     30
-    ],
-    [
-     "AddWall",
-     34,
-     18
+     4
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/interlock/interlock-v09.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rushbait-v2/rushbait-v2-v13.map26a",
+   "edits": [
+    [
+     "AddBush",
+     9,
+     53
+    ],
+    [
+     "AddBush",
+     10,
+     53
+    ],
+    [
+     "AddBush",
+     9,
+     54
+    ],
+    [
+     "AddBush",
+     10,
+     54
+    ],
+    [
+     "AddBush",
+     10,
+     27
+    ],
+    [
+     "AddWall",
+     0,
+     39
+    ],
+    [
+     "RemoveBush",
+     15,
+     76
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rushbait-v2/rushbait-v2-v14.map26a",
+   "edits": [
+    [
+     "AddWall",
+     2,
+     10
+    ],
+    [
+     "AddBush",
+     25,
+     48
+    ],
+    [
+     "AddBush",
+     29,
+     74
+    ],
+    [
+     "AddBush",
+     20,
+     64
+    ],
+    [
+     "AddBush",
+     21,
+     64
+    ],
+    [
+     "AddBush",
+     20,
+     65
+    ],
+    [
+     "AddBush",
+     21,
+     65
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rushbait-v2/rushbait-v2-v15.map26a",
    "edits": [
     [
      "RemoveWall",
-     36,
-     15
+     13,
+     46
+    ],
+    [
+     "AddWall",
+     23,
+     11
+    ],
+    [
+     "AddWall",
+     4,
+     60
+    ],
+    [
+     "AddBush",
+     11,
+     6
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rushbait-v2/rushbait-v2-v16.map26a",
+   "edits": [
+    [
+     "AddBush",
+     1,
+     60
     ],
     [
      "AddBush",
      2,
-     15
+     60
+    ],
+    [
+     "AddBush",
+     1,
+     61
+    ],
+    [
+     "AddBush",
+     2,
+     61
     ],
     [
      "RemoveWall",
-     6,
-     24
+     13,
+     57
     ],
     [
-     "RemoveWall",
-     24,
-     28
+     "AddBush",
+     9,
+     8
+    ],
+    [
+     "AddWall",
+     12,
+     64
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/interlock/interlock-v10.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rushbait-v2/rushbait-v2-v17.map26a",
    "edits": [
+    [
+     "AddBush",
+     24,
+     51
+    ],
+    [
+     "AddBush",
+     25,
+     51
+    ],
+    [
+     "AddBush",
+     24,
+     52
+    ],
+    [
+     "AddBush",
+     25,
+     52
+    ],
     [
      "RemoveWall",
      9,
-     32
+     67
+    ],
+    [
+     "AddBush",
+     12,
+     48
+    ],
+    [
+     "RemoveWall",
+     13,
+     52
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rushbait-v2/rushbait-v2-v18.map26a",
+   "edits": [
+    [
+     "AddBush",
+     18,
+     66
     ],
     [
      "AddBush",
      19,
-     27
+     66
     ],
     [
      "AddBush",
-     30,
-     37
+     18,
+     67
     ],
     [
      "AddBush",
-     31,
-     37
-    ],
-    [
-     "AddBush",
-     30,
-     38
-    ],
-    [
-     "AddBush",
-     31,
-     38
+     19,
+     67
     ],
     [
      "RemoveWall",
-     7,
-     39
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/interlock/interlock-v11.map26a",
-   "edits": [
+     11,
+     67
+    ],
+    [
+     "RemoveWall",
+     9,
+     62
+    ],
     [
      "RemoveBush",
      23,
-     7
-    ],
-    [
-     "AddBush",
-     31,
-     18
-    ],
-    [
-     "AddBush",
-     32,
-     18
-    ],
-    [
-     "AddBush",
-     31,
-     19
-    ],
-    [
-     "AddBush",
-     32,
-     19
-    ],
-    [
-     "AddBush",
-     10,
-     1
-    ],
-    [
-     "AddBush",
-     11,
-     1
-    ],
-    [
-     "AddBush",
-     10,
-     2
-    ],
-    [
-     "AddBush",
-     11,
-     2
-    ],
-    [
-     "RemoveBush",
-     13,
-     23
+     4
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/interlock/interlock-v12.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     15,
-     32
-    ],
-    [
-     "AddBush",
-     33,
-     7
-    ],
-    [
-     "AddBush",
-     34,
-     7
-    ],
-    [
-     "AddBush",
-     34,
-     8
-    ],
-    [
-     "AddBush",
-     36,
-     22
-    ],
-    [
-     "AddBush",
-     24,
-     1
-    ],
-    [
-     "AddBush",
-     25,
-     1
-    ],
-    [
-     "AddBush",
-     24,
-     2
-    ],
-    [
-     "AddBush",
-     25,
-     2
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/interlock/interlock-v13.map26a",
-   "edits": [
-    [
-     "AddBush",
-     1,
-     15
-    ],
-    [
-     "AddBush",
-     2,
-     15
-    ],
-    [
-     "AddBush",
-     1,
-     16
-    ],
-    [
-     "AddBush",
-     2,
-     16
-    ],
-    [
-     "RemoveWall",
-     7,
-     34
-    ],
-    [
-     "AddBush",
-     22,
-     38
-    ],
-    [
-     "RemoveBush",
-     26,
-     16
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/interlock/interlock-v14.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rushbait-v2/rushbait-v2-v19.map26a",
    "edits": [
     [
      "AddWall",
-     6,
-     25
-    ],
-    [
-     "RemoveBush",
-     26,
-     19
-    ],
-    [
-     "RemoveBush",
-     24,
-     7
-    ],
-    [
-     "RemoveWall",
-     37,
-     15
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/interlock/interlock-v15.map26a",
-   "edits": [
-    [
-     "AddWall",
-     32,
-     33
-    ],
-    [
-     "AddBush",
-     9,
-     36
-    ],
-    [
-     "RemoveWall",
      5,
-     24
-    ],
-    [
-     "AddWall",
-     12,
-     27
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/interlock/interlock-v16.map26a",
-   "edits": [
-    [
-     "RemoveWall",
-     29,
-     13
+     54
     ],
     [
      "RemoveWall",
-     32,
-     0
-    ],
-    [
-     "AddBush",
-     15,
-     34
+     14,
+     52
     ],
     [
      "RemoveWall",
-     24,
-     25
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/interlock/interlock-v17.map26a",
-   "edits": [
-    [
-     "AddWall",
-     1,
-     6
+     10,
+     52
     ],
     [
      "AddBush",
-     32,
-     32
-    ],
-    [
-     "AddBush",
-     33,
-     32
-    ],
-    [
-     "AddBush",
-     32,
-     33
-    ],
-    [
-     "AddBush",
-     33,
-     33
-    ],
-    [
-     "AddBush",
-     33,
-     5
-    ],
-    [
-     "AddBush",
-     33,
-     6
-    ],
-    [
-     "AddBush",
-     34,
-     6
-    ],
-    [
-     "RemoveBush",
-     13,
-     23
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/interlock/interlock-v18.map26a",
-   "edits": [
-    [
-     "AddBush",
-     24,
-     33
-    ],
-    [
-     "AddBush",
-     25,
-     33
-    ],
-    [
-     "AddBush",
-     24,
-     34
-    ],
-    [
-     "AddBush",
-     25,
-     34
-    ],
-    [
-     "RemoveWall",
-     36,
-     15
-    ],
-    [
-     "RemoveBush",
-     22,
-     7
-    ],
-    [
-     "AddWall",
-     12,
-     29
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/interlock/interlock-v19.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     26,
-     13
-    ],
-    [
-     "RemoveWall",
-     24,
-     24
-    ],
-    [
-     "RemoveBush",
-     26,
-     18
-    ],
-    [
-     "RemoveBush",
-     21,
-     7
+     18,
+     72
     ]
    ]
   }
  ],
- "lanes": [
+ "stampede": [
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/lanes/lanes-v00.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/stampede/stampede-v00.map26a",
    "edits": [
     [
      "RemoveBush",
-     62,
-     9
+     8,
+     21
     ],
     [
      "RemoveBush",
-     13,
-     20
-    ],
-    [
-     "RemoveBush",
-     68,
-     9
-    ],
-    [
-     "AddWall",
-     0,
-     6
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/lanes/lanes-v01.map26a",
-   "edits": [
-    [
-     "AddBush",
-     69,
-     18
-    ],
-    [
-     "AddBush",
-     70,
-     18
-    ],
-    [
-     "AddBush",
-     69,
-     19
-    ],
-    [
-     "AddBush",
-     70,
-     19
-    ],
-    [
-     "AddBush",
-     13,
-     17
-    ],
-    [
-     "AddWall",
-     60,
-     18
-    ],
-    [
-     "RemoveBush",
-     24,
-     20
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/lanes/lanes-v02.map26a",
-   "edits": [
-    [
-     "AddWall",
-     65,
-     26
-    ],
-    [
-     "AddBush",
-     77,
-     10
-    ],
-    [
-     "AddBush",
-     78,
-     10
-    ],
-    [
-     "AddWall",
-     74,
-     27
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/lanes/lanes-v03.map26a",
-   "edits": [
-    [
-     "AddWall",
-     56,
-     16
-    ],
-    [
-     "AddBush",
-     66,
-     16
-    ],
-    [
-     "AddWall",
-     66,
-     7
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/lanes/lanes-v04.map26a",
-   "edits": [
-    [
-     "AddBush",
-     55,
-     1
-    ],
-    [
-     "AddBush",
-     56,
-     1
-    ],
-    [
-     "AddBush",
-     55,
-     2
-    ],
-    [
-     "AddBush",
-     56,
-     2
-    ],
-    [
-     "AddBush",
-     85,
-     28
-    ],
-    [
-     "RemoveBush",
-     9,
-     20
-    ],
-    [
-     "AddBush",
-     57,
-     29
-    ],
-    [
-     "AddBush",
-     58,
-     29
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/lanes/lanes-v05.map26a",
-   "edits": [
-    [
-     "AddBush",
-     87,
-     26
-    ],
-    [
-     "AddBush",
-     88,
-     26
-    ],
-    [
-     "AddBush",
-     87,
-     27
-    ],
-    [
-     "AddBush",
-     88,
-     27
-    ],
-    [
-     "AddBush",
-     71,
-     22
-    ],
-    [
-     "AddBush",
-     72,
-     22
-    ],
-    [
-     "AddBush",
-     72,
-     23
-    ],
-    [
-     "AddWall",
-     27,
-     1
-    ],
-    [
-     "AddBush",
-     3,
-     0
-    ],
-    [
-     "AddBush",
-     4,
-     0
-    ],
-    [
-     "AddBush",
-     3,
-     1
-    ],
-    [
-     "AddBush",
-     4,
-     1
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/lanes/lanes-v06.map26a",
-   "edits": [
-    [
-     "AddBush",
-     25,
-     15
-    ],
-    [
-     "AddBush",
-     55,
-     18
-    ],
-    [
-     "RemoveBush",
-     13,
-     9
-    ],
-    [
-     "AddWall",
-     88,
-     22
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/lanes/lanes-v07.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     48,
-     9
-    ],
-    [
-     "AddBush",
-     62,
-     18
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/lanes/lanes-v08.map26a",
-   "edits": [
-    [
-     "AddBush",
-     2,
-     4
-    ],
-    [
-     "AddBush",
-     3,
-     4
-    ],
-    [
-     "AddBush",
-     2,
-     5
-    ],
-    [
-     "AddBush",
-     3,
-     5
-    ],
-    [
-     "AddBush",
-     32,
-     23
-    ],
-    [
-     "AddBush",
-     33,
-     23
-    ],
-    [
-     "AddBush",
-     32,
+     36,
      24
     ],
     [
-     "AddBush",
-     33,
-     24
-    ],
-    [
-     "AddBush",
+     "RemoveBush",
      15,
-     7
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/lanes/lanes-v09.map26a",
-   "edits": [
-    [
-     "AddWall",
-     44,
-     18
-    ],
-    [
-     "AddBush",
-     84,
-     0
-    ],
-    [
-     "AddBush",
-     76,
-     17
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/lanes/lanes-v10.map26a",
-   "edits": [
-    [
-     "AddBush",
-     25,
-     11
-    ],
-    [
-     "AddBush",
-     82,
-     9
-    ],
-    [
-     "AddBush",
-     83,
-     9
-    ],
-    [
-     "RemoveBush",
-     66,
-     20
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/lanes/lanes-v11.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     21,
-     9
-    ],
-    [
-     "AddBush",
-     39,
-     29
-    ],
-    [
-     "RemoveBush",
-     10,
-     20
-    ],
-    [
-     "AddWall",
-     47,
-     25
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/lanes/lanes-v12.map26a",
-   "edits": [
-    [
-     "AddBush",
-     85,
-     5
-    ],
-    [
-     "RemoveBush",
-     51,
-     9
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/lanes/lanes-v13.map26a",
-   "edits": [
-    [
-     "AddBush",
-     6,
-     6
-    ],
-    [
-     "AddBush",
-     7,
-     6
-    ],
-    [
-     "AddBush",
-     6,
-     7
-    ],
-    [
-     "AddBush",
-     7,
-     7
-    ],
-    [
-     "AddWall",
-     10,
-     18
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/lanes/lanes-v14.map26a",
-   "edits": [
-    [
-     "AddBush",
-     84,
-     23
-    ],
-    [
-     "AddBush",
-     74,
-     0
-    ],
-    [
-     "AddBush",
-     75,
-     0
-    ],
-    [
-     "AddBush",
-     74,
-     1
-    ],
-    [
-     "AddBush",
-     75,
-     1
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/lanes/lanes-v15.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     78,
-     20
+     38
     ],
     [
      "AddWall",
      52,
-     2
+     22
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/lanes/lanes-v16.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/stampede/stampede-v01.map26a",
    "edits": [
     [
      "AddBush",
-     17,
-     29
+     51,
+     41
     ],
     [
      "AddBush",
-     18,
-     29
+     52,
+     41
     ],
     [
      "AddBush",
-     18,
-     21
+     51,
+     42
     ],
     [
-     "AddWall",
-     70,
+     "AddBush",
+     52,
+     42
+    ],
+    [
+     "RemoveBush",
+     14,
      28
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/lanes/lanes-v17.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     9,
-     19
-    ],
-    [
-     "AddBush",
-     89,
-     24
-    ],
-    [
-     "AddBush",
-     87,
-     5
-    ],
-    [
-     "AddWall",
-     70,
-     28
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/lanes/lanes-v18.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/stampede/stampede-v02.map26a",
    "edits": [
     [
      "AddBush",
-     32,
-     24
-    ],
-    [
-     "AddBush",
-     33,
-     24
-    ],
-    [
-     "AddBush",
-     32,
+     26,
      25
     ],
     [
      "AddBush",
-     33,
-     25
-    ],
-    [
-     "AddWall",
-     21,
-     18
-    ],
-    [
-     "RemoveBush",
-     80,
-     10
+     26,
+     26
     ],
     [
      "AddBush",
-     5,
-     4
-    ],
-    [
-     "AddBush",
-     6,
-     4
-    ],
-    [
-     "AddBush",
-     5,
-     5
-    ],
-    [
-     "AddBush",
-     6,
-     5
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/lanes/lanes-v19.map26a",
-   "edits": [
-    [
-     "AddWall",
-     17,
-     12
-    ],
-    [
-     "RemoveBush",
-     73,
-     20
-    ],
-    [
-     "AddBush",
-     6,
-     6
-    ],
-    [
-     "RemoveBush",
-     74,
-     9
-    ]
-   ]
-  }
- ],
- "monolith": [
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/monolith/monolith-v00.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     31,
-     24
-    ],
-    [
-     "AddBush",
-     2,
-     33
-    ],
-    [
-     "AddBush",
-     3,
-     33
-    ],
-    [
-     "AddBush",
-     2,
-     34
-    ],
-    [
-     "AddBush",
-     3,
-     34
-    ],
-    [
-     "AddWall",
-     35,
-     49
-    ],
-    [
-     "AddBush",
-     11,
-     24
-    ],
-    [
-     "AddBush",
-     12,
-     24
-    ],
-    [
-     "AddBush",
-     11,
-     25
-    ],
-    [
-     "AddBush",
-     12,
-     25
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/monolith/monolith-v01.map26a",
-   "edits": [
-    [
-     "AddWall",
-     24,
-     29
-    ],
-    [
-     "AddBush",
-     3,
-     12
-    ],
-    [
-     "AddBush",
-     4,
-     12
-    ],
-    [
-     "AddBush",
-     3,
-     13
-    ],
-    [
-     "AddBush",
-     4,
-     13
-    ],
-    [
-     "AddWall",
-     34,
+     14,
      43
     ],
     [
-     "RemoveBush",
-     8,
-     19
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/monolith/monolith-v02.map26a",
-   "edits": [
-    [
-     "RemoveWall",
-     13,
-     25
-    ],
-    [
      "AddWall",
-     34,
-     28
-    ],
-    [
-     "AddBush",
-     3,
-     38
-    ],
-    [
-     "RemoveWall",
-     43,
-     29
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/monolith/monolith-v03.map26a",
-   "edits": [
-    [
-     "AddBush",
-     31,
-     4
-    ],
-    [
-     "AddBush",
-     31,
-     5
-    ],
-    [
-     "AddBush",
-     3,
-     18
-    ],
-    [
-     "AddBush",
-     4,
-     18
-    ],
-    [
-     "AddBush",
-     3,
-     19
-    ],
-    [
-     "AddBush",
-     4,
-     19
-    ],
-    [
-     "AddBush",
-     37,
-     36
-    ],
-    [
-     "AddBush",
-     38,
-     36
-    ],
-    [
-     "AddBush",
-     24,
-     40
-    ],
-    [
-     "AddBush",
-     25,
-     40
-    ],
-    [
-     "AddBush",
-     24,
-     41
-    ],
-    [
-     "AddBush",
-     25,
-     41
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/monolith/monolith-v04.map26a",
-   "edits": [
-    [
-     "RemoveWall",
-     13,
-     24
-    ],
-    [
-     "AddBush",
-     25,
-     21
-    ],
-    [
-     "AddBush",
-     26,
-     21
-    ],
-    [
-     "AddBush",
-     25,
-     22
-    ],
-    [
-     "AddBush",
-     26,
-     22
-    ],
-    [
-     "RemoveBush",
-     8,
-     8
-    ],
-    [
-     "AddWall",
-     21,
-     26
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/monolith/monolith-v05.map26a",
-   "edits": [
-    [
-     "AddWall",
-     7,
-     10
-    ],
-    [
-     "AddBush",
-     9,
-     35
-    ],
-    [
-     "RemoveBush",
-     8,
-     15
-    ],
-    [
-     "AddBush",
-     28,
-     10
-    ],
-    [
-     "AddBush",
-     29,
-     10
-    ],
-    [
-     "AddBush",
-     28,
-     11
-    ],
-    [
-     "AddBush",
-     29,
-     11
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/monolith/monolith-v06.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     26,
-     24
-    ],
-    [
-     "AddBush",
-     9,
-     1
-    ],
-    [
-     "AddBush",
-     10,
-     1
-    ],
-    [
-     "AddBush",
-     9,
-     2
-    ],
-    [
-     "AddBush",
-     10,
-     2
-    ],
-    [
-     "AddBush",
-     19,
-     9
-    ],
-    [
-     "RemoveBush",
-     8,
-     8
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/monolith/monolith-v07.map26a",
-   "edits": [
-    [
-     "AddBush",
-     37,
-     21
-    ],
-    [
-     "AddBush",
-     38,
-     21
-    ],
-    [
-     "AddBush",
-     37,
-     22
-    ],
-    [
-     "AddBush",
-     38,
-     22
-    ],
-    [
-     "RemoveWall",
-     36,
-     29
-    ],
-    [
-     "AddBush",
-     13,
-     28
-    ],
-    [
-     "AddBush",
-     14,
-     28
-    ],
-    [
-     "AddBush",
-     13,
-     29
-    ],
-    [
-     "AddBush",
-     14,
-     29
-    ],
-    [
-     "RemoveBush",
-     8,
+     20,
      19
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/monolith/monolith-v08.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/stampede/stampede-v03.map26a",
    "edits": [
     [
-     "AddBush",
-     28,
+     "RemoveBush",
+     15,
      27
     ],
     [
-     "RemoveWall",
-     36,
-     28
-    ],
-    [
-     "RemoveBush",
-     41,
-     42
-    ],
-    [
      "AddBush",
-     18,
-     37
-    ],
-    [
-     "AddBush",
-     19,
-     37
-    ],
-    [
-     "AddBush",
-     18,
-     38
-    ],
-    [
-     "AddBush",
-     19,
-     38
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/monolith/monolith-v09.map26a",
-   "edits": [
-    [
-     "RemoveWall",
-     41,
-     28
-    ],
-    [
-     "AddBush",
-     28,
-     42
-    ],
-    [
-     "AddBush",
-     29,
-     42
-    ],
-    [
-     "AddBush",
-     28,
-     43
-    ],
-    [
-     "AddBush",
-     29,
-     43
-    ],
-    [
-     "RemoveWall",
-     7,
+     57,
      20
     ],
     [
-     "AddBush",
-     33,
-     26
+     "RemoveBush",
+     12,
+     7
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/monolith/monolith-v10.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/stampede/stampede-v04.map26a",
    "edits": [
     [
      "AddWall",
-     5,
-     29
+     41,
+     41
     ],
     [
-     "RemoveWall",
-     14,
-     23
+     "RemoveBush",
+     29,
+     37
+    ],
+    [
+     "RemoveBush",
+     22,
+     20
+    ],
+    [
+     "RemoveBush",
+     56,
+     9
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/stampede/stampede-v05.map26a",
+   "edits": [
+    [
+     "AddBush",
+     57,
+     43
     ],
     [
      "AddBush",
-     46,
-     30
+     37,
+     34
     ],
     [
      "AddBush",
-     47,
-     30
-    ],
-    [
-     "AddBush",
-     46,
-     31
-    ],
-    [
-     "AddBush",
-     47,
-     31
-    ],
+     31,
+     47
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/stampede/stampede-v06.map26a",
+   "edits": [
     [
      "AddWall",
      48,
-     24
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/monolith/monolith-v11.map26a",
-   "edits": [
-    [
-     "RemoveWall",
-     11,
-     21
+     12
     ],
     [
-     "RemoveWall",
-     41,
-     28
+     "RemoveBush",
+     21,
+     12
     ],
     [
-     "AddBush",
-     13,
-     4
+     "RemoveBush",
+     23,
+     36
     ],
     [
-     "AddBush",
+     "RemoveBush",
      14,
-     4
-    ],
-    [
-     "AddBush",
-     5,
-     29
+     21
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/monolith/monolith-v12.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/stampede/stampede-v07.map26a",
    "edits": [
     [
-     "AddBush",
+     "AddWall",
+     32,
+     29
+    ],
+    [
+     "AddWall",
      19,
-     39
-    ],
-    [
-     "RemoveBush",
-     41,
-     33
-    ],
-    [
-     "RemoveBush",
-     27,
-     25
-    ],
-    [
-     "RemoveBush",
-     8,
      17
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/monolith/monolith-v13.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/stampede/stampede-v08.map26a",
    "edits": [
     [
-     "AddBush",
-     28,
-     47
-    ],
-    [
-     "AddBush",
-     29,
-     47
-    ],
-    [
-     "AddBush",
-     28,
-     48
-    ],
-    [
-     "AddBush",
-     29,
-     48
-    ],
-    [
      "RemoveBush",
-     28,
-     25
+     22,
+     31
     ],
     [
-     "AddWall",
+     "AddBush",
      20,
-     42
-    ],
-    [
-     "RemoveWall",
-     16,
-     41
+     17
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/monolith/monolith-v14.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/stampede/stampede-v09.map26a",
    "edits": [
     [
      "RemoveBush",
-     8,
-     7
-    ],
-    [
-     "AddBush",
-     15,
-     44
-    ],
-    [
-     "AddBush",
-     16,
-     44
-    ],
-    [
-     "AddBush",
-     15,
-     45
-    ],
-    [
-     "AddBush",
-     16,
-     45
+     28,
+     37
     ],
     [
      "AddWall",
-     30,
+     7,
+     42
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/stampede/stampede-v10.map26a",
+   "edits": [
+    [
+     "AddWall",
+     46,
      45
+    ],
+    [
+     "AddBush",
+     4,
+     21
+    ],
+    [
+     "AddBush",
+     12,
+     6
+    ],
+    [
+     "AddBush",
+     13,
+     6
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/stampede/stampede-v11.map26a",
+   "edits": [
+    [
+     "AddBush",
+     49,
+     41
+    ],
+    [
+     "RemoveBush",
+     48,
+     40
+    ],
+    [
+     "RemoveBush",
+     56,
+     40
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/stampede/stampede-v12.map26a",
+   "edits": [
+    [
+     "RemoveBush",
+     14,
+     9
+    ],
+    [
+     "AddBush",
+     36,
+     42
+    ],
+    [
+     "AddBush",
+     37,
+     42
+    ],
+    [
+     "AddBush",
+     36,
+     43
+    ],
+    [
+     "AddBush",
+     37,
+     43
     ],
     [
      "AddBush",
      41,
+     44
+    ],
+    [
+     "AddBush",
+     42,
+     44
+    ],
+    [
+     "AddBush",
+     41,
+     45
+    ],
+    [
+     "AddBush",
+     42,
+     45
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/stampede/stampede-v13.map26a",
+   "edits": [
+    [
+     "AddWall",
+     28,
+     4
+    ],
+    [
+     "RemoveBush",
+     36,
+     23
+    ],
+    [
+     "AddWall",
+     52,
+     12
+    ],
+    [
+     "AddBush",
+     29,
+     43
+    ],
+    [
+     "AddBush",
+     30,
+     43
+    ],
+    [
+     "AddBush",
+     29,
+     44
+    ],
+    [
+     "AddBush",
+     30,
+     44
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/stampede/stampede-v14.map26a",
+   "edits": [
+    [
+     "AddBush",
+     53,
+     48
+    ],
+    [
+     "AddBush",
+     53,
+     49
+    ],
+    [
+     "AddBush",
+     50,
+     36
+    ],
+    [
+     "AddBush",
+     57,
+     13
+    ],
+    [
+     "AddBush",
+     58,
+     13
+    ],
+    [
+     "AddBush",
+     57,
+     14
+    ],
+    [
+     "AddBush",
+     58,
+     14
+    ],
+    [
+     "AddWall",
+     38,
+     23
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/stampede/stampede-v15.map26a",
+   "edits": [
+    [
+     "RemoveBush",
+     7,
+     23
+    ],
+    [
+     "AddWall",
+     33,
+     19
+    ],
+    [
+     "RemoveBush",
+     29,
      16
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/monolith/monolith-v15.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/stampede/stampede-v16.map26a",
    "edits": [
     [
-     "RemoveWall",
-     7,
-     21
+     "AddBush",
+     20,
+     0
     ],
     [
      "AddBush",
+     21,
+     0
+    ],
+    [
+     "AddBush",
+     20,
+     1
+    ],
+    [
+     "AddBush",
+     21,
+     1
+    ],
+    [
+     "AddWall",
+     52,
+     7
+    ],
+    [
+     "AddBush",
+     6,
+     29
+    ],
+    [
+     "AddBush",
+     6,
+     30
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/stampede/stampede-v17.map26a",
+   "edits": [
+    [
+     "AddBush",
+     17,
+     17
+    ],
+    [
+     "AddBush",
+     18,
+     17
+    ],
+    [
+     "AddBush",
+     17,
+     18
+    ],
+    [
+     "AddBush",
+     18,
+     18
+    ],
+    [
+     "AddWall",
+     18,
+     16
+    ],
+    [
+     "RemoveBush",
+     7,
+     28
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/stampede/stampede-v18.map26a",
+   "edits": [
+    [
+     "AddBush",
+     36,
+     41
+    ],
+    [
+     "AddBush",
+     56,
+     28
+    ],
+    [
+     "RemoveBush",
+     27,
+     25
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/stampede/stampede-v19.map26a",
+   "edits": [
+    [
+     "AddBush",
+     19,
+     17
+    ],
+    [
+     "AddBush",
+     18,
+     17
+    ],
+    [
+     "RemoveBush",
+     22,
+     22
+    ]
+   ]
+  }
+ ],
+ "swirl": [
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/swirl/swirl-v00.map26a",
+   "edits": [
+    [
+     "AddWall",
+     36,
+     2
+    ],
+    [
+     "RemoveWall",
+     25,
+     13
+    ],
+    [
+     "RemoveWall",
      24,
+     13
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/swirl/swirl-v01.map26a",
+   "edits": [
+    [
+     "AddWall",
+     34,
+     15
+    ],
+    [
+     "AddBush",
+     5,
+     27
+    ],
+    [
+     "AddBush",
+     6,
+     27
+    ],
+    [
+     "AddBush",
+     5,
+     28
+    ],
+    [
+     "AddBush",
+     6,
+     28
+    ],
+    [
+     "AddWall",
+     7,
+     15
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/swirl/swirl-v02.map26a",
+   "edits": [
+    [
+     "RemoveWall",
+     18,
+     17
+    ],
+    [
+     "AddWall",
+     40,
      3
     ],
     [
-     "AddBush",
-     15,
-     33
-    ],
-    [
-     "AddBush",
-     16,
-     33
-    ],
-    [
-     "AddBush",
-     15,
-     34
-    ],
-    [
-     "AddBush",
-     16,
-     34
-    ],
-    [
-     "AddBush",
-     37,
-     0
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/monolith/monolith-v16.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     22,
-     25
-    ],
-    [
      "RemoveWall",
-     36,
-     8
+     23,
+     13
     ],
     [
      "AddWall",
-     9,
-     19
-    ],
-    [
-     "AddBush",
-     37,
-     42
+     14,
+     26
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/monolith/monolith-v17.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/swirl/swirl-v03.map26a",
    "edits": [
     [
      "AddBush",
-     23,
-     22
+     30,
+     16
     ],
     [
      "AddBush",
-     24,
-     22
+     31,
+     16
     ],
     [
      "AddBush",
-     23,
-     23
+     30,
+     17
     ],
     [
      "AddBush",
-     24,
-     23
+     31,
+     17
     ],
     [
      "AddBush",
-     0,
-     24
+     44,
+     13
     ],
     [
      "AddBush",
-     1,
-     24
+     44,
+     14
     ],
     [
      "AddBush",
-     0,
-     25
+     34,
+     13
     ],
     [
      "AddBush",
-     1,
-     25
+     35,
+     13
     ],
     [
-     "RemoveBush",
-     8,
-     9
+     "AddBush",
+     34,
+     14
     ],
+    [
+     "AddBush",
+     35,
+     14
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/swirl/swirl-v04.map26a",
+   "edits": [
+    [
+     "AddWall",
+     26,
+     1
+    ],
+    [
+     "AddWall",
+     15,
+     28
+    ],
+    [
+     "AddWall",
+     32,
+     11
+    ],
+    [
+     "AddWall",
+     38,
+     21
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/swirl/swirl-v05.map26a",
+   "edits": [
     [
      "AddBush",
      25,
-     30
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/monolith/monolith-v18.map26a",
-   "edits": [
+     17
+    ],
     [
      "AddBush",
-     2,
-     30
+     24,
+     17
+    ],
+    [
+     "AddBush",
+     32,
+     20
     ],
     [
      "AddWall",
-     20,
-     28
-    ],
-    [
-     "AddBush",
-     22,
-     28
-    ],
-    [
-     "RemoveBush",
-     28,
-     25
+     6,
+     29
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/monolith/monolith-v19.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/swirl/swirl-v06.map26a",
    "edits": [
     [
-     "AddBush",
-     11,
-     39
+     "AddWall",
+     17,
+     28
+    ],
+    [
+     "RemoveWall",
+     26,
+     13
     ],
     [
      "AddBush",
-     12,
-     39
+     42,
+     16
     ],
     [
      "AddBush",
-     11,
-     40
+     43,
+     16
     ],
     [
      "AddBush",
-     12,
-     40
+     42,
+     17
+    ],
+    [
+     "AddBush",
+     43,
+     17
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/swirl/swirl-v07.map26a",
+   "edits": [
+    [
+     "RemoveWall",
+     25,
+     13
     ],
     [
      "AddBush",
      40,
-     14
-    ],
-    [
-     "RemoveWall",
-     10,
-     21
-    ],
-    [
-     "RemoveWall",
-     42,
-     28
-    ]
-   ]
-  }
- ],
- "packs": [
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/packs/packs-v00.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     1,
-     20
-    ],
-    [
-     "AddBush",
-     6,
-     16
-    ],
-    [
-     "AddBush",
-     7,
-     16
-    ],
-    [
-     "AddBush",
-     6,
-     17
-    ],
-    [
-     "AddBush",
-     7,
-     17
+     23
     ],
     [
      "AddWall",
-     19,
-     15
-    ],
-    [
-     "AddBush",
-     20,
-     21
-    ],
-    [
-     "AddBush",
-     21,
-     21
-    ],
-    [
-     "AddBush",
-     20,
-     22
-    ],
-    [
-     "AddBush",
-     21,
-     22
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/packs/packs-v01.map26a",
-   "edits": [
-    [
-     "AddWall",
-     8,
-     22
-    ],
-    [
-     "AddBush",
-     10,
-     7
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/packs/packs-v02.map26a",
-   "edits": [
-    [
-     "AddBush",
-     27,
-     9
-    ],
-    [
-     "AddBush",
-     28,
-     9
-    ],
-    [
-     "AddWall",
-     8,
-     24
-    ],
-    [
-     "AddBush",
-     10,
-     24
-    ],
-    [
-     "AddBush",
-     11,
-     24
-    ],
-    [
-     "AddBush",
-     10,
-     25
-    ],
-    [
-     "AddBush",
-     11,
-     25
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/packs/packs-v03.map26a",
-   "edits": [
-    [
-     "AddWall",
-     18,
-     14
-    ],
-    [
-     "AddBush",
-     6,
-     21
-    ],
-    [
-     "AddBush",
-     7,
-     21
-    ],
-    [
-     "AddBush",
-     6,
-     22
-    ],
-    [
-     "AddBush",
-     7,
-     22
-    ],
-    [
-     "RemoveBush",
-     23,
-     10
-    ],
-    [
-     "AddBush",
-     12,
-     0
-    ],
-    [
-     "AddBush",
-     13,
-     0
-    ],
-    [
-     "AddBush",
-     12,
+     24,
      1
     ],
     [
-     "AddBush",
-     13,
-     1
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/packs/packs-v04.map26a",
-   "edits": [
-    [
      "AddWall",
-     8,
-     16
-    ],
-    [
-     "AddBush",
-     29,
-     12
-    ],
-    [
-     "RemoveBush",
-     0,
-     10
+     12,
+     24
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/packs/packs-v05.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/swirl/swirl-v08.map26a",
    "edits": [
     [
      "AddBush",
-     9,
-     27
-    ],
-    [
-     "RemoveBush",
      28,
-     20
-    ],
-    [
-     "AddWall",
-     14,
-     7
-    ],
-    [
-     "AddBush",
-     29,
-     11
-    ],
-    [
-     "AddBush",
-     30,
-     11
-    ],
-    [
-     "AddBush",
-     29,
-     12
-    ],
-    [
-     "AddBush",
-     30,
-     12
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/packs/packs-v06.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     22,
-     10
-    ],
-    [
-     "AddWall",
-     29,
-     9
-    ],
-    [
-     "AddWall",
-     15,
-     22
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/packs/packs-v07.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     22,
-     20
-    ],
-    [
-     "AddBush",
-     22,
-     16
-    ],
-    [
-     "AddBush",
-     23,
-     16
-    ],
-    [
-     "AddBush",
-     22,
-     17
-    ],
-    [
-     "AddBush",
-     23,
-     17
-    ],
-    [
-     "AddBush",
-     11,
-     7
-    ],
-    [
-     "AddBush",
-     26,
-     19
-    ],
-    [
-     "AddBush",
-     27,
-     19
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/packs/packs-v08.map26a",
-   "edits": [
-    [
-     "AddBush",
-     24,
-     24
-    ],
-    [
-     "AddBush",
-     16,
-     7
-    ],
-    [
-     "AddBush",
-     17,
-     7
-    ],
-    [
-     "AddBush",
-     16,
-     8
-    ],
-    [
-     "AddBush",
-     17,
-     8
-    ],
-    [
-     "AddBush",
-     1,
-     18
-    ],
-    [
-     "AddBush",
-     7,
-     6
-    ],
-    [
-     "AddBush",
-     8,
-     6
-    ],
-    [
-     "AddBush",
-     7,
-     7
-    ],
-    [
-     "AddBush",
-     8,
-     7
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/packs/packs-v09.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     5,
-     10
-    ],
-    [
-     "RemoveBush",
-     1,
-     20
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/packs/packs-v10.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     22,
-     20
-    ],
-    [
-     "AddBush",
-     29,
-     18
-    ],
-    [
-     "AddBush",
-     30,
-     18
-    ],
-    [
-     "AddBush",
-     29,
-     19
-    ],
-    [
-     "AddBush",
-     30,
-     19
-    ],
-    [
-     "RemoveBush",
-     25,
-     20
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/packs/packs-v11.map26a",
-   "edits": [
-    [
-     "AddBush",
-     29,
-     21
-    ],
-    [
-     "AddBush",
-     30,
-     21
-    ],
-    [
-     "AddBush",
-     8,
-     15
-    ],
-    [
-     "RemoveBush",
-     4,
-     10
-    ],
-    [
-     "AddWall",
-     11,
-     12
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/packs/packs-v12.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     7,
-     20
-    ],
-    [
-     "AddWall",
-     13,
-     29
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/packs/packs-v13.map26a",
-   "edits": [
-    [
-     "AddWall",
-     21,
-     25
-    ],
-    [
-     "AddBush",
-     6,
-     7
-    ],
-    [
-     "AddBush",
-     23,
-     30
-    ],
-    [
-     "AddBush",
-     24,
-     30
-    ],
-    [
-     "AddWall",
-     20,
-     21
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/packs/packs-v14.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     27,
-     10
-    ],
-    [
-     "AddBush",
-     4,
-     19
-    ],
-    [
-     "AddBush",
-     12,
-     23
-    ],
-    [
-     "AddBush",
-     13,
-     23
-    ],
-    [
-     "AddBush",
-     12,
-     24
-    ],
-    [
-     "AddBush",
-     13,
-     24
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/packs/packs-v15.map26a",
-   "edits": [
-    [
-     "AddBush",
-     6,
-     19
-    ],
-    [
-     "AddBush",
-     7,
-     19
-    ],
-    [
-     "RemoveBush",
-     15,
-     10
-    ],
-    [
-     "AddBush",
-     8,
      27
     ],
     [
      "AddBush",
-     9,
-     27
+     30,
+     13
     ],
     [
      "AddBush",
-     8,
+     38,
+     20
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/swirl/swirl-v09.map26a",
+   "edits": [
+    [
+     "AddBush",
+     28,
+     12
+    ],
+    [
+     "AddBush",
+     30,
      28
-    ],
-    [
-     "AddBush",
-     9,
-     28
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/packs/packs-v16.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     26,
-     20
-    ],
-    [
-     "AddWall",
-     17,
-     27
-    ],
-    [
-     "AddBush",
-     23,
-     6
-    ],
-    [
-     "AddBush",
-     24,
-     6
-    ],
-    [
-     "AddBush",
-     23,
-     7
-    ],
-    [
-     "AddBush",
-     24,
-     7
-    ],
-    [
-     "RemoveBush",
-     27,
-     20
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/packs/packs-v17.map26a",
-   "edits": [
-    [
-     "AddBush",
-     19,
-     6
-    ],
-    [
-     "AddWall",
-     23,
-     24
-    ],
-    [
-     "AddWall",
-     13,
-     12
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/packs/packs-v18.map26a",
-   "edits": [
-    [
-     "AddBush",
-     10,
-     30
-    ],
-    [
-     "AddBush",
-     11,
-     30
-    ],
-    [
-     "RemoveBush",
-     13,
-     10
-    ],
-    [
-     "AddBush",
-     4,
-     12
-    ],
-    [
-     "AddBush",
-     7,
-     25
-    ],
-    [
-     "AddBush",
-     8,
-     25
-    ],
-    [
-     "AddBush",
-     7,
-     26
-    ],
-    [
-     "AddBush",
-     8,
-     26
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/packs/packs-v19.map26a",
-   "edits": [
-    [
-     "AddBush",
-     9,
-     22
-    ],
-    [
-     "AddBush",
-     10,
-     22
-    ],
-    [
-     "AddBush",
-     9,
-     23
-    ],
-    [
-     "AddBush",
-     10,
-     23
-    ],
-    [
-     "RemoveBush",
-     24,
-     20
-    ],
-    [
-     "RemoveBush",
-     3,
-     20
-    ],
-    [
-     "AddWall",
-     10,
-     28
-    ]
-   ]
-  }
- ],
- "rows": [
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rows/rows-v00.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     1,
-     27
-    ],
-    [
-     "AddWall",
-     29,
-     23
     ],
     [
      "AddBush",
      31,
-     26
+     28
     ],
     [
-     "RemoveWall",
-     36,
-     38
+     "AddBush",
+     28,
+     27
+    ],
+    [
+     "AddBush",
+     29,
+     27
+    ],
+    [
+     "AddBush",
+     28,
+     28
+    ],
+    [
+     "AddBush",
+     29,
+     28
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rows/rows-v01.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/swirl/swirl-v10.map26a",
    "edits": [
     [
-     "RemoveBush",
-     10,
-     22
+     "AddBush",
+     36,
+     15
     ],
     [
-     "RemoveBush",
-     39,
-     33
+     "AddBush",
+     37,
+     15
     ],
     [
-     "RemoveBush",
-     29,
+     "AddBush",
+     36,
      16
     ],
     [
-     "AddWall",
-     4,
+     "RemoveWall",
+     26,
+     12
+    ],
+    [
+     "RemoveWall",
+     26,
      13
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rows/rows-v02.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/swirl/swirl-v11.map26a",
    "edits": [
     [
-     "AddBush",
-     37,
-     36
+     "AddWall",
+     13,
+     29
     ],
     [
      "AddBush",
-     24,
-     40
-    ],
-    [
-     "AddBush",
-     25,
-     40
-    ],
-    [
-     "AddBush",
-     24,
-     41
-    ],
-    [
-     "AddBush",
-     25,
-     41
-    ],
-    [
-     "RemoveWall",
-     47,
-     10
+     11,
+     27
     ],
     [
      "AddWall",
-     31,
-     35
+     33,
+     7
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rows/rows-v03.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/swirl/swirl-v12.map26a",
    "edits": [
     [
      "AddBush",
-     14,
-     7
+     27,
+     14
+    ],
+    [
+     "AddBush",
+     37,
+     25
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/swirl/swirl-v13.map26a",
+   "edits": [
+    [
+     "AddBush",
+     24,
+     1
+    ],
+    [
+     "AddBush",
+     25,
+     1
+    ],
+    [
+     "RemoveWall",
+     26,
+     13
+    ],
+    [
+     "AddBush",
+     33,
+     9
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/swirl/swirl-v14.map26a",
+   "edits": [
+    [
+     "AddBush",
+     38,
+     4
+    ],
+    [
+     "AddBush",
+     39,
+     4
+    ],
+    [
+     "AddBush",
+     38,
+     5
+    ],
+    [
+     "AddBush",
+     39,
+     5
+    ],
+    [
+     "RemoveWall",
+     26,
+     13
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/swirl/swirl-v15.map26a",
+   "edits": [
+    [
+     "AddBush",
+     21,
+     28
+    ],
+    [
+     "AddBush",
+     22,
+     28
+    ],
+    [
+     "AddBush",
+     21,
+     29
+    ],
+    [
+     "AddBush",
+     22,
+     29
+    ],
+    [
+     "AddBush",
+     16,
+     28
+    ],
+    [
+     "AddBush",
+     17,
+     28
+    ],
+    [
+     "AddBush",
+     16,
+     29
+    ],
+    [
+     "AddBush",
+     17,
+     29
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/swirl/swirl-v16.map26a",
+   "edits": [
+    [
+     "AddWall",
+     39,
+     24
     ],
     [
      "AddWall",
-     14,
+     30,
+     27
+    ],
+    [
+     "RemoveWall",
+     18,
+     17
+    ],
+    [
+     "AddWall",
+     22,
+     5
+    ]
+   ]
+  },
+  {
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/swirl/swirl-v17.map26a",
+   "edits": [
+    [
+     "AddBush",
+     33,
+     11
+    ],
+    [
+     "AddBush",
+     34,
+     11
+    ],
+    [
+     "AddBush",
+     33,
      12
     ],
     [
      "AddBush",
-     13,
-     24
-    ],
-    [
-     "AddBush",
-     14,
-     24
-    ],
-    [
-     "AddBush",
-     13,
-     25
-    ],
-    [
-     "AddBush",
-     14,
-     25
-    ],
-    [
-     "AddBush",
-     24,
-     19
-    ],
-    [
-     "AddBush",
-     25,
-     19
-    ],
-    [
-     "AddBush",
-     24,
-     20
-    ],
-    [
-     "AddBush",
-     25,
-     20
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rows/rows-v04.map26a",
-   "edits": [
-    [
-     "AddBush",
-     33,
-     48
-    ],
-    [
-     "AddBush",
      34,
-     48
-    ],
-    [
-     "AddBush",
-     33,
-     49
-    ],
-    [
-     "AddBush",
-     34,
-     49
-    ],
-    [
-     "RemoveBush",
-     27,
-     33
-    ],
-    [
-     "AddWall",
-     23,
-     2
-    ],
-    [
-     "AddBush",
-     8,
-     32
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rows/rows-v05.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     17,
-     33
-    ],
-    [
-     "AddBush",
-     13,
-     34
-    ],
-    [
-     "AddBush",
-     14,
-     34
-    ],
-    [
-     "AddBush",
-     13,
-     35
-    ],
-    [
-     "AddBush",
-     14,
-     35
-    ],
-    [
-     "AddWall",
-     36,
-     44
-    ],
-    [
-     "AddBush",
-     43,
-     17
-    ],
-    [
-     "AddBush",
-     44,
-     17
-    ],
-    [
-     "AddBush",
-     43,
-     18
-    ],
-    [
-     "AddBush",
-     44,
-     18
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rows/rows-v06.map26a",
-   "edits": [
-    [
-     "RemoveWall",
-     25,
-     28
-    ],
-    [
-     "AddWall",
-     11,
-     24
-    ],
-    [
-     "AddBush",
-     0,
-     16
-    ],
-    [
-     "AddBush",
-     1,
-     16
-    ],
-    [
-     "AddBush",
-     0,
-     17
-    ],
-    [
-     "AddBush",
-     1,
-     17
-    ],
-    [
-     "AddBush",
-     35,
-     40
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rows/rows-v07.map26a",
-   "edits": [
-    [
-     "AddBush",
-     8,
-     33
-    ],
-    [
-     "AddBush",
-     22,
-     47
-    ],
-    [
-     "AddBush",
-     11,
-     9
-    ],
-    [
-     "AddBush",
-     12,
-     9
-    ],
-    [
-     "AddBush",
-     11,
-     10
-    ],
-    [
-     "AddBush",
-     12,
-     10
-    ],
-    [
-     "AddBush",
-     36,
-     30
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rows/rows-v08.map26a",
-   "edits": [
-    [
-     "AddBush",
-     34,
-     41
-    ],
-    [
-     "AddBush",
-     33,
-     36
+     12
     ],
     [
      "RemoveWall",
      26,
-     21
-    ],
-    [
-     "RemoveWall",
-     33,
-     11
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rows/rows-v09.map26a",
-   "edits": [
-    [
-     "RemoveWall",
-     17,
-     21
-    ],
-    [
-     "RemoveBush",
-     0,
-     26
-    ],
-    [
-     "RemoveBush",
-     6,
-     16
-    ],
-    [
-     "RemoveBush",
-     17,
-     33
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rows/rows-v10.map26a",
-   "edits": [
-    [
-     "AddWall",
-     11,
-     18
-    ],
-    [
-     "AddWall",
-     28,
-     42
+     12
     ],
     [
      "RemoveWall",
      26,
-     38
+     13
     ],
     [
      "AddBush",
-     29,
-     49
+     7,
+     15
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rows/rows-v11.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/swirl/swirl-v18.map26a",
    "edits": [
     [
-     "AddBush",
-     0,
-     40
-    ],
-    [
-     "AddBush",
-     1,
-     40
-    ],
-    [
-     "AddBush",
+     "RemoveWall",
      18,
-     15
-    ],
-    [
-     "RemoveWall",
-     1,
-     39
-    ],
-    [
-     "RemoveBush",
-     37,
-     33
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rows/rows-v12.map26a",
-   "edits": [
-    [
-     "RemoveWall",
-     10,
-     21
-    ],
-    [
-     "RemoveWall",
-     15,
-     38
-    ],
-    [
-     "RemoveWall",
-     22,
-     39
-    ],
-    [
-     "RemoveBush",
-     2,
-     27
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rows/rows-v13.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     37,
-     33
-    ],
-    [
-     "AddWall",
-     14,
-     37
-    ],
-    [
-     "AddBush",
-     43,
-     32
-    ],
-    [
-     "AddBush",
-     44,
-     32
-    ],
-    [
-     "RemoveBush",
-     27,
-     16
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rows/rows-v14.map26a",
-   "edits": [
-    [
-     "AddWall",
-     2,
      17
     ],
     [
      "AddBush",
-     13,
+     40,
      4
-    ],
-    [
-     "RemoveBush",
-     21,
-     45
-    ],
-    [
-     "RemoveWall",
-     11,
-     38
     ]
    ]
   },
   {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rows/rows-v15.map26a",
-   "edits": [
-    [
-     "RemoveBush",
-     45,
-     33
-    ],
-    [
-     "AddWall",
-     48,
-     34
-    ],
-    [
-     "RemoveBush",
-     47,
-     22
-    ],
-    [
-     "RemoveWall",
-     14,
-     39
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rows/rows-v16.map26a",
+   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/swirl/swirl-v19.map26a",
    "edits": [
     [
      "AddBush",
-     35,
-     37
-    ],
-    [
-     "AddBush",
-     9,
-     43
-    ],
-    [
-     "AddBush",
-     10,
-     43
-    ],
-    [
-     "AddBush",
-     9,
-     44
-    ],
-    [
-     "AddBush",
-     10,
-     44
-    ],
-    [
-     "AddBush",
-     28,
-     47
-    ],
-    [
-     "RemoveBush",
-     15,
-     45
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rows/rows-v17.map26a",
-   "edits": [
-    [
-     "AddWall",
-     17,
-     45
+     39,
+     7
     ],
     [
      "RemoveWall",
-     26,
-     39
+     23,
+     13
     ],
     [
      "AddBush",
-     14,
-     27
-    ],
-    [
-     "RemoveBush",
-     16,
-     33
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rows/rows-v18.map26a",
-   "edits": [
-    [
-     "AddWall",
-     44,
-     35
-    ],
-    [
-     "RemoveWall",
-     16,
-     11
-    ],
-    [
-     "AddBush",
-     43,
-     15
-    ],
-    [
-     "AddBush",
-     44,
-     15
-    ],
-    [
-     "AddBush",
-     43,
-     16
-    ],
-    [
-     "AddBush",
-     44,
-     16
+     34,
+     5
     ],
     [
      "AddWall",
-     38,
-     1
-    ]
-   ]
-  },
-  {
-   "file": "/Users/kaka/Desktop/anti/claudeworkspace/battlecode/maps_var/rows/rows-v19.map26a",
-   "edits": [
-    [
-     "RemoveWall",
-     17,
-     39
-    ],
-    [
-     "RemoveWall",
-     1,
-     38
-    ],
-    [
-     "AddWall",
-     29,
-     41
-    ],
-    [
-     "AddBush",
-     30,
-     37
+     12,
+     24
     ]
    ]
   }

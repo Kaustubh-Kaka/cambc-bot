@@ -173,7 +173,7 @@ python3 tools/harness.py <A> <B> [--maps ..] [--tag t] [--telemetry]   # our har
 - **Run `cambc` from inside the project**, because it needs `cambc.toml`. Manifest paths are relative to the manifest file.
 - **A match takes about 1–2 s.** 18 games (9 maps × 2 sides) run in about 7 s with 8 jobs.
 - **Matches are fully deterministic.** The same bots, map and side always give the same result, so one (map, side) pair is one sample. Variance has to come from seeds chosen inside the bot.
-- **`--statistics` JSON** (schema v2) gives `outcome` (teamA/teamB), `round`, `botFaults[2]`, and `teams[]` with `submittedGems` and `draftPicks`. `champions[]` gives per champion: `type`, `team`, `deaths`, `kills`, `collectedGems`, `submittedGems`, `earnedGold`, `spentGold`, `monsterDamageDone`, `monsterDamageTaken`, `championDamageDone`, `championDamageTaken`, `healingDone`, `shieldingDone`, `items[42]`, `consumables`. `run-batch` gives no statistics, which is why the harness launches parallel `run` processes.
+- **`--statistics` JSON** (schema v2) gives `outcome` (teamA/teamB), `round`, `botFaults[2]`, and `teams[]` with `submittedGems` and `draftPicks`. `champions[]` gives per champion: `type`, `team`, `deaths`, `kills`, `collectedGems`, `submittedGems`, `earnedGold`, `spentGold`, `monsterDamageDone`, `monsterDamageTaken`, `championDamageDone`, `championDamageTaken`, `healingDone`, `shieldingDone`, `items[42]`, `consumables`. `run-batch` gives no statistics, which is why the harness launches parallel `run` processes. Benchmarked 2026-10-16 on 54 games with 8 jobs: run-batch 16.8 s vs harness 18.5 s (CPU time 114 vs 119 s, so simulation dominates). Not worth switching: replay decoding to recover results would eat the ~9% gain. Use run-batch only for replay-only bulk runs (analysed with replay_units.py).
 - **A replay `.repl26a` is a zip** containing `replay.repl26a` (binary), `team-{a,b}.stdout` and `team-{a,b}.debug`. The stdout is padded with NUL bytes, so strip them. Each line does not say which champion wrote it; our telemetry lines `T|round|champ|event|k=v` carry that.
 - **Decoding replays:** the inner `replay.repl26a` is the engine's own input/event log (header `a62per`, a version, then the map file embedded at byte 14, which gives an exact map match). It holds no stored score.
   - The platform visualiser's engine wasm (served by `cambc mapeditor --no-browser` as `assets/v0_0_1-*.wasm`) decodes it.
@@ -218,6 +218,15 @@ python3 tools/harness.py <A> <B> [--maps ..] [--tag t] [--telemetry]   # our har
 6. **Wards:** `ward_cooldown = 1`, `ward_lifetime = -1` (unlimited), `active_wards = 1`. A ward can be re-placed every round.
 7. Ren retaliation kills transferring gems: untested, deferred to M3.
 8. **A visible enemy's `gem_count()` is readable. ✓** It returned 24 for an enemy Prism. Hidden enemies throw, as with any live getter.
+9. **More API facts (2026-10-15):**
+   - `champion` has no id accessor; use `champion_name()` (a `champion_type`) as identity within a team.
+   - `place_ward(vec2)` places within 2 tiles, can be repeated every round, and returns false for a newly revealed obstruction.
+   - `global_submitted_gems(team)` gives both teams' tributed totals.
+   - `cambc::draft::team_size()` works in the draft.
+   - A camp killed earlier in the same turn has left vision, so its getters throw error 97. Use the start-of-turn snapshot.
+10. **Map builder (engine wasm, headless):** `MapBuilder_FromFileBytes/Add|Remove{Wall,Bush,Hole,Altar}/AddCamp/VerifyIntegrity/Encode`. Edits are mirrored by the map's symmetry. `GetCamp` takes a handle from `GetCampHandle(h, i)`. `VerifyIntegrity` rejects obstructions in spawn regions. `cambc run --map <path>` plays any map file. See `tools/map_variants.js`.
+11. **`cambc run` builds unbuilt bots on demand.** Parallel games on a fresh bot directory race on that build and corrupt it, so always build first.
+12. **Throughput:** about 6 games/s on an 8-core Mac (a full game is about 0.15 s of one core plus overhead).
 
 ## 13. report-v3 verdict
 `report-v3.md` has been trimmed to its verified parts, about 190 lines. The untrimmed original was deleted. Lines 299–1092 of the original were a verbatim copy of GameRules, and the report has **no data or training plan**.

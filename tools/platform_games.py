@@ -117,7 +117,10 @@ def classify(root: Path) -> None:
         # v7 (platform version 3) has v5's deck; only it emits `disengage`, and its games start at game25.
         srcs = json.loads((out / "index.json").read_text()).get(d.name, [])
         first_game = min((int(m.group(1)) for s in srcs if (m := re.match(r"game(\d+)", s))), default=0)
-        if "varg" in drafts[ui][:3] and not any(p[3] == "mapid" for p in T):
+        ver = next((m.group(1) for p in T if p[3] == "mapid" and (m := re.search(r"ver=(\d+)", p[4]))), None)
+        if ver:  # main-v9+ logs its version on the mapid line
+            version = f"v{ver}"
+        elif "varg" in drafts[ui][:3] and not any(p[3] == "mapid" for p in T):
             version = "v3"
         elif any(p[3] == "mapid" for p in T):  # only main-v8+ (platform version 4) logs the map id
             version = "v8"

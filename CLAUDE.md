@@ -15,8 +15,10 @@ Run everything from this directory: `./cambc` needs `cambc.toml`.
 ```
 ./cambc build <bot>                                   # bots/<bot>/src/*.cpp -> wasm (~3 s)
 ./cambc run <A> <B> --map <m> [--rounds N] [--statistics s.json] [-o dir]
+./cambc maps pull                                     # refresh maps/ with the platform's current pool (17 maps since 2026-10-16); then map_variants.py --maps <new> and add ids to map_tune MAP_IDS
 python3 tools/harness.py <A> <B> [--maps ..] [--tag t] [--telemetry]    # all 9 maps x both sides, ~7 s
-python3 tools/pool_eval.py <bot> .. [--set v2] [--shard i/n | --report]  # opponent pool (v2 = harder 12-opp set, 216 games/bot): judge changes here
+python3 tools/pool_eval.py <cand> <incumbent> --set v3 --paired [--shard i/n | --report]  # opponent pool: judge changes here (v3 = 11 opps incl. platform replicas, 374 games/bot on 17 maps; --maps subset; ladder = core + 3 newest main-vN); --paired = per-game sign test
+python3 tools/make_replicas.py [--list]               # regenerate bots/opp-rep-* (platform-archetype opponents) from main-bot
 python3 tools/pool_maps.py <bot> .. --opp <opp> ..   # per-map breakdown of finished pool games
 python3 tools/deaths.py <match-tag> ..                # classify deaths from death/pre telemetry
 python3 tools/platform_games.py --classify replays/real  # platform downloads: extract, decode, one line per match
@@ -50,10 +52,10 @@ Results go to `matches/<tag>/` (results.csv, telemetry.jsonl, replay zips). Ther
 - **Telemetry:** lines of the form `T|round|champion|event|k=v ...` on stdout. They are stored inside the replay zip, padded with NUL bytes, and parsed by `harness.read_stdout`.
 
 ## Bot directories
-- `main-bot`: the working copy, currently main-v8 plus feature flags that are off by default in config.hpp, so with defaults it plays exactly like v8: `join_radius`, `pack_discount`, `ward_mode`, `hunt_*`, `endgame_bank/guard` (7j), `share_danger`/`danger_*`, `fire_tribute`, `aggro_redirect` (7k). `tools/evolve.py` searches these.
-- `main-vN`: frozen baselines; **main-v8 is the latest** (main-v7 + per-map table for 6 maps; submitted as platform version 4; main-v7 = version 3). **Every candidate must beat the latest one** (and be checked on maps held out of training) before adoption. Then freeze it as the next `main-vN`.
+- `main-bot`: the working copy, currently = main-v10 (params_gen.hpp turns on ward_mode, endgame_bank, hunt_*, disengage_min_dist 2; config.hpp adds the gem-scarce gold fallback, shop trips and shop-anywhere, STRATEGY 7q). Other feature flags stay off in config.hpp: `join_radius`, `pack_discount`, `ward_mode`, `hunt_*`, `endgame_bank/guard` (7j), `share_danger`/`danger_*`, `fire_tribute`, `aggro_redirect` (7k). `tools/evolve.py` searches these.
+- `main-vN`: frozen baselines; **main-v10 is the latest** (main-v9 + play on gem-scarce maps such as contest/stampede; platform version 6, STRATEGY 7q). main-v9 = version 5 (main-v8 + ev1 consensus: wards, endgame bank, carrier hunting at bag 21, disengage distance 2, STRATEGY 7o), main-v8 = version 4, main-v7 = version 3. v9+ log `ver=N` on the `mapid` telemetry line (`cfg::bot_version`; bump it when freezing). **Every candidate must beat the latest one** (and be checked on maps held out of training) before adoption. Then freeze it as the next `main-vN`.
 - `main-dev`: unmerged work (model-driven draft, PvP retreat/targeting, Willow heal). See STRATEGY.md for status.
-- `d-tsr`: a sparring deck. `opp-*`: evaluation-pool opponents (keep them fixed so pool scores stay comparable). `opp-locker` places altar locks, a platform tactic that main-v3 couldn't handle. `opp-hunter` chases champions. `opp-meta1`/`opp-meta2` (v5 code) and `opp-meta3`/`opp-meta4` (v8 code, no map table) add hunting to the platform meta decks Vendetta+Stellar+Ryth+Varg+Willow and Cassi+Stellar+Varg+Tavi+Ryth; they are the closest local stand-in for platform opponents. All four are in `pool_eval --set v2`.
+- `d-tsr`: a sparring deck. `opp-*`: evaluation-pool opponents (keep them fixed so pool scores stay comparable). `opp-locker` places altar locks, a platform tactic that main-v3 couldn't handle. `opp-hunter` chases champions. `opp-meta1`/`opp-meta2` (v5 code) and `opp-meta3`/`opp-meta4` (v8 code, no map table) add hunting to the platform meta decks Vendetta+Stellar+Ryth+Varg+Willow and Cassi+Stellar+Varg+Tavi+Ryth; they are the closest local stand-in for platform opponents. All four are in `pool_eval --set v2`. `opp-rep-tank`/`-ward`/`-gank` (tools/make_replicas.py; main-bot code with platform-archetype decks, builds and params, STRATEGY 7m) are the hardest opponents (v8 wins 11/18, 10/18, 16/18); pool v3 and the ladder include them.
 - `cand-*`, `rd-*`, `roster-*`, `lomo-*`, `dev-*`, `mt-*`, `evo-*`: generated and disposable (gitignored; delete freely, the tools rebuild them). `starter-cpp` is the SDK starter, the baseline opponent.
 - `probe`: rule and fuel probes.
 

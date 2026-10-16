@@ -18,8 +18,11 @@ distinct --cand-prefix), then --merge their tags.
 
   python3 tools/map_variants.py --n 20                         # once
   ~/miniconda3/envs/battlecode/bin/python tools/map_tune.py --tag mt2 [--gens 12] [--resume]
-  ... --tag mtA --maps collision corners elkring expanse          # shard A (machine 1)
-  ... --tag mtB --maps interlock lanes monolith packs rows        # shard B (machine 2)
+  ... --tag mt2a --maps collision corners elkring expanse packs   # shard A (machine 1)
+  ... --tag mt2b --maps interlock lanes monolith rows             # shard B (machine 2)
+
+mt1 (main-v8's table) used decks 0-5, builds 8/4/7/0 and opponents meta2/meta1/main-v6. mt2 adds four
+platform decks, build 6, and trains against the replica opponents (defaults below).
   ... --tag mt2 --merge mtA mtB                                   # join shard tables
 """
 from __future__ import annotations
@@ -44,7 +47,10 @@ SRC = ROOT / "bots" / "main-bot" / "src"
 # Map ids (mapcache::Cache::id(), logged as `mapid` telemetry; identical on all variants of a map).
 MAP_IDS = {"collision": 240243781, "corners": 974809704, "elkring": 2888846047, "expanse": 1345376091,
            "interlock": 1783284733, "lanes": 2820246473, "monolith": 1619486347, "packs": 809668671,
-           "rows": 1041958751}
+           "rows": 1041958751,
+           # map pool update 2026-10-16
+           "ambush": 3282922483, "contest": 3310487349, "eight": 3365212933, "fragment": 1742898123,
+           "pilgrimage": 3528230813, "rushbait-v2": 4224382511, "stampede": 3414070736, "swirl": 1674900157}
 
 # Deck options (index = the `deck` choice). 3-champion maps play the first three picks.
 DECKS = [
@@ -54,8 +60,14 @@ DECKS = [
     "vendetta stellar ryth varg willow",     # opp-meta1 (platform meta)
     "cassi_and_issac stellar varg tavi ryth",  # opp-meta2 (platform meta)
     "varg stellar tavi ryth prism",
+    # mt2: decks of platform teams that beat us (replay_units.py, STRATEGY 7l); on 3-champion maps
+    # (collision, packs, expanse) only the first three play.
+    "varg tavi ryth stellar prism",          # varg+tavi+ryth trio
+    "vendetta stellar ryth varg tavi",       # vendetta+stellar+ryth trio
+    "varg ryth ren tavi prism",              # opp-rep-tank
+    "varg tavi ryth vendetta ren",           # opp-rep-ward
 ]
-BUILDS = [8, 4, 7, 0]  # build_variant options (index = the `build` choice)
+BUILDS = [8, 4, 7, 0, 6]  # build_variant options (index = the `build` choice); 6 = Durability hp first
 
 SPACE = [
     Spec("deck", 0, len(DECKS) - 1, 0, "choice"),
@@ -203,9 +215,10 @@ def main() -> None:
     ap.add_argument("--maps", nargs="*", default=sorted(MAP_IDS), help="shard: a subset of maps (see --merge)")
     ap.add_argument("--train-variants", type=int, default=8, help="variants v00.. used for search")
     ap.add_argument("--val-variants", type=int, default=8, help="next variants (plus the original) for validation")
-    ap.add_argument("--opponents", nargs="*", default=["opp-meta2", "opp-meta1", "main-v6"],
+    ap.add_argument("--opponents", nargs="*", default=["opp-rep-ward", "opp-rep-tank", "main-v8"],
                     help="training opponents; the first is the racing opponent")
-    ap.add_argument("--val-opponents", nargs="*", default=["opp-meta2", "opp-hunter", "main-v5", "opp-locker"])
+    ap.add_argument("--val-opponents", nargs="*",
+                    default=["opp-meta4", "opp-rep-gank", "opp-hunter", "opp-locker", "main-v7"])
     ap.add_argument("--accept-delta", type=float, default=0.03)
     ap.add_argument("--race-variants", type=int, default=3,
                     help="racing stage 1: every candidate plays this many variants vs the first opponent (0 = off)")

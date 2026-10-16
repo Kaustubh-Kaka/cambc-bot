@@ -186,7 +186,8 @@ Record the answers in `SUMMARY.md`. Several tactics depend on them.
 ## 4. Implementation roadmap
 
 > **Current status (2026-10-15, night)**
-> - **Latest bot: `main-v9` = main-v8 + ev1 consensus (wards, endgame bank, hunting at bag 21, disengage 2), submitted as platform version 5 (2026-10-16; see 7o). Large validation still pending.** Before it:
+> - **Latest bot: `main-v10` = main-v9 + gem-scarce-map play (gold fallback, shopping trips, Tavi shops anywhere, whole-team help on big objectives), submitted as platform version 6 (2026-10-16; see 7q).** The map pool grew from 9 to 17 maps (`./cambc maps pull`); pool runs now play 17 maps (pool v3 = 374 games/bot: v10 304, v9 292).
+> - `main-v9` = main-v8 + ev1 consensus (wards, endgame bank, hunting at bag 21, disengage 2), platform version 5 (see 7o). Its large validation is still pending. Before it:
 > - `main-v8` = main-v7 + per-map table (`map_table_gen.hpp` from map_tune mt1: corners, elkring, expanse, interlock, monolith, rows). **Submitted as platform version 4.** Versions so far: 1 = main-v3, 2 = main-v5, 3 = main-v7, 4 = main-v8.
 >   - Generic deck: Tavi, Stellar, Ryth, Prism, Varg (per-map decks on expanse and rows). Params: es1 + build 8 + disengage 0.6 / min dist 3, then per-map overrides.
 >   - Altar locks: attacks enemy locks and places its own.
@@ -636,6 +637,24 @@ What M1 added:
    - **main-v9 = main-bot with that genome, submitted as platform version 5 on the user's call before the large validation.** Pending: `evolve.py validate --run evc --genome search/evc/cons.json --train-variants 0 --val-variants 20` against the 15 opponents (about 11k games; shardable).
    - **Platform risk to watch:** carrier hunting adds fights, and our platform losses come from big-bag deaths. Compare v9's deaths and gems lost with v8's using `replay_units.py --version v9`, and revert to v8 if big-bag deaths rise.
    - Weak spot unchanged: opp-rep-ward (7–11/18 for every candidate).
+7p. **Per-map search round 2, mt2 (2026-10-16; superseded by mt3 in 7q after the map pool update, stopped after gen 1):** `map_tune.py` on top of main-v9 (each map starts from and is compared with v9's generic settings).
+   - Decks: added 4 platform decks (Varg+Tavi+Ryth and Vendetta+Stellar+Ryth trios for the 3-champion maps, plus the tank and ward replica decks). Builds: added 6 (Durability hp first).
+   - Opponents: train against opp-rep-ward (the racing opponent), opp-rep-tank and main-v8; validate against opp-meta4, opp-rep-gank, opp-hunter, opp-locker and main-v7.
+   - Shards: mt2a (collision, corners, elkring, expanse, packs) on the Mac, log `matches/mt2a.out`; mt2b (interlock, lanes, monolith, rows) on Windows or on the Mac afterwards. Merge: `--tag mt2 --merge mt2a mt2b`.
+   - **After:** build the table per map: the mt2 entry if accepted, else the current mt1 entry. Then validate the whole bot against main-v9 (pool v3 --paired plus unseen variants) before freezing v10.
+   - Don't edit bots/main-bot/src while it runs.
+7q. **Map pool update (2026-10-16): 17 maps, main-v10:**
+   - `./cambc maps pull` added ambush (100×100), contest, eight, fragment, pilgrimage, rushbait-v2, stampede and swirl. Their variants are in maps_var (20 each) and their ids in map_tune `MAP_IDS`.
+   - **Bug: on contest and stampede, v8/v9 scored 0 and stood at spawn for 2000 rounds.** Those maps have gold-only camps plus 1–2 huge gem objectives (contest: 2 monoliths, 200 gems each; stampede: a 6-elk + 6-gem-cluster group, 360 gems). gold_weight = 0 made gold camps worthless, the objectives were never safe solo, and a team that never takes damage never goes home to shop.
+   - **Fixes (main-v10):**
+     - Third target pass: on gem-scarce maps only (fewer than `gold_scarce_frac` = 40% of groups carry gems: stampede 8%, contest 14%, pilgrimage 22%; every other map is 67% or more), gold camps score `gold_floor` = 0.05 × gold as a last resort.
+     - Pass 1 (help request) only targets gem objectives. For big ones (a monolith group or 200+ gems), requester and joiners assume the whole team (`team_n`) rather than the allies in sight.
+     - `shop_trip_gold` = 300: with an empty bag, go home to shop.
+     - `shop_anywhere` = 1: shop() every turn, which lets Tavi's passive buy away from spawn (TODO 7n item).
+   - **Ablation** (old 9 maps, pool v3, 198 games; v9 = 168): all changes 157, no gold floor 164, no trips 157, no shop-anywhere 151, no whole-team help 157. An always-on gold floor cost rows 5 wins (idle champions farmed gold instead of answering help calls), hence the gem-scarce gate.
+   - **Result, pool v3 on 17 maps (374 games):** v10 304 vs v9 292 (paired 43/31, p = 0.20). Old maps 164 vs 168 (12/16, noise); new maps 140 vs 124, with contest and stampede 22 vs 11 each (1000–0 wins around round 1100). Safety: no faults; worst turn 99.0k on ambush.
+   - **TODO, ambush fuel:** round 2 = target choice (18–34k) + the first 100×100 camp field (52k) = 99.0k, which v9 also hits. A guard that waits when the field won't fit cut the peak to 88.6k but dropped ambush from 15 to 7–8 of 22 for unclear reasons, so it was reverted. Investigate (likely: build the first target's field on the 2× setup turn instead).
+   - **Per-map search mt3** on v10 with all 17 maps: shard mt3a (ambush, collision, contest, corners, eight, elkring, expanse, fragment) on the Mac, log `matches/mt3a.out`; shard mt3b (interlock, lanes, monolith, packs, pilgrimage, rows, rushbait-v2, stampede, swirl) on Windows. Merge with `--tag mt3 --merge mt3a mt3b`.
 8. **A stronger co-op protocol:** one rendezvous group per team (the lowest help-claimed id), with joiners committed until it is cleared. This is needed for rows-like maps.
 9. **Calibrate the estimator:** compare `cleared` telemetry (`hp_lost` vs `pred`) and fit `sim_dmg_fudge` per camp type.
 10. **Opponent pool:** partly done. `opp-locker` and `opp-hunter` exist, and every frozen `main-vN` is kept. Meta-deck bots `opp-meta1` and `opp-meta2` now exist (7g) but are not yet in `POOL`.
