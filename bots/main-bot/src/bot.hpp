@@ -25,6 +25,11 @@ class Bot {
     int buddy_slot = -1;             // partner's shared-memory slot (buddy mode)
     bool buddy_follow = false;       // we adopt the partner's target
     int last_retarget = -100;
+    int squad_leader = -1;            // shared-memory slot of our squad leader (-1: we lead, or no squads)
+    int zone_last = -1, zone_round = -1000;  // leader's last claimed group and when it was seen
+    int zone_group();
+    bool zone_pick = false;          // the current target was picked around the leader's group
+    void elect_squads(const std::vector<cambc::champion>& team_all, const std::vector<int>& sorted_types);
     int prio_set = -1;               // last priority sent to the engine
     int last_enemy_round = -1000;    // last round we saw an enemy champion
     int recall_round = -10;          // last turn we started a recall, and our HP then

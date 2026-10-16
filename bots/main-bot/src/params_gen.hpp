@@ -40,5 +40,7 @@ inline constexpr Params P = [] {
     p.stat_retarget = 1; p.build_force = 12; p.bag_cap_safe = 70; p.gold_weight = 0.1f;
     // 7w: read camp-group state with one tile in view; share respawning groups (bytes 6-7).
     p.state_peek = 1; p.share_empty = 1;
+    // 7x: re-score while walking (pool v3 345 vs 334, vs main-v11 33/8 p < 0.001).
+    p.retarget_gain = 1.5f;
     return p;
 }();

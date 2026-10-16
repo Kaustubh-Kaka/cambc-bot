@@ -44,6 +44,11 @@ ROOT = harness.ROOT
 POOLS = {
     "v3": ["main-v6", "main-v7", "main-v8", "opp-locker", "opp-hunter", "opp-meta3", "opp-meta4", "opp-k2",
            "opp-rep-tank", "opp-rep-ward", "opp-rep-gank"],
+    # v4 (2026-10-17): v3 saturated (main-bot 92%, opp-k2/hunter/meta3 always beaten). Harder: replicas regenerated
+    # from main-v12 code (make_replicas --prefix rep2; tank 21/34, ward 24/34 vs main-bot), the two newest
+    # frozen bots, and the v3 opponents that still take games. 9 x 34 = 306 games/bot.
+    "v4": ["main-v11", "main-v12", "opp-rep2-tank", "opp-rep2-ward", "opp-rep-tank", "opp-rep-ward", "opp-locker",
+           "opp-meta4", "main-v8"],
 }
 LADDER_CORE = ["opp-locker", "opp-hunter", "opp-meta3", "opp-meta4", "opp-k2",
                "opp-rep-tank", "opp-rep-ward", "opp-rep-gank"]

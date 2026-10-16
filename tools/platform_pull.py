@@ -3,7 +3,8 @@
 
   python3 tools/platform_pull.py pull [--no-bundles] [--losses-first] [--max N]   # our finished games, newest first
   python3 tools/platform_pull.py pull --top 10 --max 60    # also the 10 best ladder teams' recent games
-  python3 tools/platform_pull.py import replays/downloads/*.zip   # match-group / game zips downloaded from the website
+  python3 tools/platform_pull.py import                 # every zip dropped in replays/inbox/ (website downloads), offline
+  python3 tools/platform_pull.py import a.zip b.zip      # or explicit match-group / game zips
   python3 tools/platform_pull.py report [--since 2026-10-16] [--ver 11] [--kind ranked] [--by map|opp|ver]
   python3 tools/platform_pull.py report --team <id|name> --meta   # any team's decks/builds (e.g. ladder leaders)
 
@@ -46,6 +47,7 @@ import stats_events as se  # noqa: E402
 OUR_TEAM = "b5f069f2-c9a8-4ab4-ba28-29256bdf24ac"  # invisibleAgain (fresh team, 2026-10-17)
 OUR_IDS = {OUR_TEAM, "5fe68a94-2fa4-444c-89bd-edc008f65bee"}  # + weAreSoCooked (games up to v11)
 OUR_NAMES = {"weAreSoCooked", "invisibleAgain"}
+INBOX = Path(__file__).resolve().parent.parent / "replays" / "inbox"
 DIR = harness.ROOT / "replays" / "platform"
 ARCHIVE = harness.ROOT / "replays" / "archive"
 VER = re.compile(rb"\|mapid\|[^\n]*?ver=(\d+)")
@@ -130,42 +132,87 @@ def unpack(zip_path: Path, d: Path) -> None:
                 (d / Path(n).name).write_bytes(z.read(n))
 
 
-def import_zips(paths: list[str]) -> None:
+def synth_meta(d: Path, mid: str, created: str, decoded: dict) -> None:
+    """meta.json for a website download without a list row, from the replay (winner, drafts) and our stdout
+    (side, map id, version). The opponent shows as "?" until a later `pull` writes the real list row over it."""
+    so = sorted(d.glob("team-?.stdout"))
+    side = so[0].name[5] if so else None
+    text = so[0].read_bytes().decode("utf-8", "replace") if so else ""
+    mid_map = re.search(r"\|mapid\|id=(\d+)", text)
+    names = {v: k for k, v in {**harness.OLD_MAP_IDS, **harness.MAP_IDS}.items()}
+    winner = decoded.get("winner")
+    teams = []
+    for i, s in enumerate("ab"):
+        mine = s == side
+        picks = [harness.DRAFT_PICKS.index(c) for c in (decoded.get("drafts") or [[], []])[i] if c in harness.DRAFT_PICKS]
+        teams.append({"side": s, "name": "invisibleAgain" if mine else "?", "teamId": OUR_TEAM if mine else "",
+                      "result": None if winner is None else ("win" if winner == s else "loss"),
+                      "draftPicks": picks, "characters": []})
+    m = {"matchId": mid, "createdAt": created, "kind": "?", "status": "finished", "groupId": None,
+         "map": names.get(int(mid_map.group(1)), "?") if mid_map else "?", "teams": teams,
+         "gems": decoded.get("gems"), "round": decoded.get("round")}
+    write_meta(m, "manual")
+
+
+UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+
+
+def match_id(name: str) -> str:
+    """The game's match id from a zip name ("01-<id>.zip", "<id>.zip", "match-<id>.zip"...): the last uuid in it."""
+    ids = UUID.findall(Path(name).name)
+    return ids[-1] if ids else Path(name).stem
+
+
+def import_zips(paths: list[str], online: bool = False) -> None:
     """Website downloads: match-group zips (nested NN-<matchId>.zip games) or single game zips named by match id.
-    Games without a list row get one from a single `matches list` call; the zips move to replays/archive/."""
-    games = []
-    for p in map(Path, paths):
+    No paths = every zip in replays/inbox/. Games already in the store are skipped (no duplicates); new ones get a
+    meta.json built offline from the replay (--online: from one `matches list` call instead, when the CLI is free).
+    The zips move to replays/archive/downloads/."""
+    paths = [Path(p) for p in paths] or sorted(INBOX.glob("*.zip"))
+    new, dup = [], 0
+    for p in paths:
         with zipfile.ZipFile(p) as z:
             inner = [n for n in z.namelist() if n.endswith(".zip")]
-            if inner:
-                for n in inner:
-                    mid = Path(n).stem.split("-", 1)[1]
-                    d = DIR / mid
-                    d.mkdir(parents=True, exist_ok=True)
+            items = [(match_id(n), n) for n in inner] if inner else [(match_id(p.name), None)]
+            for mid, n in items:
+                d = DIR / mid
+                if (d / "replay.repl26a").exists():
+                    dup += 1
+                    continue
+                d.mkdir(parents=True, exist_ok=True)
+                if n is None:
+                    unpack(p, d)
+                else:
                     with tempfile.TemporaryDirectory(dir=DIR) as tmp:
                         (Path(tmp) / "g.zip").write_bytes(z.read(n))
                         unpack(Path(tmp) / "g.zip", d)
-                    games.append(mid)
-            else:
-                mid = p.stem
-                (DIR / mid).mkdir(parents=True, exist_ok=True)
-                unpack(p, DIR / mid)
-                games.append(mid)
-    missing = [g for g in games if not (DIR / g / "meta.json").exists()]
-    if missing:
+                new.append((mid, time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(p.stat().st_mtime))))
+    missing = [(g, c) for g, c in new if not (DIR / g / "meta.json").exists()]
+    rows = {}
+    if missing and online:
         rows = {m["matchId"]: m for m in json.loads(cli("matches", "list", "--team", OUR_TEAM, "--limit", "100", "--json"))["matches"]}
-        for g in missing:
-            if g in rows:
-                write_meta(rows[g], "manual")
-            else:
-                print("  no list row (older than the newest 100 games?):", g)
-    for g in games:
+    offline = [(g, c) for g, c in missing if g not in rows]
+    decoded = {}
+    if offline:
+        import replay_stats  # needs node (engine wasm)
+        res = replay_stats.decode([DIR / g / "replay.repl26a" for g, _ in offline], timeline=0)
+        decoded = {g: r for (g, _), r in zip(offline, res)}
+    for g, c in missing:
+        if g in rows:
+            write_meta(rows[g], "manual")
+        else:
+            synth_meta(DIR / g, g, c, decoded.get(g, {}))
+    for g, _ in new:
         if (DIR / g / "meta.json").exists():
             write_meta(json.loads((DIR / g / "meta.json").read_text()), "manual")
     (ARCHIVE / "downloads").mkdir(parents=True, exist_ok=True)
-    for p in map(Path, paths):
-        os.replace(p, ARCHIVE / "downloads" / p.name)
-    print(f"imported {len(games)} games -> {DIR}; zips -> {ARCHIVE / 'downloads'}")
+    for p in paths:
+        dst = ARCHIVE / "downloads" / p.name
+        if dst.exists():
+            p.unlink()  # the same zip again
+        else:
+            os.replace(p, dst)
+    print(f"imported {len(new)} new games ({dup} already in the store) -> {DIR}; zips -> {ARCHIVE / 'downloads'}")
 
 
 def pull(args) -> None:
@@ -337,7 +384,8 @@ def main() -> None:
     p.add_argument("--no-bundles", action="store_true", help="summaries only")
     p.add_argument("--losses-first", action="store_true", help="fetch our lost games before the rest")
     i = sub.add_parser("import")
-    i.add_argument("zips", nargs="+", help="match-group or game zips downloaded from the website")
+    i.add_argument("zips", nargs="*", help="match-group or game zips (default: every zip in replays/inbox/)")
+    i.add_argument("--online", action="store_true", help="fill meta from one `matches list` call (opponent names)")
     r = sub.add_parser("report")
     r.add_argument("--team", help="team id or name (default: ours)")
     r.add_argument("--since", help="ISO date/time prefix, e.g. 2026-10-16T12")
@@ -347,7 +395,7 @@ def main() -> None:
     r.add_argument("--matches", action="store_true", help="one line per match")
     r.add_argument("--meta", action="store_true", help="decks, picks and builds")
     args = ap.parse_args()
-    {"pull": pull, "report": report, "import": lambda a: import_zips(a.zips)}[args.cmd](args)
+    {"pull": pull, "report": report, "import": lambda a: import_zips(a.zips, a.online)}[args.cmd](args)
 
 
 if __name__ == "__main__":

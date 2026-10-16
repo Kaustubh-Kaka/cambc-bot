@@ -41,6 +41,10 @@ struct Seen {
         cambc::vision::visible_tiles_into(visible);
         cambc::vision::camp_tiles_into(camp_tiles);
         enemies = cambc::vision::champions(team::enemy);
+        // Enemies inside their own spawn are no threat and no target: v12 on rushbait-v2 kept Prism on our spawn
+        // for 776 rounds, disengaging from an enemy standing in its spawn 3 tiles away.
+        const auto& ef = mapcache::get().enemy_field();
+        std::erase_if(enemies, [&](const cambc::champion& e) { return e.is_visible() && ef.get(e.position()) == 0; });
         allies = cambc::vision::champions(team::ally);
         width = cambc::map::width();
         vis.resize(cambc::bitboard::linear_buffer_size());
@@ -243,6 +247,37 @@ float stun_str(const cambc::champion& c) {
     return c.champion_name() == cambc::champion_type::marcella ? 0.0f : c.strength();
 }
 
+bool can_stun(cambc::champion_type t) {
+    switch (t) {
+    case cambc::champion_type::ryth: case cambc::champion_type::prism: case cambc::champion_type::tavi:
+    case cambc::champion_type::ren: case cambc::champion_type::cassi: case cambc::champion_type::marcella:
+        return true;
+    default: return false;
+    }
+}
+
+// A visible stun-capable enemy within d (Marcella is immune to stuns: then never).
+bool stun_threat(int d) {
+    auto& me = cambc::self();
+    if (me.passive() == cambc::passive_type::stun_immunity) return false;
+    for (const auto& e : S().enemies)
+        if (e.is_visible() && e.is_alive() && can_stun(e.champion_name()) && dist(me.position(), e.position()) <= d) return true;
+    return false;
+}
+
+// Local strength (HP x damage) of our side around us, and of the enemy within r + 1 of us.
+std::pair<float, float> local_strength(int r) {
+    auto& me = cambc::self();
+    const vec2 p = me.position();
+    float ours = me.health() * (me.strength() + me.focus()), theirs = 0;
+    for (const auto& a : S().allies)
+        if (a.is_visible() && a.is_alive() && a.champion_name() != me.champion_name() && dist(a.position(), p) <= r)
+            ours += a.health() * (a.strength() + a.focus());
+    for (const auto& e : S().enemies)
+        if (e.is_visible() && e.is_alive() && dist(e.position(), p) <= r + 1) theirs += e.health() * (e.strength() + e.focus());
+    return {ours, theirs};
+}
+
 bool no_enemy_in_sight() {
     for (const auto& e : S().enemies) if (e.is_visible() && e.is_alive()) return false;
     return true;
@@ -266,14 +301,15 @@ void Bot::init() {
         tel::emit("role", "lead", lead);
     }
     tel::emit("mapid", "id", id, "table", cfg::map_entry(id) != nullptr, "ver", cfg::bot_version);
-    if (cfg::P.ward_mode) (void)map.enemy_field();  // ~12k: on the 2x-fuel setup turn
+    (void)map.enemy_field();  // ~12k, on the 2x-fuel setup turn (enemy spawn test in Seen::refresh, wards)
     empty_until.assign(map.groups.size(), 0);
     avoid_until.assign(map.groups.size(), 0);
     state_checked.assign(map.groups.size(), -100);
     state_seen.assign(map.groups.size(), 0);
     // Shared-memory slot: rank of our champion type among allies (same answer in every ally process).
     std::vector<int> types;
-    for (const auto& c : cambc::champions(team::ally)) types.push_back(int(c.champion_name()));
+    const auto team_all = cambc::champions(team::ally);  // 25-40k: setup turn only
+    for (const auto& c : team_all) types.push_back(int(c.champion_name()));
     team_n = std::max(1, int(types.size()));
     int gem_groups = 0;
     for (const auto& g : map.groups) gem_groups += g.gems > 0;
@@ -298,7 +334,53 @@ void Bot::init() {
         }
         if (buddy_slot >= int(cambc::constants::shared_memory_bytes)) buddy_slot = -1;
     }
+    if (cfg::P.squad && my_slot >= 0) elect_squads(team_all, types);
     (void)champ::kit();
+}
+
+// Squads, computed identically in every ally process from the team (slots = ranks of champion types).
+// Leaders: strongest melee bodies; members fill the smallest squad; Cassi and Issac share one.
+void Bot::elect_squads(const std::vector<cambc::champion>& team_all, const std::vector<int>& sorted_types) {
+    const int n = int(sorted_types.size());
+    struct B { int slot, type; bool melee; float hp; };
+    std::vector<B> bs;
+    for (int s = 0; s < n; ++s)
+        for (const auto& c : team_all)
+            if (int(c.champion_name()) == sorted_types[s]) bs.push_back({s, sorted_types[s], c.attack_range() <= 1, c.max_health()});
+    if (int(bs.size()) != n) return;
+    const int nsq = std::max(1, (n + cfg::P.squad_size / 2) / std::max(1, cfg::P.squad_size));
+    std::vector<B> order = bs;
+    std::sort(order.begin(), order.end(), [](const B& a, const B& b) {
+        if (a.melee != b.melee) return a.melee;
+        if (a.hp != b.hp) return a.hp > b.hp;
+        return a.type < b.type;
+    });
+    std::vector<int> squad_of(n, -1), leaders, count(nsq, 1);
+    for (int i = 0; i < nsq && i < n; ++i) { leaders.push_back(order[i].slot); squad_of[order[i].slot] = i; }
+    const int cassi = int(cambc::champion_type::cassi), issac = int(cambc::champion_type::issac);
+    auto slot_of = [&](int t) { for (const auto& b : bs) if (b.type == t) return b.slot; return -1; };
+    for (const auto& b : order) {
+        if (squad_of[b.slot] >= 0) continue;
+        int q = 0;
+        // Cassi and Issac stay together: follow the partner if it already has a squad.
+        const int partner = b.type == cassi ? slot_of(issac) : b.type == issac ? slot_of(cassi) : -1;
+        if (partner >= 0 && squad_of[partner] >= 0) q = squad_of[partner];
+        else for (int i = 1; i < nsq; ++i) if (count[i] < count[q]) q = i;
+        squad_of[b.slot] = q;
+        ++count[q];
+    }
+    const int lead = leaders[std::size_t(squad_of[my_slot])];
+    squad_leader = lead == my_slot ? -1 : lead;
+    tel::emit("squad", "id", squad_of[my_slot], "leader", lead, "lead", squad_leader < 0, "squads", nsq);
+}
+
+// Member: the leader's claimed group (remembered for 30 rounds while the leader banks, heals or is dead).
+int Bot::zone_group() {
+    if (squad_leader < 0) return -1;
+    const int now = int(cambc::round_number());
+    const int g = (S().shm[squad_leader] & 0x7f) - 1;
+    if (g >= 0 && g < int(mapcache::get().groups.size())) { zone_last = g; zone_round = now; }
+    return zone_last >= 0 && now - zone_round <= 30 ? zone_last : -1;
 }
 
 // Shared-memory byte per champion: bits 0-6 = group id + 1 (0 = none), bit 7 = help wanted / co-op.
@@ -498,7 +580,7 @@ bool Bot::fight_champions_inner() {
     const bool can_finish = best && best->health() <= me.strength() * 2 + me.focus() * 2;
     // Outmatched locally (counting every ally and enemy nearby, not just the weakest enemy): leave
     // now, at any HP, unless a kill is available this turn. Also covers farming with enemies close.
-    if (cfg::P.disengage_ratio > 0 && !can_finish) {
+    if (cfg::P.disengage_ratio > 0 && !can_finish && !at_spawn()) {  // our spawn: enemies cannot enter it
         const int r = cfg::P.threat_radius;
         float ehp = 0, ahp = 0;
         int nearest = 99;
@@ -560,8 +642,23 @@ bool Bot::fight_champions_inner() {
     if (!best) return false;
     // An enemy whose bag would win them the game is worth any trade.
     const bool must_stop = cfg::P.endgame_guard && S().score_them + int(best->gem_count()) >= 1000;
-    const bool winning = me.health() >= best->health() * cfg::P.fight_ratio || can_finish || must_stop;
-    if (!winning && me.health() < me.max_health() * cfg::P.flee_frac) {
+    bool winning = me.health() >= best->health() * cfg::P.fight_ratio || can_finish || must_stop;
+    if (cfg::P.fight_local > 0 && !can_finish && !must_stop) {
+        // Decide on the whole local fight, not on the weakest enemy: commit while our side is stronger, otherwise
+        // leave now, at any HP (staying to farm next to a stronger group is how v12 lost collision/pilgrimage).
+        const auto [ours, theirs] = local_strength(cfg::P.threat_radius);
+        winning = ours >= cfg::P.fight_local * theirs;
+        if (!winning) {
+            if (cfg::P.fire_tribute && fire_tribute()) return true;
+            tel::phase = "outnumbered";
+            if (target >= 0 && engage_round < 0) { claim(-1); target = -1; }
+            tel::emit("outnumbered", "ours", int(ours / 1000), "theirs", int(theirs / 1000), "hp", int(me.health()));
+            mapcache::step_along(mapcache::get().spawn_field());
+            if (cfg::P.dash_escape) dash_along(mapcache::get().spawn_field(), 2, "escape");
+            return true;
+        }
+    }
+    if (!winning && me.health() < me.max_health() * cfg::P.flee_frac && !at_spawn()) {
         if (cfg::P.fire_tribute && fire_tribute()) return true;
         tel::phase = "flee";
         mapcache::step_along(mapcache::get().spawn_field());
@@ -689,12 +786,7 @@ bool Bot::fire_tribute() {
     for (const auto& e : S().enemies) {
         if (!e.is_visible() || !e.is_alive() || dist(p, e.position()) > 4) continue;
         edmg += e.strength() + e.focus();
-        switch (e.champion_name()) {
-        case cambc::champion_type::ryth: case cambc::champion_type::prism: case cambc::champion_type::tavi:
-        case cambc::champion_type::ren: case cambc::champion_type::cassi: case cambc::champion_type::marcella:
-            stunner = true; break;
-        default: break;
-        }
+        stunner |= can_stun(e.champion_name());
     }
     const bool immune = me.passive() == cambc::passive_type::stun_immunity;  // Marcella
     if (stunner && !immune && ticks > cfg::P.fire_stun_ticks) return false;
@@ -776,6 +868,13 @@ bool Bot::bank_gems(bool force) {
                 tel::emit("unlockfail", "code", int(e.code()));
                 continue;
             }
+        }
+        if (cfg::P.tribute_guard && me.gem_count() > 10 && stun_threat(5)) {
+            // A stun cancels the channel and the stunner's team then kills the carrier: go home first.
+            tel::emit("tributeguard", "bag", me.gem_count());
+            mapcache::step_along(map.spawn_field());
+            if (cfg::P.dash_escape) dash_along(map.spawn_field(), 2, "escape");
+            return true;
         }
         try {
             me.submit_gems(altar);
@@ -906,6 +1005,9 @@ void Bot::choose_target(bool retarget) {
             if (i != my_slot && mg >= 0 && mg < int(map.groups.size())) mates[n_mates++] = map.groups[mg].anchor;
         }
 
+    const int zone = zone_group();  // squad member: farm around the leader's group
+    if (squad_leader >= 0) opening_used = true;  // members skip the draft's opening and go with their leader
+
     // First choice: the draft's opening assignment (a pair shares a group as co-op).
     if (cfg::P.plan_opening && !opening_used && !retarget) {
         opening_used = true;
@@ -923,6 +1025,9 @@ void Bot::choose_target(bool retarget) {
 
     const int cur = retarget ? target : -1;
     float cur_score = 0;
+    // Squad member: first only groups around the leader's; if none is safe, anywhere (never idle or stack up).
+    for (int zt = 0; zt < (zone >= 0 && !retarget ? 2 : 1); ++zt) {
+    const int z = zt == 0 ? zone : -1;
     for (int pass = 0; pass < (retarget ? 1 : gems_scarce ? 3 : 2); ++pass) {
         int best = -1;
         float best_score = 0, best_dmg = 0;
@@ -931,6 +1036,10 @@ void Bot::choose_target(bool retarget) {
         for (const auto& g : map.groups) {
             if (cambc::fuel_remaining() < 30'000) { complete = false; break; }  // hard floor: finish the turn safely
             if (now < empty_until[g.id] || now < avoid_until[g.id]) continue;
+            // Walled-off groups (ambush 5 and 7): unreachable from both spawns, or by our path field. v12 picked
+            // them first (Chebyshev distance before the field existed) and stood still 17 rounds each time.
+            if (table && pl.da[g.id] == 255 && pl.de[g.id] == 255) continue;
+            if (map.has_group_field(g.id) && map.group_distance(g.id, me.position()) >= 65535) continue;
             float dmul = 1.0f;
             if (cfg::P.contest_penalty > 0 && table) {
                 if (cfg::P.contest_slope > 0) {
@@ -943,9 +1052,10 @@ void Bot::choose_target(bool retarget) {
                 }
             }
             if (dmul <= 0) continue;
+            if (z >= 0 && g.id != z && dist(g.anchor, map.groups[z].anchor) > cfg::P.squad_radius) continue;
             for (int i = 0; i < n_mates; ++i)
                 if (dist(mates[i], g.anchor) <= cfg::P.cluster_radius) { dmul *= 1.0f + cfg::P.cluster_bonus; break; }
-            const int other = claim_of_other(g.id);
+            const int other = g.id == z && cfg::P.squad_join ? 2 : claim_of_other(g.id);  // squad_join: the leader's group is always joinable
             if (other == 1) continue;                       // someone is soloing it
             const bool join = other == 2;
             if (pass >= 1 && join) continue;
@@ -1000,11 +1110,13 @@ void Bot::choose_target(bool retarget) {
             coop = best_coop;
             engage_pred = best_dmg;
             progress_target = -1;  // a new trip: restart stuck detection even if this group was a target before
+            zone_pick = z >= 0;
             tel::emit("goal", "group", target, "pred_dmg", best_dmg, "turns", best_turns, "gems", map.groups[target].gems,
                 "gold", map.groups[target].gold, "hp", me.health(), "coop", coop);
             return;
         }
     }
+    }  // zone tries
     target = -1;
     coop = false;
 }
@@ -1122,6 +1234,15 @@ void Bot::act() {
         }
     }
 
+    if (squad_leader >= 0 && zone_pick && target >= 0 && engage_round < 0) {
+        const int zone = zone_group();
+        // Only when the leader has moved far: a nearby re-pick by the leader must not cancel our walk.
+        if (zone >= 0 && target != zone && dist(map.groups[target].anchor, map.groups[zone].anchor) > 2 * cfg::P.squad_radius) {
+            tel::emit("drop", "group", target, "why", "zone", "d", map.group_distance(target, me.position()));
+            claim(-1);
+            target = -1;
+        }
+    }
     if (cfg::P.retarget_gain > 0 && target >= 0 && engage_round < 0 && !coop
         && int(cambc::round_number()) - last_retarget >= cfg::P.retarget_every) {
         last_retarget = int(cambc::round_number());

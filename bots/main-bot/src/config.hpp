@@ -7,7 +7,7 @@
 namespace cfg {
 
 // Frozen version this code becomes (logged on the mapid line so platform games can be attributed).
-inline constexpr int bot_version = 11;
+inline constexpr int bot_version = 13;
 
 // Draft preference, best first. Data (67 starter-level games): bruisers lead on gems/game and
 // gems/death; Cassi & Issac's linked death doubles downtime. deck_gen.hpp (written by tools/)
@@ -149,6 +149,14 @@ struct Params {
     float lead_contest_mul = 0.5f;   // leader: contest_penalty x this
     float farm_contest_mul = 1.5f;   // farmer: contest_penalty x this (capped at 0.95)
     int farm_hunt = 0;               // 0: farmers never hunt carriers
+    // Squads (2026-10-17): leaders (strongest melee) pick targets; members farm within squad_radius of their
+    // leader's claimed group, join it when nothing else is in reach, and drop targets outside the zone.
+    int squad = 0;                   // 1: on
+    int squad_size = 3;              // bodies per squad: 3-4 bodies -> 1 squad, 5-6 -> 2
+    int squad_radius = 7;            // member targets: anchor within this of the leader's group anchor
+    int squad_join = 0;              // 1: the leader's group is always joinable (stacks the squad on one group: v12 smoke -12 wins)
+    float fight_local = 0.0f;        // > 0: fight while our local strength (hp x dmg within threat_radius) >= this x theirs, else leave
+    int tribute_guard = 0;           // 1: no tribute longer than one tick with a stun-capable enemy within 5 (walk home instead)
     // Shared empty group: shared-memory bytes 6-7 = (group + 1) << 9 | (respawn end round / 8); 0 = none.
     // (bytes 0..5 are per-champion claims; Cassi & Issac make six bodies)
     int share_empty = 0;             // 1: broadcast the latest respawning group we saw; teammates skip it

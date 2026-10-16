@@ -119,7 +119,7 @@ inline void compute_opening(const std::vector<cambc::champion_draft>& team) {
         if (done[i]) continue;
         int best = -1; float bs = 0;
         for (int g = 0; g < G; ++g) {
-            if (taken[g] || map.groups[g].gems == 0) continue;
+            if (taken[g] || map.groups[g].gems == 0 || P.da[g] == 255) continue;  // 255: unreachable (ambush)
             float dmg;
             const int t = est(g, cs[i].dpt, dmg);
             if (dmg * 1.15f > cs[i].hp * 0.7f) continue;
@@ -132,7 +132,7 @@ inline void compute_opening(const std::vector<cambc::champion_draft>& team) {
         while (j < cs.size() && done[j]) ++j;
         if (j >= cs.size()) continue;
         for (int g = 0; g < G; ++g) {
-            if (taken[g] || map.groups[g].gems == 0) continue;
+            if (taken[g] || map.groups[g].gems == 0 || P.da[g] == 255) continue;
             float dmg;
             const int t = est(g, cs[i].dpt + cs[j].dpt, dmg);
             if (dmg * 1.15f / 2 > std::min(cs[i].hp, cs[j].hp) * 0.7f) continue;

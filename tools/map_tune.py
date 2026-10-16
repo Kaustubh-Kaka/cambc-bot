@@ -44,13 +44,7 @@ from train_es import SepCMA, Spec  # noqa: E402
 ROOT = harness.ROOT
 SRC = ROOT / "bots" / "main-bot" / "src"
 
-# Map ids (mapcache::Cache::id(), logged as `mapid` telemetry; identical on all variants of a map).
-MAP_IDS = {"collision": 240243781, "corners": 974809704, "elkring": 2888846047, "expanse": 1345376091,
-           "interlock": 1783284733, "lanes": 2820246473, "monolith": 1619486347, "packs": 809668671,
-           "rows": 1041958751,
-           # map pool update 2026-10-16
-           "ambush": 3282922483, "contest": 3310487349, "eight": 3365212933, "fragment": 1742898123,
-           "pilgrimage": 3528230813, "rushbait-v2": 4224382511, "stampede": 3414070736, "swirl": 1674900157}
+MAP_IDS = harness.MAP_IDS  # map name -> mapcache::Cache::id()
 
 # Deck options (index = the `deck` choice). 3-champion maps play the first three picks.
 DECKS = [

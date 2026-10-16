@@ -33,6 +33,17 @@ CAMBC = ROOT / ("cambc.exe" if os.name == "nt" else "cambc")  # Windows laptop s
 CHAMPION_TYPES = ["ryth", "vesper_vale", "vendetta", "cassi", "issac", "stellar", "prism",
                   "marcella", "willow", "ren", "varg", "tavi"]
 # champion_draft order (draftPicks in the stats JSON).
+# Map ids (mapcache::Cache::id(), logged as `mapid` telemetry; identical on all variants of a map).
+MAP_IDS = {"collision": 3587876291, "corners": 465933332, "elkring": 2888846047, "expanse": 58553523,
+           "interlock": 545614139, "lanes": 2820246473, "monolith": 1619486347, "packs": 809668671,
+           "rows": 1041958751,
+           # map pool update 2026-10-16
+           "ambush": 3282922483, "contest": 3310487349, "eight": 3365212933, "fragment": 1742898123,
+           "pilgrimage": 3528230813, "rushbait-v2": 4224382511, "stampede": 3414070736, "swirl": 1674900157}
+# Ids before the platform edited collision/corners/expanse/interlock (2026-10-16 ~11:00 UTC): old games only.
+# (map_table_gen.hpp entries written with these ids no longer fire.)
+OLD_MAP_IDS = {"collision": 240243781, "corners": 974809704, "expanse": 1345376091, "interlock": 1783284733}
+
 DRAFT_PICKS = ["ryth", "vesper_vale", "vendetta", "cassi_and_issac", "stellar", "prism",
                "marcella", "willow", "ren", "varg", "tavi"]
 
