@@ -7,7 +7,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import harness  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -20,7 +24,7 @@ def load(bot: str, opp: str) -> dict[str, list[tuple[int, int, int]]]:
             continue
         m, side = d.name[len(opp) + 1:].rsplit("-s", 1)
         us = int(side)
-        s = json.loads(f.read_text())
+        s = harness.load_stats(f)
         teams = {t["team"]: t for t in s["teams"]}
         win = {"teamA": 0, "teamB": 1}.get(s.get("outcome", "")) == us
         deaths = sum(c["deaths"] for c in s["champions"] if c["team"] == us)

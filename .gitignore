@@ -2,6 +2,7 @@
 # Engine CLI binary: per-OS download (macOS arm64 here, cambc.exe on Windows)
 /cambc
 /cambc.exe
+/cambc-*
 # cambc caches, build dirs, and clangd databases (absolute paths)
 .cambc/
 build/
@@ -40,3 +41,6 @@ __pycache__/
 .cache/
 
 # map variants (tools/map_variants.py) ARE committed: evolve.py/map_tune.py on the Windows laptop need them
+
+# pip-installed cambc (python -m pip install --upgrade cambc --target .cambc-pip)
+/.cambc-pip/

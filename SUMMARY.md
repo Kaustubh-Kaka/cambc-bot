@@ -163,14 +163,17 @@ This is a MOBA-style game on a grid. Each team drafts **3–5 champions**, depen
 ## 11. Tooling
 ```
 ./cambc build <bot>
-./cambc run <A> <B> --map <m> [--rounds N] [--fuel N] [--statistics out.json] [--view] [-o dir]
-./cambc run-batch manifest.txt --jobs N            # lines: botA botB map out.repl26a
+./cambc build <bot> --release                       # platform build (no debug_block / fuel-pause imports); tools always use it
+./cambc run <A> <B> --map <m> --release [--rounds N] [--fuel N] [--statistics out.json --json] [--view] [-o dir]
+./cambc run-batch manifest.txt --jobs N --release [--json]   # rows: botA botB map out.repl26a [--statistics path] [--json]
+./cambc ladder|matches|match-groups ...             # platform data (needs `cambc login`); see CLAUDE.md
 ./cambc view [replay]
 python3 tools/harness.py <A> <B> [--maps ..] [--tag t] [--telemetry]   # our harness (all maps, both sides)
 ```
 - Bots live in `bots/<name>/src/*.cpp` and build as C++20 to wasm32-wasip1. Exceptions work. Create a new bot with `./cambc new <name> --lang cpp`.
 - Bot directories and their roles are listed in CLAUDE.md. The current state is in the "Current status" block of STRATEGY.md §4.
 - **Run `cambc` from inside the project**, because it needs `cambc.toml`. Manifest paths are relative to the manifest file.
+- **cambc 2.2.2 (2026-10-16):** `--statistics` is binary unless `--json`, and the JSON schema changed (read it with `harness.load_stats`). Replays are format v2 (engine wasm v0_0_2). Use `--release` everywhere. Details: CLAUDE.md "Engine version".
 - **A match takes about 1–2 s.** 18 games (9 maps × 2 sides) run in about 7 s with 8 jobs.
 - **Matches are fully deterministic.** The same bots, map and side always give the same result, so one (map, side) pair is one sample. Variance has to come from seeds chosen inside the bot.
 - **`--statistics` JSON** (schema v2) gives `outcome` (teamA/teamB), `round`, `botFaults[2]`, and `teams[]` with `submittedGems` and `draftPicks`. `champions[]` gives per champion: `type`, `team`, `deaths`, `kills`, `collectedGems`, `submittedGems`, `earnedGold`, `spentGold`, `monsterDamageDone`, `monsterDamageTaken`, `championDamageDone`, `championDamageTaken`, `healingDone`, `shieldingDone`, `items[42]`, `consumables`. `run-batch` gives no statistics, which is why the harness launches parallel `run` processes. Benchmarked 2026-10-16 on 54 games with 8 jobs: run-batch 16.8 s vs harness 18.5 s (CPU time 114 vs 119 s, so simulation dominates). Not worth switching: replay decoding to recover results would eat the ~9% gain. Use run-batch only for replay-only bulk runs (analysed with replay_units.py).

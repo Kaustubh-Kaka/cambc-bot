@@ -86,7 +86,7 @@ def read_game(d: Path, side: int) -> dict | None:
     f = d / "stats.json"
     if not f.exists():
         return None
-    st = json.loads(f.read_text())
+    st = harness.load_stats(f)
     teams = {t["team"]: t for t in st["teams"]}
     win = {"teamA": 0, "teamB": 1}.get(st.get("outcome", ""))
     return {"win": win == side, "margin": teams[side]["submittedGems"] - teams[1 - side]["submittedGems"],

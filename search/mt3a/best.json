@@ -1,0 +1,263 @@
+{
+ "best": {
+  "ambush": {
+   "fitness": 1.1050520833333333,
+   "win": 0.875,
+   "margin": 460.1041666666667,
+   "n": 48,
+   "params": {
+    "deck": 0,
+    "build": 2,
+    "bag_cap": 33,
+    "bank_detour": 10,
+    "coop_bonus": 2.172,
+    "recall_frac": 0.5809,
+    "retreat_frac": 0.0735,
+    "fight_ratio": 0.3917,
+    "flee_frac": 0.8,
+    "threat_radius": 3,
+    "disengage_ratio": 0.3831
+   }
+  },
+  "collision": {
+   "fitness": 1.189125,
+   "win": 0.9375,
+   "margin": 503.25,
+   "n": 48,
+   "params": {
+    "deck": 0,
+    "build": 0,
+    "bag_cap": 24,
+    "bank_detour": 2,
+    "coop_bonus": 3.1023,
+    "recall_frac": 0.7701,
+    "retreat_frac": 0.148,
+    "fight_ratio": 0.4886,
+    "flee_frac": 0.4872,
+    "threat_radius": 6,
+    "disengage_ratio": 0.0
+   }
+  },
+  "contest": {
+   "fitness": 1.5,
+   "win": 1.0,
+   "margin": 1000.0,
+   "n": 48,
+   "params": {
+    "deck": 0,
+    "build": 0,
+    "bag_cap": 16,
+    "bank_detour": 4,
+    "coop_bonus": 2.1199,
+    "recall_frac": 0.6851,
+    "retreat_frac": 0.1398,
+    "fight_ratio": 0.4,
+    "flee_frac": 0.5426,
+    "threat_radius": 5,
+    "disengage_ratio": 0.6
+   }
+  },
+  "corners": {
+   "fitness": 1.3533333333333333,
+   "win": 1.0,
+   "margin": 706.6666666666666,
+   "n": 48,
+   "params": {
+    "deck": 0,
+    "build": 0,
+    "bag_cap": 12,
+    "bank_detour": 11,
+    "coop_bonus": 3.5444,
+    "recall_frac": 0.8276,
+    "retreat_frac": 0.1327,
+    "fight_ratio": 0.5483,
+    "flee_frac": 0.7179,
+    "threat_radius": 5,
+    "disengage_ratio": 0.4337
+   }
+  },
+  "eight": {
+   "fitness": 1.1468125,
+   "win": 0.8541666666666666,
+   "margin": 585.2916666666666,
+   "n": 48,
+   "params": {
+    "deck": 1,
+    "build": 0,
+    "bag_cap": 15,
+    "bank_detour": 17,
+    "coop_bonus": 2.0337,
+    "recall_frac": 0.6672,
+    "retreat_frac": 0.3359,
+    "fight_ratio": 0.2608,
+    "flee_frac": 0.5886,
+    "threat_radius": 7,
+    "disengage_ratio": 0.0
+   }
+  },
+  "elkring": {
+   "fitness": 0.7716875,
+   "win": 0.6875,
+   "margin": 168.375,
+   "n": 48,
+   "params": {
+    "deck": 0,
+    "build": 0,
+    "bag_cap": 39,
+    "bank_detour": 0,
+    "coop_bonus": 3.0419,
+    "recall_frac": 0.7193,
+    "retreat_frac": 0.1031,
+    "fight_ratio": 0.2123,
+    "flee_frac": 0.4288,
+    "threat_radius": 5,
+    "disengage_ratio": 0.0
+   }
+  },
+  "expanse": {
+   "fitness": 0.6415208333333333,
+   "win": 0.625,
+   "margin": 33.041666666666664,
+   "n": 48,
+   "params": {
+    "deck": 0,
+    "build": 0,
+    "bag_cap": 40,
+    "bank_detour": 1,
+    "coop_bonus": 2.7923,
+    "recall_frac": 0.6779,
+    "retreat_frac": 0.02,
+    "fight_ratio": 0.283,
+    "flee_frac": 0.5429,
+    "threat_radius": 9,
+    "disengage_ratio": 0.2778
+   }
+  },
+  "fragment": {
+   "fitness": 0.9211458333333333,
+   "win": 0.7708333333333334,
+   "margin": 300.625,
+   "n": 48,
+   "params": {
+    "deck": 0,
+    "build": 0,
+    "bag_cap": 16,
+    "bank_detour": 4,
+    "coop_bonus": 2.1199,
+    "recall_frac": 0.6851,
+    "retreat_frac": 0.1398,
+    "fight_ratio": 0.4,
+    "flee_frac": 0.5426,
+    "threat_radius": 5,
+    "disengage_ratio": 0.6
+   }
+  }
+ },
+ "val": [
+  {
+   "ambush": {
+    "fitness": 0.9614444444444444,
+    "win": 0.7888888888888889,
+    "margin": 345.1111111111111,
+    "n": 90
+   },
+   "collision": {
+    "fitness": 1.1218444444444444,
+    "win": 0.8666666666666667,
+    "margin": 510.35555555555555,
+    "n": 90
+   },
+   "contest": {
+    "fitness": 1.5,
+    "win": 1.0,
+    "margin": 1000.0,
+    "n": 90
+   },
+   "corners": {
+    "fitness": 0.8354777777777778,
+    "win": 0.6555555555555556,
+    "margin": 359.84444444444443,
+    "n": 90
+   },
+   "eight": {
+    "fitness": 1.2732777777777777,
+    "win": 0.9333333333333333,
+    "margin": 679.8888888888889,
+    "n": 90
+   },
+   "elkring": {
+    "fitness": 1.1958555555555557,
+    "win": 0.9555555555555556,
+    "margin": 480.6,
+    "n": 90
+   },
+   "expanse": {
+    "fitness": 0.5757222222222221,
+    "win": 0.5777777777777777,
+    "margin": -4.111111111111111,
+    "n": 90
+   },
+   "fragment": {
+    "fitness": 1.2968611111111112,
+    "win": 0.9444444444444444,
+    "margin": 704.8333333333334,
+    "n": 90
+   }
+  },
+  {
+   "ambush": {
+    "fitness": 0.9385166666666667,
+    "win": 0.8,
+    "margin": 277.03333333333336,
+    "n": 90
+   },
+   "collision": {
+    "fitness": 1.1359,
+    "win": 0.8444444444444444,
+    "margin": 582.9111111111112,
+    "n": 90
+   },
+   "contest": {
+    "fitness": 1.5,
+    "win": 1.0,
+    "margin": 1000.0,
+    "n": 90
+   },
+   "corners": {
+    "fitness": 1.1116555555555556,
+    "win": 0.8444444444444444,
+    "margin": 534.4222222222222,
+    "n": 90
+   },
+   "eight": {
+    "fitness": 1.2256944444444444,
+    "win": 0.9,
+    "margin": 651.3888888888889,
+    "n": 90
+   },
+   "elkring": {
+    "fitness": 1.1081,
+    "win": 0.9,
+    "margin": 416.2,
+    "n": 90
+   },
+   "expanse": {
+    "fitness": 0.42496666666666666,
+    "win": 0.4111111111111111,
+    "margin": 27.711111111111112,
+    "n": 90
+   },
+   "fragment": {
+    "fitness": 1.2968611111111112,
+    "win": 0.9444444444444444,
+    "margin": 704.8333333333334,
+    "n": 90
+   }
+  }
+ ],
+ "accepted": [
+  "eight",
+  "elkring",
+  "expanse"
+ ]
+}

@@ -1,0 +1,22 @@
+defaults from /Users/kaka/Desktop/anti/claudeworkspace/battlecode/bots/main-bot/src/params_gen.hpp {'deck': 0, 'build': 0, 'bag_cap': 16, 'bank_detour': 4, 'coop_bonus': 2.1199, 'recall_frac': 0.6851, 'retreat_frac': 0.1398, 'fight_ratio': 0.4, 'flee_frac': 0.5426, 'threat_radius': 5, 'disengage_ratio': 0.6}
+defaults: ambus 0.54  colli 0.91  conte 1.50  corne 1.07  eight 0.39  elkri 0.44  expan 0.48  fragm 0.92
+gen  1  332s  ambus 0.68  colli 0.91  conte 1.50  corne 1.20  eight 0.75  elkri 0.57  expan 0.48  fragm 0.92
+gen  2  748s  ambus 1.06  colli 0.91  conte 1.50  corne 1.20  eight 1.15  elkri 0.62  expan 0.56  fragm 0.92
+gen  3 1962s  ambus 1.06  colli 1.00  conte 1.50*  corne 1.35  eight 1.15  elkri 0.62  expan 0.62  fragm 0.92*
+gen  4  694s  ambus 1.11  colli 1.00  conte 1.50*  corne 1.35  eight 1.15  elkri 0.77  expan 0.64  fragm 0.92*
+gen  5  619s  ambus 1.11  colli 1.12  conte 1.50*  corne 1.35  eight 1.15*  elkri 0.77  expan 0.64  fragm 0.92*
+gen  6  682s  ambus 1.11  colli 1.19  conte 1.50*  corne 1.35*  eight 1.15*  elkri 0.77  expan 0.64  fragm 0.92*
+gen  7  632s  ambus 1.11*  colli 1.19  conte 1.50*  corne 1.35*  eight 1.15*  elkri 0.77*  expan 0.64*  fragm 0.92*
+gen  8  150s  ambus 1.11*  colli 1.19  conte 1.50*  corne 1.35*  eight 1.15*  elkri 0.77*  expan 0.64*  fragm 0.92*
+gen  9  158s  ambus 1.11*  colli 1.19*  conte 1.50*  corne 1.35*  eight 1.15*  elkri 0.77*  expan 0.64*  fragm 0.92*
+all maps stopped (patience)
+map        train best  val best  val dflt  verdict  params
+ambush          1.105     0.961     0.939  reject  deck=0 build=7 bag_cap=33 bank_detour=10 coop_bonus=2.172 recall_frac=0.5809 retreat_frac=0.0735 fight_ratio=0.3917 flee_frac=0.8 threat_radius=3 disengage_ratio=0.3831
+collision       1.189     1.122     1.136  reject  deck=0 build=8 bag_cap=24 bank_detour=2 coop_bonus=3.1023 recall_frac=0.7701 retreat_frac=0.148 fight_ratio=0.4886 flee_frac=0.4872 threat_radius=6 disengage_ratio=0.0
+contest         1.500     1.500     1.500  reject  deck=0 build=8 bag_cap=16 bank_detour=4 coop_bonus=2.1199 recall_frac=0.6851 retreat_frac=0.1398 fight_ratio=0.4 flee_frac=0.5426 threat_radius=5 disengage_ratio=0.6
+corners         1.353     0.835     1.112  reject  deck=0 build=8 bag_cap=12 bank_detour=11 coop_bonus=3.5444 recall_frac=0.8276 retreat_frac=0.1327 fight_ratio=0.5483 flee_frac=0.7179 threat_radius=5 disengage_ratio=0.4337
+eight           1.147     1.273     1.226  ACCEPT  deck=1 build=8 bag_cap=15 bank_detour=17 coop_bonus=2.0337 recall_frac=0.6672 retreat_frac=0.3359 fight_ratio=0.2608 flee_frac=0.5886 threat_radius=7 disengage_ratio=0.0
+elkring         0.772     1.196     1.108  ACCEPT  deck=0 build=8 bag_cap=39 bank_detour=0 coop_bonus=3.0419 recall_frac=0.7193 retreat_frac=0.1031 fight_ratio=0.2123 flee_frac=0.4288 threat_radius=5 disengage_ratio=0.0
+expanse         0.642     0.576     0.425  ACCEPT  deck=0 build=8 bag_cap=40 bank_detour=1 coop_bonus=2.7923 recall_frac=0.6779 retreat_frac=0.02 fight_ratio=0.283 flee_frac=0.5429 threat_radius=9 disengage_ratio=0.2778
+fragment        0.921     1.297     1.297  reject  deck=0 build=8 bag_cap=16 bank_detour=4 coop_bonus=2.1199 recall_frac=0.6851 retreat_frac=0.1398 fight_ratio=0.4 flee_frac=0.5426 threat_radius=5 disengage_ratio=0.6
+-> /Users/kaka/Desktop/anti/claudeworkspace/battlecode/matches/maptune/mt3a/map_table_gen.hpp (3 maps)

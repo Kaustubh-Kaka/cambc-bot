@@ -7,7 +7,7 @@ C++ bot for **CAMBC 2026a**, a MOBA-style game (draft champions, farm camps, tri
 ## Read first
 - **SUMMARY.md** is the condensed rules + API reference. §12 lists engine-verified rules and fuel costs. Use it instead of `GameRules.md` / `BotAPICpp.md`, which are large (grep them for edge cases only).
 - **STRATEGY.md** holds the architecture, roadmap and a running log of experiment results, with every adopted version and why. Update it when you finish an experiment.
-  - **Start with its "Current status" block (§4)**: the latest bot, what is on or off in main-bot, the platform record, and the next-step plan (items 7f–7g).
+  - **Start with its "Current status" block (§4)**: the latest bot, the platform record, unmerged work and the **ordered TODO list** (latest log entries 7q–7r).
 - `report-v3.md` is an older external analysis, trimmed to its verified parts.
 
 ## Commands
@@ -16,6 +16,9 @@ Run everything from this directory: `./cambc` needs `cambc.toml`.
 ./cambc build <bot>                                   # bots/<bot>/src/*.cpp -> wasm (~3 s)
 ./cambc run <A> <B> --map <m> [--rounds N] [--statistics s.json] [-o dir]
 ./cambc maps pull                                     # refresh maps/ with the platform's current pool (17 maps since 2026-10-16); then map_variants.py --maps <new> and add ids to map_tune MAP_IDS
+./cambc login                                         # (user, interactive; 7 days) enables the platform commands below
+./cambc ladder --json | matches list --team <id> --kind ranked --json [--cursor c] | matches download <id> -o d | matches summary <id> --json -o f
+./cambc match-groups create <team id> --maps a,b,c,d,e  # 5 unranked scrims; uses the team's shared quota: only with user approval
 python3 tools/harness.py <A> <B> [--maps ..] [--tag t] [--telemetry]    # all 9 maps x both sides, ~7 s
 python3 tools/pool_eval.py <cand> <incumbent> --set v3 --paired [--shard i/n | --report]  # opponent pool: judge changes here (v3 = 11 opps incl. platform replicas, 374 games/bot on 17 maps; --maps subset; ladder = core + 3 newest main-vN); --paired = per-game sign test
 python3 tools/make_replicas.py [--list]               # regenerate bots/opp-rep-* (platform-archetype opponents) from main-bot
@@ -54,7 +57,8 @@ Results go to `matches/<tag>/` (results.csv, telemetry.jsonl, replay zips). Ther
 ## Bot directories
 - `main-bot`: the working copy, currently = main-v10 (params_gen.hpp turns on ward_mode, endgame_bank, hunt_*, disengage_min_dist 2; config.hpp adds the gem-scarce gold fallback, shop trips and shop-anywhere, STRATEGY 7q). Other feature flags stay off in config.hpp: `join_radius`, `pack_discount`, `ward_mode`, `hunt_*`, `endgame_bank/guard` (7j), `share_danger`/`danger_*`, `fire_tribute`, `aggro_redirect` (7k). `tools/evolve.py` searches these.
 - `main-vN`: frozen baselines; **main-v10 is the latest** (main-v9 + play on gem-scarce maps such as contest/stampede; platform version 6, STRATEGY 7q). main-v9 = version 5 (main-v8 + ev1 consensus: wards, endgame bank, carrier hunting at bag 21, disengage distance 2, STRATEGY 7o), main-v8 = version 4, main-v7 = version 3. v9+ log `ver=N` on the `mapid` telemetry line (`cfg::bot_version`; bump it when freezing). **Every candidate must beat the latest one** (and be checked on maps held out of training) before adoption. Then freeze it as the next `main-vN`.
-- `main-dev`: unmerged work (model-driven draft, PvP retreat/targeting, Willow heal). See STRATEGY.md for status.
+- `dev-abil` (= v10 + dash, Willow heal, Marcella) and `dev-pre` (= dev-abil + the draft's map plan, `plan.hpp`; variants `dev-pre-w2` with ward spots and `dev-pre-c3` with contest penalty): the v11 candidates (STRATEGY 7r). Tracked copies: `wip-abil`, `wip-pre` (`dev-*` is gitignored; the variants are dev-pre + `p.ward_mode = 2;` / `p.contest_penalty = 0.3f;` in params_gen.hpp).
+- `main-dev`: older unmerged work (model-driven draft, PvP retreat/targeting). See STRATEGY.md for status.
 - `d-tsr`: a sparring deck. `opp-*`: evaluation-pool opponents (keep them fixed so pool scores stay comparable). `opp-locker` places altar locks, a platform tactic that main-v3 couldn't handle. `opp-hunter` chases champions. `opp-meta1`/`opp-meta2` (v5 code) and `opp-meta3`/`opp-meta4` (v8 code, no map table) add hunting to the platform meta decks Vendetta+Stellar+Ryth+Varg+Willow and Cassi+Stellar+Varg+Tavi+Ryth; they are the closest local stand-in for platform opponents. All four are in `pool_eval --set v2`. `opp-rep-tank`/`-ward`/`-gank` (tools/make_replicas.py; main-bot code with platform-archetype decks, builds and params, STRATEGY 7m) are the hardest opponents (v8 wins 11/18, 10/18, 16/18); pool v3 and the ladder include them.
 - `cand-*`, `rd-*`, `roster-*`, `lomo-*`, `dev-*`, `mt-*`, `evo-*`: generated and disposable (gitignored; delete freely, the tools rebuild them). `starter-cpp` is the SDK starter, the baseline opponent.
 - `probe`: rule and fuel probes.
@@ -63,6 +67,15 @@ Results go to `matches/<tag>/` (results.csv, telemetry.jsonl, replay zips). Ther
 - `.repl26a` is the engine's own event log; `tools/replay_decode.js` runs the engine wasm (fetched once from `cambc mapeditor --no-browser` into `.cache/`) headlessly. Seek to position `size`, not `size-1`, for the final state. Validated 18/18 exact against stats.json.
 - `--units` walks the timeline with `ReplayNext` (seeking each position is quadratic) and records per-round unit state. Snapshot offsets are documented in the decoder. If the engine version changes, the size check fails: re-derive the offsets from the visualiser bundle (`cambc mapeditor --no-browser`, `assets/index-*.js`, tables `Nt`/`Jt`).
 - Platform bundles contain only our stdout (no draft-process lines) plus the replay. The map file is embedded in the replay at byte 14.
+
+## Engine version (cambc 2.2.2 since 2026-10-16)
+- Installed with `python -m pip install --upgrade cambc --target .cambc-pip` (gitignored) and copied to `./cambc`; the old binary is kept as `cambc-2.1.6`. Don't run `cambc init` in the repo: it rewrites .gitignore/cambc.toml. Init a scratch folder and copy over `sdk/`, `cmake/`, maps and the `sdk_version` line instead. The Windows laptop needs the same version (`cambc.exe`).
+- **`--release`** (build and run): the platform's build, without debug_block and fuel-pause imports. `harness.build`/`harness.play` always use it (release builds live in `.cambc/build-release`).
+- **`--statistics` is binary unless `--json` is given**, and the JSON schema changed (outcome/round under `match`, teams named "teamA"/"teamB", numbers as strings, per-champion numbers under `metrics`). Always read it through `harness.load_stats()`, which converts it to the old shape.
+- **Replays are format v2** (byte 11 = 2): the engine bundle now ships `v0_0_1` and `v0_0_2` wasm, and `replay_stats.engine_wasm()` takes the newest. The snapshot layout is unchanged.
+- **Platform downloads ("match-group" zips):** 5 nested game zips, each with replay, our stdout (now including the draft's lines) and `team-x.fuel`. The fuel file is a 13-byte header (`a62leuf\0` + 5 bytes), then 8-byte records `(u32 fuel used, u32 0)`: 8 budget records (draft first 1M, draft 100k, play first 200k, play 100k, ×2), then one per process turn. A turn that ran out of fuel shows exactly 100000; the second field doesn't flag it.
+- `run-batch` manifest rows now accept `--statistics path --json`.
+- The platform edited the bushes/walls of collision, corners, expanse, interlock, lanes and packs (map ids unchanged). `maps pull` keeps local copies, so check new maps against a fresh scratch `init`.
 
 ## Non-obvious constraints (details in SUMMARY.md §11–12)
 - **Fuel:** 100k per turn. Every SDK call that reaches the engine costs about 70 fuel (`bitboard::is_set`, `distance_field::get`, `shared_memory[i]`, unit getters). Copy data locally once per turn instead. The global `cambc::champions(team)` costs **25–40k**, so use `vision::champions`.

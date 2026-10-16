@@ -48,7 +48,8 @@ def engine_wasm() -> Path:
         html = urllib.request.urlopen(url + "/").read().decode()
         entry = re.search(r'src="\./(assets/index-[^"]+\.js)"', html).group(1)
         js = urllib.request.urlopen(f"{url}/{entry}").read().decode()
-        wasm = re.search(r"(v0_0_1-[A-Za-z0-9_-]+\.wasm)", js).group(1)
+        # The bundle may ship several engine builds (v0_0_1, v0_0_2, ...): newer replay formats need the newest.
+        wasm = sorted(set(re.findall(r"(v\d+_\d+_\d+-[A-Za-z0-9_-]+\.wasm)", js)))[-1]
         dst.write_bytes(urllib.request.urlopen(f"{url}/assets/{wasm}").read())
     finally:
         proc.terminate()

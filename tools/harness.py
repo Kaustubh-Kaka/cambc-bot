@@ -61,8 +61,33 @@ class Game:
     telemetry: dict = field(default_factory=dict)
 
 
+def load_stats(path: Path) -> dict:
+    """A game's statistics in the original (cambc 2.1) schema. cambc 2.2 `--statistics --json` nests the
+    outcome/round under `match`, names teams "teamA"/"teamB", writes counts as strings and moves per-champion
+    numbers under `metrics`; convert so every tool reads one shape."""
+    s = json.loads(path.read_text())
+    if "match" not in s:
+        return s
+    side = {"teamA": 0, "teamB": 1}
+    num = lambda v: float(v) if isinstance(v, (int, float)) or "." in str(v) else int(v)  # noqa: E731
+    picks = {n.replace(" & ", "_and_").replace(" ", "_").lower(): i for i, n in enumerate(DRAFT_PICKS)}
+    teams = [{"team": side[t["team"]], "submittedGems": int(t["submittedGems"]), "draftPicks": []} for t in s["teams"]]
+    for d in s.get("roster", {}).get("draft", []):
+        key = d["champion"].replace(" & ", "_and_").replace(" ", "_").lower()
+        if key in picks:
+            teams[side[d["team"]]]["draftPicks"].append(picks[key])
+    champs = [{"champion": c["id"], "team": side[c["team"]], "type": c["name"],
+               **{k: num(v) for k, v in c.get("metrics", {}).items()}} for c in s["champions"]]
+    faults = s.get("diagnostics", {}).get("botFaults", {})
+    return {"outcome": s["match"].get("outcome", ""), "round": s["match"].get("roundsStarted", 0),
+            "teams": sorted(teams, key=lambda t: t["team"]), "champions": champs,
+            "botFaults": [faults.get("teamA", 0), faults.get("teamB", 0)]}
+
+
 def build(bot: str) -> None:
-    r = subprocess.run([str(CAMBC), "build", bot], cwd=ROOT, capture_output=True, text=True)
+    # --release (cambc >= 2.2): the platform's build (no debug_block, no fuel-pause imports). Games run with
+    # --release too; a mismatch would make `cambc run` rebuild on demand, racing parallel games.
+    r = subprocess.run([str(CAMBC), "build", bot, "--release"], cwd=ROOT, capture_output=True, text=True)
     if r.returncode != 0:
         sys.exit(f"build failed for {bot}:\n{r.stdout}\n{r.stderr}")
 
@@ -106,7 +131,7 @@ def play(game: Game, a: str, b: str, rounds: int | None, fuel: int | None, timeo
     stats_path.unlink(missing_ok=True)  # never read a previous run's result from a reused directory
     first, second = (a, b) if game.side == 0 else (b, a)
     cmd = [str(CAMBC), "run", first, second, "--map", game.map, "-o", str(game.outdir),
-           "--statistics", str(stats_path)]
+           "--statistics", str(stats_path), "--json", "--release"]
     if rounds:
         cmd += ["--rounds", str(rounds)]
     if fuel:
@@ -126,7 +151,7 @@ def play(game: Game, a: str, b: str, rounds: int | None, fuel: int | None, timeo
             game.outcome, game.ok, game.error = "unfinished", True, ""
         return game
 
-    s = json.loads(stats_path.read_text())
+    s = load_stats(stats_path)
     us, them = game.side, 1 - game.side
     game.end_round = s.get("round", 0)
     outcome = s.get("outcome", "")

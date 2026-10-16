@@ -61,7 +61,7 @@ def run_game(champ: str, bot: str, opp: str, m: str, side: int, out: Path) -> di
     stats = g.outdir / "stats.json"
     if not g.ok or not stats.exists():
         return None
-    s = json.loads(stats.read_text())
+    s = harness.load_stats(stats)
     mine = [c for c in s["champions"] if c["team"] == side and c["type"] in types_of(champ)]
     team = [c for c in s["champions"] if c["team"] == side]
     rounds = max(s["round"], 1)
