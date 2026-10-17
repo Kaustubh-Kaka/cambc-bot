@@ -46,5 +46,6 @@ inline constexpr Params P = [] {
     p.sim_dmg_fudge = 0.95f; p.hunt_bag = 0;
     // 8a: shop trips only when also hurt or with 600+ gold (pool v4 neutral, 4/7; fewer trips home).
     p.shop_merge = 1;
+    p.sim_dmg_fudge = 1.2043f;  // v15: 0.95 (v14) doubled camp deaths with no enemy on the platform (0.46 -> 0.86/game)
     return p;
 }();

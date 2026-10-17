@@ -170,6 +170,18 @@ bool helper_near() {
     return false;
 }
 
+// Allies within 4 tiles, and alive allies anywhere (the big-objective rally waits for most of the team).
+std::pair<int, int> helpers_near() {
+    auto& me = cambc::self();
+    int near = 0, alive = 0;
+    for (const auto& c : S().allies) {
+        if (!c.is_alive() || c.champion_name() == me.champion_name()) continue;
+        ++alive;
+        near += c.is_visible() && dist(c.position(), me.position()) <= 4;
+    }
+    return {near, alive};
+}
+
 // Phase marks: name the running stage for error reports and record fuel for spike reports.
 struct Mark { const char* name; std::uint64_t fuel; };
 std::array<Mark, 12> marks;
@@ -287,6 +299,10 @@ void Bot::init() {
     const int mine = int(cambc::self().champion_name());
     my_slot = int(std::find(types.begin(), types.end(), mine) - types.begin());
     if (my_slot >= int(cambc::constants::shared_memory_bytes)) my_slot = -1;
+    if (mine == int(cambc::champion_type::cassi)) {
+        const auto it = std::find(types.begin(), types.end(), int(cambc::champion_type::issac));
+        if (it != types.end() && it - types.begin() < 6) partner_slot = int(it - types.begin());
+    }
     (void)champ::kit();
 }
 
@@ -306,6 +322,13 @@ int Bot::claim_of_other(int group) const {
         if ((b & 0x7f) == group + 1) result = std::max(result, (b & 0x80) ? 2 : 1);
     }
     return result;
+}
+
+int Bot::claimers(int group) const {
+    int n = 0;
+    for (int i = 0; i < int(cambc::constants::shared_memory_bytes) && i < 6; ++i)
+        n += i != my_slot && (S().shm[i] & 0x7f) == group + 1;
+    return n;
 }
 
 // Camp-group state, readable with one original spawn tile in view (~4k fuel: a recent answer is reused
@@ -856,6 +879,12 @@ bool Bot::fight_camp() {
         }
     }
     if (engage_round < 0 && coop && !helper_near()) return true;  // wait in range for the team
+    // Monolith rally: v15 smoke lost champions arriving one by one; start with most of the living team.
+    if (engage_round < 0 && coop && cfg::P.big_rally && gems_scarce
+        && (mapcache::get().groups[target].has_monolith || mapcache::get().groups[target].gems >= 200)) {
+        const auto [near, alive] = helpers_near();
+        if (near < std::min(alive, 3)) return true;
+    }
     if (engage_round < 0) {
         engage_round = now;
         engage_hp = me.health();
@@ -927,6 +956,14 @@ void Bot::choose_target(bool retarget) {
             if (pass == 1 && g.gems == 0) continue;         // only ask for help on gem objectives
             // Big objectives (monolith, 200+ gems): a help call gathers the whole team.
             const bool big = g.has_monolith || g.gems >= 200;
+            // Gem-scarce maps (contest: two monoliths, the rest gold): a gold camp always beat the solo-unsafe monolith in
+            // pass 0, so the help call never went out (v14: 0 gems in 1507 rounds). Rate it as a whole-team clear instead.
+            const bool rally = cfg::P.big_rally && gems_scarce && big && pass == 0 && !join;
+            // Contest: 72% of v14's deaths (56 a game) came at the centre gold clusters next to the monoliths.
+            if (cfg::P.avoid_mid > 0 && !big && std::max(std::abs(2 * g.anchor.x + 1 - map.width), std::abs(2 * g.anchor.y + 1 - map.height))
+                <= 2 * cfg::P.avoid_mid) continue;
+            // Rows (v14 scrims): every help call pulled the whole team onto one 3-wolf group (22 gems each).
+            if (join && !big && cfg::P.party_max > 0 && g.id != cur && claimers(g.id) >= cfg::P.party_max) continue;
             // Best case (no clear time): skip groups that cannot beat the current best.
             // Path distance once the group's field exists; before that, from spawn, the draft's table.
             const float travel = float(!map.has_group_field(g.id) && cfg::P.plan_table && table && at_spawn()
@@ -952,7 +989,7 @@ void Bot::choose_target(bool retarget) {
                 est.finished = true;  // capture reward waiting: a free target
             } else {
                 auto& ms = monsters_of(g);
-                const int helpers = (join || pass == 1) ? (big ? team_n : team_help) : 1;  // requester and joiner must agree
+                const int helpers = (join || pass == 1 || rally) ? (big ? team_n : team_help) : 1;  // requester and joiner must agree
                 est = champ::estimate(ms, str, focus, mitigation(), dpt, helpers, cfg::P.pack_discount);
             }
             const float dmg = est.damage * cfg::P.sim_dmg_fudge;
@@ -961,7 +998,7 @@ void Bot::choose_target(bool retarget) {
             const float score = bonus * value / (travel + float(est.turns) + extra);
             if (g.id == cur) cur_score = score;
             if (score > best_score) {
-                best_score = score; best = g.id; best_dmg = dmg; best_turns = est.turns; best_coop = join || pass == 1;
+                best_score = score; best = g.id; best_dmg = dmg; best_turns = est.turns; best_coop = join || pass == 1 || rally;
             }
         }
         if (retarget) {
@@ -1001,6 +1038,9 @@ void Bot::act() {
         if (bank_gems(true)) return;
     }
 
+    if (cfg::P.recall_quiet > 0)
+        for (const auto& e : S().enemies)
+            if (e.is_visible() && e.is_alive()) enemy_seen_round = int(cambc::round_number());
     if (cfg::P.heal_allies) heal_allies();
     mark("champions");
     if (fight_champions()) return;
@@ -1027,6 +1067,8 @@ void Bot::act() {
         // ambush, v10 lost Stellar and Tavi re-channelling in place). Walk away instead.
         const int now_r = int(cambc::round_number());
         threatened |= recall_round == now_r - 1 && me.health() < recall_hp;
+        // An enemy seen a moment ago is still there (fog, bush): v14 scrims lost channels to bursts 1-2 rounds later.
+        threatened |= cfg::P.recall_quiet > 0 && now_r - enemy_seen_round <= cfg::P.recall_quiet;
         if (bank_gems(false)) return;
         if (!threatened && map.spawn_field().get(me.position()) > 8) {
             try {
@@ -1089,7 +1131,30 @@ void Bot::act() {
     }
 
 
-    if (cfg::P.retarget_gain > 0 && target >= 0 && engage_round < 0 && !coop
+    // Cassi & Issac die together, and Cassi (700 HP) is the weak link: v14 sent them to different camps and the pick
+    // died every ~70 rounds on fragment (Cassi caught alone). Cassi takes Issac's target and stays at his side.
+    if (cfg::P.ci_pair && partner_slot >= 0) {
+        const cambc::champion* issac = nullptr;
+        for (const auto& c : S().allies)
+            if (c.is_visible() && c.is_alive() && c.champion_name() == cambc::champion_type::issac) issac = &c;
+        const int pg = (S().shm[partner_slot] & 0x7f) - 1;
+        if (pg >= 0 && pg != target && pg < int(map.groups.size())) {
+            target = pg;
+            coop = false;
+            engage_round = -1;
+            progress_target = -1;
+            tel::emit("goal", "group", target, "pair", 1);
+        }
+        if (issac && engage_round < 0 && (pg < 0 || dist(me.position(), issac->position()) > 3)) {
+            if (dist(me.position(), issac->position()) > 2 && me.can_move()) {
+                try { me.move_towards(issac->position()); } catch (const cambc::error&) {}
+            }
+            claim(target);
+            return;
+        }
+    }
+
+    if (cfg::P.retarget_gain > 0 && target >= 0 && engage_round < 0 && !coop && !(cfg::P.ci_pair && partner_slot >= 0)
         && int(cambc::round_number()) - last_retarget >= cfg::P.retarget_every) {
         last_retarget = int(cambc::round_number());
         mark("retarget");

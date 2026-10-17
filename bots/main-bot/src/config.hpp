@@ -7,7 +7,7 @@
 namespace cfg {
 
 // Frozen version this code becomes (logged on the mapid line so platform games can be attributed).
-inline constexpr int bot_version = 14;
+inline constexpr int bot_version = 15;
 
 // Draft preference, best first. Data (67 starter-level games): bruisers lead on gems/game and
 // gems/death; Cassi & Issac's linked death doubles downtime. deck_gen.hpp (written by tools/)
@@ -102,6 +102,7 @@ struct Params {
     float safety_frac = 0.30f;       // HP fraction that must remain after a simulated clear
     float retreat_frac = 0.20f;      // mid-fight: pull out when HP falls below this
     float recall_frac = 0.45f;       // with no safe target, recall below this HP fraction
+    int recall_quiet = 0;            // no recall within this many rounds of seeing an enemy (walk home instead; 0 = off)
     float heal_frac = 0.90f;         // stay on spawn until healed to this fraction
     int bag_cap = 40;                // bank gems once carrying this many
     int bag_cap_safe = 0;            // > 0: bank threshold while no enemy seen for safe_rounds (platform winners bank ~2x bigger bags)
@@ -112,6 +113,10 @@ struct Params {
     float sim_dmg_fudge = 1.15f;     // inflate estimated damage taken
     float pack_discount = 1.0f;      // estimate weight of the 2nd+ damaging monster in a group (1 = off)
     float coop_bonus = 1.5f;         // score multiplier for answering a teammate's help call
+    int party_max = 0;               // co-op: no joining a group already claimed by this many bodies (0 = off; 200+ gems exempt)
+    int big_rally = 0;               // gem-scarce maps: score 200+ gem groups as whole-team clears in pass 0 (help call)
+    int avoid_mid = 0;               // skip non-monolith groups within this Chebyshev radius of the map centre (0 = off; per-map)
+    int ci_pair = 0;                 // Cassi follows Issac: same target, never more than 3 tiles apart
     float fight_ratio = 0.8f;        // engage an enemy champion if our HP >= ratio * theirs
     float flee_frac = 0.5f;          // when losing a fight, flee below this HP fraction
     int build_variant = 0;           // index into builds

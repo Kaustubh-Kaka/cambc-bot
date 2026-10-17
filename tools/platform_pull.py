@@ -229,6 +229,15 @@ def import_file(p: Path) -> tuple[str, bool]:
     return mid, not (d / "meta.json").exists()
 
 
+def scrim_groups() -> dict[str, str]:
+    """Scrim group id -> opponent name, from the records in replays/scrims-<date>.json."""
+    out = {}
+    for f in sorted((DIR.parent).glob("scrims-*.json")):
+        for name, r in json.loads(f.read_text()).items():
+            out[r["groupId"]] = r.get("teamName", name)
+    return out
+
+
 def import_zips(paths: list[str], online: bool = False) -> None:
     """Website downloads: match-group zips (nested NN-<matchId>.zip games) or single game zips named by match id.
     No paths = every zip in replays/inbox/. Games already in the store are skipped (no duplicates); new ones get a
@@ -244,6 +253,8 @@ def import_zips(paths: list[str], online: bool = False) -> None:
         if js.exists() and js not in paths:
             paths.append(js)
     new, dup = [], 0
+    scrims = scrim_groups()
+    groups = {}  # match id -> scrim group id (match-group-<groupId>.zip of a group we created)
     for p in paths:
         if p.suffix == ".camstat":  # converted above; the binary is only archived
             continue
@@ -258,6 +269,8 @@ def import_zips(paths: list[str], online: bool = False) -> None:
             inner = [n for n in z.namelist() if n.endswith(".zip")]
             items = [(match_id(n), n) for n in inner] if inner else [(match_id(p.name), None)]
             for mid, n in items:
+                if inner and match_id(p.name) in scrims:
+                    groups[mid] = match_id(p.name)
                 d = DIR / mid
                 if (d / "replay.repl26a").exists():
                     dup += 1
@@ -288,6 +301,14 @@ def import_zips(paths: list[str], online: bool = False) -> None:
     for g, _ in new:
         if (DIR / g / "meta.json").exists():
             write_meta(json.loads((DIR / g / "meta.json").read_text()), "manual")
+    for g, gid in groups.items():  # scrims: label the source and the opponent's name
+        f = DIR / g / "meta.json"
+        if f.exists():
+            m = json.loads(f.read_text())
+            for t in m["teams"]:
+                if t["side"] != m.get("side"):
+                    t["name"] = scrims[gid]
+            f.write_text(json.dumps({**m, "groupId": gid, "source": "scrim"}, indent=1))
     (ARCHIVE / "downloads").mkdir(parents=True, exist_ok=True)
     for p in paths:
         dst = ARCHIVE / "downloads" / p.name

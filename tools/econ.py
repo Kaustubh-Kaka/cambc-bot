@@ -65,15 +65,17 @@ def main() -> None:
     ap.add_argument("--source", help="meta.json source: pull, manual, scrim, legacy")
     ap.add_argument("--map", nargs="*")
     ap.add_argument("--losses", action="store_true")
+    ap.add_argument("--scrims", help="only the games of the scrim groups in this replays/scrims-<date>.json")
     ap.add_argument("--by-map", action="store_true", help="means per map instead of per game")
     ap.add_argument("--jobs", type=int, default=8)
     args = ap.parse_args()
+    groups = {v["groupId"] for v in json.loads(Path(args.scrims).read_text()).values()} if args.scrims else None
     rows = []
     for r in pp.load():
         meta = json.loads((r["dir"] / "meta.json").read_text())
         if (r["dir"] / "replay.repl26a").exists() and (not args.ver or r["ver"] == args.ver) \
                 and (not args.source or meta.get("source") == args.source) and (not args.map or r["map"] in args.map) \
-                and (not args.losses or r["result"] == "loss"):
+                and (not args.losses or r["result"] == "loss") and (groups is None or meta.get("groupId") in groups):
             rows.append(r)
     if not rows:
         sys.exit("no games with replays match")

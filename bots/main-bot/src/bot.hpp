@@ -24,6 +24,8 @@ class Bot {
     int engage_round = -1;             // first round we hit the current target
     int last_retarget = -100;
     int last_enemy_round = -1000;    // last round we saw an enemy champion
+    int partner_slot = -1;           // Cassi: Issac's shared-memory slot (ci_pair)
+    int enemy_seen_round = -1000;    // same, updated every turn (recall_quiet)
     int recall_round = -10;          // last turn we started a recall, and our HP then
     float recall_hp = 0;
     float engage_hp = 0;               // our HP at engage, for sim calibration
@@ -69,6 +71,7 @@ class Bot {
     void choose_target(bool retarget = false);  // retarget: keep the target unless the best beats it by retarget_gain
     void claim(int group);
     int claim_of_other(int group) const;   // 0 none, 1 solo claim, 2 help wanted
+    int claimers(int group) const;         // teammates (bodies) claiming this group
     float mitigation() const;
 
 public:
