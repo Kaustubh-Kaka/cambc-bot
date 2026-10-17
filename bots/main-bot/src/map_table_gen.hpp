@@ -7,6 +7,10 @@ inline constexpr MapEntry map_table[] = {
     {1619486347u, [](Params& p) { p.build_variant = 8; p.bag_cap = 34; p.bank_detour = 7; p.coop_bonus = 1.5558f; p.recall_frac = 0.6616f; p.retreat_frac = 0.266f; p.fight_ratio = 0.05f; p.flee_frac = 0.6861f; p.threat_radius = 8; p.disengage_ratio = 0.5162f; },  // monolith
      {cambc::champion_draft::tavi, cambc::champion_draft::stellar, cambc::champion_draft::ryth, cambc::champion_draft::prism, cambc::champion_draft::varg}, 5},
     {3414070736u, [](Params& p) { p.big_rally = 1; }, {}, 0},  // stampede: monolith rally (v15, hand-written)
-    {1041958751u, nullptr,  // rows (deck only)
+    {1041958751u, [](Params& p) { p.gold_weight = 0; p.ci_pair = 1; },  // rows: no gold-only trips, C&I as a pair (r13 map_eval 357/378 vs v15 276)
      {cambc::champion_draft::cassi_and_issac, cambc::champion_draft::stellar, cambc::champion_draft::varg, cambc::champion_draft::tavi, cambc::champion_draft::ryth}, 5},
+    {809668671u, nullptr,  // packs: no C&I (r13 map_eval 310/378 vs v15 204; deaths 5.2 -> 2.0)
+     {cambc::champion_draft::varg, cambc::champion_draft::stellar, cambc::champion_draft::ryth, cambc::champion_draft::cassi_and_issac, cambc::champion_draft::tavi}, 5},
+    {58553523u, nullptr,  // expanse: no C&I (r14 map_eval 359/378 vs 259; deaths 2.3 -> 0.2)
+     {cambc::champion_draft::varg, cambc::champion_draft::stellar, cambc::champion_draft::ryth, cambc::champion_draft::cassi_and_issac, cambc::champion_draft::tavi}, 5},
 };

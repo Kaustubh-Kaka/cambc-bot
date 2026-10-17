@@ -26,6 +26,20 @@ class Bot {
     int last_enemy_round = -1000;    // last round we saw an enemy champion
     int partner_slot = -1;           // Cassi: Issac's shared-memory slot (ci_pair)
     int enemy_seen_round = -1000;    // same, updated every turn (recall_quiet)
+    int hold_start = -1;             // spawn_wait: round the current hold on spawn began
+
+    // Adaptive aggression (cfg::P.adapt): ally bodies' last state, recent PvP deaths, the params it rewrites.
+    struct AllySeen { bool known = false, alive = false; cambc::vec2 pos{}; };
+    std::array<AllySeen, 16> ally_seen{};  // by champion type
+    std::vector<int> pvp_deaths;       // rounds of ally deaths with an enemy within 5
+    int adapt_mode = -1;               // 0 farm, 1 normal, 2 fight (telemetry on change)
+    float base_fight_ratio = 0;
+    int base_stand = 0, base_spawn_wait = 0;
+    void adapt_aggression();
+    const cambc::champion* focus_target() const;  // cfg::P.focus_fire
+    bool focus_gang(const cambc::champion& target) const;
+    int rl_action();                   // cfg::P.rl_fight: 0 approach, 1 hold, 2 retreat
+    int rl_last = -1;
     int recall_round = -10;          // last turn we started a recall, and our HP then
     float recall_hp = 0;
     float engage_hp = 0;               // our HP at engage, for sim calibration
@@ -53,8 +67,6 @@ class Bot {
     int group_state(int g, bool fresh);  // 0 alive, 1 reward waiting, 2 respawning, -1 no spawn tile in view
     void mark_empty(int g, int until);   // empty_until + the team broadcast (cfg::P.share_empty)
     void read_shared_empty();
-    bool fire_tribute();               // cfg::P.fire_tribute
-    bool aggro_redirect();             // cfg::P.aggro_redirect
 
     // Economy.
     int shards_bought = 0;

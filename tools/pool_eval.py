@@ -106,6 +106,8 @@ def main() -> None:
     t0 = time.time()
     if not args.report:
         mine = tasks[si::sn]
+        for b in args.bots:
+            harness.fresh_results(b, ROOT / "matches" / "pool" / b)
         if not args.no_build:
             for b in dict.fromkeys(args.bots + pool_opps):
                 harness.build(b)

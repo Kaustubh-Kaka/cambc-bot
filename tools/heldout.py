@@ -36,6 +36,8 @@ def main() -> None:
                   and (not args.maps or d.name in args.maps))
     if args.originals:
         maps += [ROOT / "maps" / f"{m}.map26a" for m in (args.maps or sorted(d.name for d in (ROOT / "maps_var").iterdir()))]
+    for b in (args.cand, args.base):
+        harness.fresh_results(b, ROOT / "matches" / "heldout" / b)
     for b in {args.cand, args.base, *args.opps}:
         harness.build(b)
     games = [(b, o, m, s) for m in maps for o in args.opps for s in (0, 1) for b in (args.cand, args.base)]

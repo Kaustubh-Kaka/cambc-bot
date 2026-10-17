@@ -125,6 +125,32 @@ struct Params {
     int threat_radius = 5;           // allies/enemies within this many tiles count toward local strength
     float disengage_ratio = 0.0f;    // leave when ally HP nearby < ratio * enemy HP nearby (0 = off)
     int disengage_min_dist = 4;      // ...but only while the nearest such enemy is at least this far
+    // Adaptive aggression (adapt = 1): each turn, count ally deaths in PvP (an enemy within 5 of the body) over the
+    // last adapt_window rounds. >= adapt_hi: fight mode (stand_reach 4, spawn_wait 6, base fight_ratio); none: farm
+    // mode (fight_ratio adapt_farm_ratio: only clearly winning fights, otherwise keep farming); else the base params.
+    // Focus fire (focus_fire = 1): every champion picks the same enemy from shared vision, the best value per turn of
+    // killing: (kills x focus_kill_gems + carried gems) / (HP / our bodies within 4 of it). A Cassi or Issac body with
+    // a live partner is 2 kills and both bags (either death kills both). Out of attack range but within 4: approach it
+    // when the fight is taken.
+    // Learned fight policy (rl_fight = 1, needs rl_gen.hpp from tools/rl_fight.py export): with an enemy champion within 4,
+    // an MLP trained offline on both teams' platform replays predicts P(die), P(kill) over 12 rounds for approach / hold /
+    // retreat; we take the action with the best expected gem swing. Replaces stand/disengage/flee/engage rules there.
+    int rl_fight = 0;                // 1: the policy picks all 3 actions; 2: only approach / retreat (hold = the rules below)
+    int focus_fire = 0;
+    // Kiting (kite = 1, ranged champions): camps hit the nearest champion within 3 and never chase, so from a tile 3 from
+    // the end of a wolf line the other wolves (4+ away) cannot hit. On groups where every damaging monster has such a
+    // tile: estimate one monster at a time (solo-safe, no help call) and fight from those tiles.
+    int kite = 0;
+    float focus_kill_gems = 30.0f;   // a kill (50g + the enemy out for 60 rounds) in gem terms
+    int focus_approach = 1;          // step in to the shared target: 0 never, 1 always (v17: collision 4 -> 1, Issac dived and the
+                                     // pair died), 2 only non-C&I bodies and only with 2+ of us within 4 of the target
+    int adapt = 0;
+    int adapt_window = 150;
+    int adapt_hi = 2;
+    float adapt_farm_ratio = 0.0f;       // farm mode off: ignoring passing enemies lost (r15 pool: 197-207 vs 259); fight mode alone 258
+    int adapt_stand = 2;             // fight mode's stand_reach (pool v4: stand 2 251, 3 241, 4 185 vs 245)
+    int spawn_wait = 0;              // > 0: on spawn, hold while visible enemies within this many tiles outnumber us there (max 40 rounds)
+    int stand_reach = 0;             // > 0: an enemy champion within this many tiles: fight it (approach + strike), never flee/disengage
     int join_radius = 0;             // walk to an enemy within this range that is fighting an ally (0 = off)
     float join_ratio = 1.0f;         // ...if ally HP >= ratio * enemy HP around it
     int place_locks = 1;             // 1: buy an altar lock at spawn and lock unlocked altars within 2 (ours stay usable)
@@ -145,13 +171,6 @@ struct Params {
     // Shared empty group: shared-memory bytes 6-7 = (group + 1) << 9 | (respawn end round / 8); 0 = none.
     // (bytes 0..5 are per-champion claims; Cassi & Issac make six bodies)
     int share_empty = 0;             // 1: broadcast the latest respawning group we saw; teammates skip it
-    // Tribute under fire: the channel (ceil(bag/10) turns) ignores damage; only stun, death or a new lock cancel it.
-    int fire_tribute = 0;            // 1: when fleeing/disengaging next to an altar, tribute instead if it can finish
-    float fire_margin = 1.0f;        // our HP must exceed (enemy damage per turn) x (ticks + 1) x margin
-    int fire_stun_ticks = 1;         // with a stun-capable enemy within 4, only channels this short
-    // Aggro redirection: wake a strong camp that an enemy stands next to, from outside its range (4 tiles).
-    int aggro_redirect = 0;          // 1: on
-    float aggro_min_str = 60.0f;     // only camps hitting at least this hard (60 = Elk, 200 = Monolith)
 };
 
 namespace gen {

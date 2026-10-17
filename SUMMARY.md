@@ -190,6 +190,11 @@ python3 tools/harness.py <A> <B> [--maps ..] [--tag t] [--telemetry]   # our har
 - **Platform match downloads** come as `<id>.zip` (replay plus our stdout) and `<id>-logs.zip` (our stdout only). **Only our team's stdout is included**, and the draft process's stdout is dropped. The opponent's logs are hidden by design. The winner, scores and both drafts come from decoding the replay.
 - **Baseline:** starter vs starter reaches 1000 gems in about 500–1450 rounds depending on the map (mean 894). Almost every death is to camps.
 
+## 11b. API changes (BotAPICpp.md replaced 2026-10-17 with the 2.2.4 doc; GameRules unchanged)
+- `champion_name()` (type) and `team()` of live champions are readable **without vision**; health and position still need it.
+- New draft errors `draft_already_picked` (134), `draft_no_champion_selected` (135).
+- Every function is tagged gameplay-only or draft-only (no behaviour change).
+
 ## 12. Engine-verified rules (probe bot, 2026-10-14)
 1. **Stationary ranged champions can basic attack and cast an "excl. walk" damaging spell in the same turn. ✓ YES.** Stellar's attack (35) plus her 2×F nuke (200) took a camp from 1350 to 1115 in one turn, and `can_cast` was still true after the attack.
 2. **A stunned camp skips its attack phase. ✓ YES.** It dealt 0 damage the round after Tavi's stun.

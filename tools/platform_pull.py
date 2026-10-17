@@ -3,6 +3,8 @@
 
   python3 tools/platform_pull.py pull [--no-bundles] [--losses-first] [--max N]   # our finished games, newest first
   python3 tools/platform_pull.py pull --top 10 --max 60    # also the 10 best ladder teams' recent games
+  python3 tools/platform_pull.py fetch [--max-groups N] [--scrims replays/scrims-<date>.json]  # new ranked matches (+ scrim
+    groups) as whole match-group zips: 1 list request + 1 per group (rate limit 100/h), then import as below
   python3 tools/platform_pull.py import                 # everything dropped in replays/inbox/ (website downloads), offline
   python3 tools/platform_pull.py import a.zip b.repl26a  # or explicit files
     accepted: match-group zips (nested NN-<id>.zip), game zips (any name with the match uuid), lone replays (.repl26a),
@@ -238,7 +240,7 @@ def scrim_groups() -> dict[str, str]:
     return out
 
 
-def import_zips(paths: list[str], online: bool = False) -> None:
+def import_zips(paths: list[str], online: bool = False, list_rows: dict | None = None, source: str = "manual") -> None:
     """Website downloads: match-group zips (nested NN-<matchId>.zip games) or single game zips named by match id.
     No paths = every zip in replays/inbox/. Games already in the store are skipped (no duplicates); new ones get a
     meta.json built offline from the replay (--online: from one `matches list` call instead, when the CLI is free).
@@ -284,8 +286,8 @@ def import_zips(paths: list[str], online: bool = False) -> None:
                         unpack(Path(tmp) / "g.zip", d)
                 new.append((mid, time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(p.stat().st_mtime))))
     missing = [(g, c) for g, c in new if not (DIR / g / "meta.json").exists()]
-    rows = {}
-    if missing and online:
+    rows = dict(list_rows or {})  # fetch passes the list rows it already has (names, times, groups)
+    if missing and online and not rows:
         rows = {m["matchId"]: m for m in json.loads(cli("matches", "list", "--team", OUR_TEAM, "--limit", "100", "--json"))["matches"]}
     offline = [(g, c) for g, c in missing if g not in rows and (DIR / g / "replay.repl26a").exists()]
     decoded = {}
@@ -295,7 +297,7 @@ def import_zips(paths: list[str], online: bool = False) -> None:
         decoded = {g: r for (g, _), r in zip(offline, res)}
     for g, c in missing:
         if g in rows:
-            write_meta(rows[g], "manual")
+            write_meta(rows[g], source)
         else:
             synth_meta(DIR / g, g, c, decoded.get(g, {}))
     for g, _ in new:
@@ -476,6 +478,40 @@ def meta(rows: list[dict]) -> None:
             print(f"  {c:<14} " + ", ".join(f"{it.replace(' of ', ' ')} {q}" for it, q in items[c].most_common(4)))
 
 
+def fetch(args) -> None:
+    """Our new ranked matches (and scrim groups) as whole match-group zips: one `matches list` request, then one
+    `match-groups download` per new group (5 games; the same zip as the website's), then the usual import."""
+    stored = [json.loads(f.read_text()) for f in DIR.glob("*/meta.json")]
+    have = {m["matchId"] for m in stored}
+    have_groups = {m.get("groupId") for m in stored}
+    rows, groups, n_req = {}, {}, 0
+    if not args.scrims_only:
+        page = json.loads(cli("matches", "list", "--team", OUR_TEAM, "--kind", "ranked", "--limit", str(args.limit), "--json"))
+        n_req += 1
+        for r in page.get("matches", []):
+            if r.get("status") == "finished" and r["matchId"] not in have:
+                rows[r["matchId"]] = r
+                groups.setdefault(r["groupId"], r["createdAt"])
+    for f in args.scrims or []:
+        for v in json.loads(Path(f).read_text()).values():
+            if v["groupId"] not in have_groups:
+                groups.setdefault(v["groupId"], "scrim")
+    todo = sorted(groups, key=lambda g: groups[g])[-args.max_groups:] if args.max_groups else list(groups)
+    INBOX.mkdir(parents=True, exist_ok=True)
+    got = []
+    for g in todo:
+        out = INBOX / f"match-group-{g}.zip"
+        try:
+            cli("match-groups", "download", g, "-o", str(out))
+            got.append(out)
+        except RuntimeError as e:  # unfinished scrim group, server error
+            print(f"  {g[:8]}: not downloaded ({str(e)[-120:]})")
+        n_req += 1
+    print(f"fetch: {len(got)}/{len(todo)} groups downloaded, {n_req} requests")
+    if got:
+        import_zips([str(q) for q in got], list_rows=rows, source="pull")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -487,6 +523,11 @@ def main() -> None:
     p.add_argument("--replays", action="store_true", help="also download replays of matches we did not play")
     p.add_argument("--no-bundles", action="store_true", help="summaries only")
     p.add_argument("--losses-first", action="store_true", help="fetch our lost games before the rest")
+    f = sub.add_parser("fetch")
+    f.add_argument("--limit", type=int, default=25, help="ranked list rows to check (games; 5 per match)")
+    f.add_argument("--max-groups", type=int, default=0, help="download at most the N newest new groups (0 = all)")
+    f.add_argument("--scrims", nargs="*", help="also these scrim records (replays/scrims-<date>.json)")
+    f.add_argument("--scrims-only", action="store_true", help="skip the ranked list")
     i = sub.add_parser("import")
     i.add_argument("zips", nargs="*", help="match-group or game zips (default: every zip in replays/inbox/)")
     i.add_argument("--online", action="store_true", help="fill meta from one `matches list` call (opponent names)")
@@ -499,7 +540,7 @@ def main() -> None:
     r.add_argument("--matches", action="store_true", help="one line per match")
     r.add_argument("--meta", action="store_true", help="decks, picks and builds")
     args = ap.parse_args()
-    {"pull": pull, "report": report, "import": lambda a: import_zips(a.zips, a.online)}[args.cmd](args)
+    {"pull": pull, "fetch": fetch, "report": report, "import": lambda a: import_zips(a.zips, a.online)}[args.cmd](args)
 
 
 if __name__ == "__main__":

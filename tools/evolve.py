@@ -116,11 +116,6 @@ class Gene:
 GENES = [
     Gene("ward_mode", "flag", block="ward"),
     Gene("ward_every", "int", 1, 5, 2, "ward"),
-    Gene("fire_tribute", "flag", block="fire"),
-    Gene("fire_margin", "float", 0.5, 2.0, 1.0, "fire"),
-    Gene("fire_stun_ticks", "int", 0, 3, 1, "fire"),
-    Gene("aggro_redirect", "flag", block="aggro"),
-    Gene("aggro_min_str", "choice", default=60.0, block="aggro", values=(20.0, 60.0, 200.0)),
     Gene("endgame_bank", "flag", block="endgame"),
     Gene("endgame_guard", "flag", block="endgame"),
     Gene("hunt_bag", "int", 0, 40, 0, "hunt"),

@@ -17,14 +17,9 @@ inline constexpr Params P = [] {
     p.disengage_ratio = 0.6f;
     p.disengage_min_dist = 3;
     // main-v9: evolve ev1 consensus (search/evc/cons.json): wards, endgame bank, hunting, disengage 2.
-    p.aggro_min_str = 60.0f;
-    p.aggro_redirect = 0;
     p.disengage_min_dist = 2;
     p.endgame_bank = 1;
     p.endgame_guard = 0;
-    p.fire_margin = 1.0f;
-    p.fire_stun_ticks = 1;
-    p.fire_tribute = 0;
     p.hunt_bag = 21;
     p.hunt_hp = 0.5979f;
     p.hunt_radius = 5;

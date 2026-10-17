@@ -105,6 +105,23 @@ def find_stats(d: Path) -> Path | None:
     return None
 
 
+def fresh_results(bot: str, outdir: Path) -> None:
+    """Cached games in outdir (matches/<tool>/<bot>) belong to one version of the bot's source: clear them when the
+    source changed since (a stale cache silently compared old code; the tools skip games already on disk)."""
+    import hashlib
+    import shutil
+    h = hashlib.sha1()
+    for f in sorted((ROOT / "bots" / bot / "src").rglob("*")):
+        if f.is_file():
+            h.update(f.name.encode()); h.update(f.read_bytes())
+    stamp = outdir / ".src_hash"
+    if outdir.exists() and (not stamp.exists() or stamp.read_text() != h.hexdigest()) and any(outdir.iterdir()):
+        print(f"{bot}: source changed since its cached games in {outdir.relative_to(ROOT)}: cleared")
+        shutil.rmtree(outdir)
+    outdir.mkdir(parents=True, exist_ok=True)
+    stamp.write_text(h.hexdigest())
+
+
 def build(bot: str) -> None:
     # --release (cambc >= 2.2): the platform's build (no debug_block, no fuel-pause imports). Games run with
     # --release too; a mismatch would make `cambc run` rebuild on demand, racing parallel games.
