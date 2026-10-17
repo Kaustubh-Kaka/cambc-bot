@@ -127,7 +127,10 @@ void Bot::shop() {
         auto item = build[family];
         // Strength items sit 2 before the same family's focus items (sdk item_type enum layout).
         const auto idx = static_cast<std::uint32_t>(static_cast<cambc::item_type::enum_type>(item));
-        if (cfg::P.stat_retarget && idx % 6 == 0 && champ::focus_main()) item = cambc::item_type(idx + 2);
+        if (cfg::P.stat_retarget && idx % 6 == 0
+            && (champ::focus_main() || (cfg::P.focus_cc && (me.champion_name() == cambc::champion_type::tavi
+                                                            || me.champion_name() == cambc::champion_type::ren))))
+            item = cambc::item_type(idx + 2);
         if (me.gold_count() < item.cost() || !me.can_buy(item)) break;
         me.buy(item);
         ++shards_bought;
@@ -273,6 +276,18 @@ void Bot::act() {
     auto& map = mapcache::get();
 
     if (!me.is_alive()) { shop(); claim(-1); return; }
+    if (cfg::P.cap_recall && cap_recall_group >= 0) {
+        // The capture must land before the recall does (the recall moves us off the reward tiles): cancel it the turn
+        // before landing if the reward is still pending.
+        const int now_c = int(cambc::round_number());
+        if (!me.is_recalling()) cap_recall_group = -1;
+        else if (now_c >= cap_recall_due - 1) {
+            if (group_state(cap_recall_group, true) == 1) {
+                try { me.cancel_recall(); tel::emit("caprecall", "cancel", 1); } catch (const cambc::error&) {}
+            }
+            cap_recall_group = -1;
+        }
+    }
     if (me.is_recalling() || me.is_submitting_gems() || me.is_teleporting()) return;
 
     const bool home = at_spawn();
@@ -379,6 +394,11 @@ void Bot::act() {
         return;
     }
     if (!engaged && int(me.gem_count()) >= cap && !(macro == 0 && cfg::P.rl_macro == 1) && bank_gems(true)) return;
+    if (cfg::P.bank_steps && !engaged && me.gem_count() >= 40) {
+        // Forge's stepped banking (larp/cambc, +10 points there): the bag worth a trip grows with the walk to the altar.
+        const int bag = int(me.gem_count()), d = map.altar_field().get(me.position());
+        if (((bag >= 40 && d <= 10) || (bag >= 60 && d <= 20) || (bag >= 100 && d <= 35) || bag >= 110) && bank_gems(true)) return;
+    }
     if (!engaged && bank_gems(false)) return;
 
     // Stuck detection. Walking: no new closest approach to the target in 15 turns (catches
@@ -416,7 +436,7 @@ void Bot::act() {
         for (const auto& c : S().allies)
             if (c.is_visible() && c.is_alive() && c.champion_name() == cambc::champion_type::issac) issac = &c;
         const int pg = (S().shm[partner_slot] & 0x7f) - 1;
-        if (pg >= 0 && pg != target && pg < int(map.groups.size())) {
+        if (pg >= 0 && pg != target && pg < int(map.groups.size()) && !(cfg::P.capture_one && avoid_until[pg] > int(cambc::round_number()))) {
             target = pg;
             coop = false;
             engage_round = -1;
@@ -424,9 +444,9 @@ void Bot::act() {
             tel::emit("goal", "group", target, "pair", 1);
         }
         if (issac && engage_round < 0 && (pg < 0 || dist(me.position(), issac->position()) > 3)) {
-            if (dist(me.position(), issac->position()) > 2 && me.can_move()) {
-                try { me.move_towards(issac->position()); } catch (const cambc::error&) {}
-            }
+            // move_towards(issac's tile) never moved: the SDK refuses a blocked target, and his own body blocks it
+            // (v16-v19 rows: Cassi stood still 100+ rounds holding her bag). Step to a free tile in reach of him.
+            if (dist(me.position(), issac->position()) > 2) approach(*issac);
             claim(target);
             return;
         }

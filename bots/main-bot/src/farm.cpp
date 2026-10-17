@@ -193,18 +193,55 @@ bool Bot::fight_camp() {
         bool all_visible = true;
         for (auto t : g.tiles) all_visible &= S().vis_at(t);
         const bool on = on_tiles(g, me.position());
+        // capture_one: the reward is split among the bodies on the tiles and the capture takes 5 rounds, so one
+        // body captures (the lowest champion type among those on the tiles) and the rest walk on to the next group.
+        auto leave_capture = [&]() {
+            if (!cfg::P.capture_one) return false;
+            const int mine = int(me.champion_name());
+            bool other = false;
+            for (const auto& a : S().allies) {
+                if (!a.is_visible() || !a.is_alive() || a.position() == me.position() || !on_tiles(g, a.position())) continue;
+                other |= !on || int(a.champion_name()) < mine;
+            }
+            if (!other) return false;
+            tel::emit("cleared", "group", target, "turns", engage_round >= 0 ? now - engage_round : 0,
+                "hp_lost", engage_round >= 0 ? engage_hp - me.health() : 0.0f, "pred", engage_pred, "left", 1);
+            avoid_until[target] = now + 10;
+            target = -1;
+            engage_round = -1;
+            return true;
+        };
         int st = -1;
         if (cfg::P.state_peek) {
             // One spawn tile in view answers it: drop a respawning group now instead of walking onto it.
             st = group_state(target, on);
-            if (st == 1 && on) return true;  // hold for capture
+            if (st == 1 && leave_capture()) return false;
+            if (st == 1 && on) { capture_recall(); return true; }  // hold for capture
             if (st == 0 && all_visible && on) mark_empty(target, now + g.respawn);  // as before: nothing left here
             else if (st != 2) return mapcache::step_along(map.group_field(target)) || true;
         } else {
             if (!all_visible || !on) return mapcache::step_along(map.group_field(target)) || true;
             st = group_state(target, true);
-            if (st == 1) return true;  // hold for capture
+            if (st == 1 && leave_capture()) return false;
+            if (st == 1) { capture_recall(); return true; }  // hold for capture
             if (st != 2) mark_empty(target, now + g.respawn);
+        }
+        if (cfg::P.respawn_wait && engage_round < 0 && st == 2 && empty_until[target] - now <= cfg::P.respawn_wait) {
+            // Back soon: wait next to it, off its spawn tiles (an occupied tile delays the respawn).
+            tel::phase = "wait_respawn";
+            if (!on && map.group_field(target).get(me.position()) > 2) return mapcache::step_along(map.group_field(target)) || true;
+            if (on) {
+                const auto& f = map.group_field(target);
+                auto& self = cambc::self();
+                if (self.can_move())
+                    for (auto d : {cambc::vec2::north, cambc::vec2::east, cambc::vec2::south, cambc::vec2::west, cambc::vec2::north_east,
+                                   cambc::vec2::south_east, cambc::vec2::south_west, cambc::vec2::north_west}) {
+                        const vec2 t = self.position() + d;
+                        if (!cambc::map::is_in_bounds(t) || map.walls.is_set(t) || on_tiles(g, t) || f.get(t) > 2) continue;
+                        try { if (self.move(d)) break; } catch (const cambc::error&) {}
+                    }
+            }
+            return true;
         }
         if (engage_round >= 0)
             tel::emit("cleared", "group", target, "turns", now - engage_round,
@@ -276,11 +313,26 @@ bool Bot::fight_camp() {
     };
     const cambc::camp* tgt = nullptr;
     for (auto* c : live) if (in_range(c)) { tgt = c; break; }
+    // aoe_aim: Varg's attacks splash full Strength on orthogonal neighbours and radius-1 spells hit them too, so hit the
+    // monster with the most live neighbours (a column of 3 wolves: the middle one takes all three down together).
+    auto aim = [&](const cambc::camp* t) {
+        if (!cfg::P.aoe_aim || !t || !(champ::kit().splash || champ::kit().has(cambc::ability_kind::aoe_damage))) return t;
+        int best_n = 0;
+        for (auto* c : live) {
+            if (!in_range(c)) continue;
+            int n = 0;
+            for (auto* o : live) n += std::abs(o->position().x - c->position().x) + std::abs(o->position().y - c->position().y) == 1;
+            if (n > best_n) { best_n = n; t = c; }
+        }
+        return t;
+    };
+    tgt = aim(tgt);
 
     bool moved = false;
     if (!tgt) {
         // Far: follow the cached field to the group. Close: walk to the nearest free tile within
         // attack range of the first monster (the field ends on spawn tiles, which may be out of reach).
+        // (A walk/approach hysteresis against the rows oscillation, 8g, made contest/pilgrimage/rows slower vs opp-idle.)
         if (map.group_field(target).get(me.position()) > 3) {
             moved = mapcache::step_along(map.group_field(target));
             if (cfg::P.dash_travel && map.group_field(target).get(me.position()) >= cfg::P.dash_travel_min
@@ -289,6 +341,7 @@ bool Bot::fight_camp() {
         }
         else moved = approach(*live[0]);
         for (auto* c : live) if (in_range(c)) { tgt = c; break; }
+        tgt = aim(tgt);
         if (!tgt || champ::kit().ranged) {
             // Ranged champions cannot attack after moving; non-exclusive spells may still land.
             if (tgt && moved) cast_best(*tgt, true, champ::camp_strength(tgt->kind()));
@@ -344,6 +397,9 @@ void Bot::choose_target(bool retarget) {
         }
     }
 
+    std::vector<vec2> enemy_pos;  // trip_cal: visible enemies, read once (each getter is a host call)
+    if (cfg::P.trip_cal)
+        for (const auto& e : S().enemies) if (e.is_visible() && e.is_alive()) enemy_pos.push_back(e.position());
     const int cur = retarget ? target : -1;
     float cur_score = 0;
     for (int pass = 0; pass < (retarget ? 1 : gems_scarce ? 3 : 2); ++pass) {
@@ -353,13 +409,27 @@ void Bot::choose_target(bool retarget) {
         bool best_coop = false, complete = true;
         for (const auto& g : map.groups) {
             if (cambc::fuel_remaining() < 30'000) { complete = false; break; }  // hard floor: finish the turn safely
-            if (now < empty_until[g.id] || now < avoid_until[g.id]) continue;
+            if (now < avoid_until[g.id]) continue;
+            // respawn_wait (Forge, larp/cambc): a respawning group is a target if it is back within respawn_wait rounds of
+            // our arrival; the wait counts as trip time (walking past it to a far group cost more).
+            const int resp_left = empty_until[g.id] - now;
+            if (resp_left > 0 && (!cfg::P.respawn_wait || resp_left > cfg::P.respawn_wait + 80)) continue;
             // Walled-off groups (ambush 5 and 7): unreachable from both spawns, or by our path field. v12 picked
             // them first (Chebyshev distance before the field existed) and stood still 17 rounds each time.
             if (table && pl.da[g.id] == 255 && pl.de[g.id] == 255) continue;
             if (map.has_group_field(g.id) && map.group_distance(g.id, me.position()) >= 65535) continue;
             float dmul = 1.0f;
-            if (cfg::P.contest_penalty > 0 && table) {
+            if (cfg::P.trip_cal && table) {
+                // Learned from 46k platform trips (tools/rl_trip.py, STRATEGY 8g): realised gems per round relative to
+                // the score's prediction falls with depth into the enemy half and with enemies near the group.
+                const float c = float(int(pl.de[g.id]) - int(pl.da[g.id]));
+                if (cfg::P.trip_cal != 3) dmul *= c <= -25 ? 0.3f : c <= -12 ? 0.3f + (c + 25) * (0.25f / 13) : c <= -3 ? 0.55f + (c + 12) * (0.2f / 9)
+                    : c <= 5 ? 0.75f + (c + 3) * (0.25f / 8) : 1.0f;
+                int en = 0;
+                for (auto e : enemy_pos) en += dist(e, g.anchor) <= 8;
+                if (cfg::P.trip_cal != 2) dmul *= en == 0 ? 1.0f : en == 1 ? 0.85f : en == 2 ? 0.72f : 0.5f;
+            }
+            if ((!cfg::P.trip_cal || cfg::P.trip_cal == 3) && cfg::P.contest_penalty > 0 && table) {
                 if (int(pl.de[g.id]) + cfg::P.contest_margin < int(pl.da[g.id])) dmul *= 1.0f - cfg::P.contest_penalty;
             }
             if (dmul <= 0) continue;
@@ -386,13 +456,25 @@ void Bot::choose_target(bool retarget) {
             const float travel = float(!map.has_group_field(g.id) && cfg::P.plan_table && table && at_spawn()
                 ? int(pl.da[g.id]) : map.group_distance(g.id, me.position()));
             // Gems only count once tributed: the walk from the group to an altar is part of the trip.
-            const float extra = float(cfg::P.capture_turns);
+            float extra = float(cfg::P.capture_turns);
+            if (resp_left > 0) {
+                const int wait = std::max(0, resp_left - int(travel));
+                if (wait > cfg::P.respawn_wait) continue;
+                extra += float(wait);
+            }
             // Pass 2 (last resort, no gem camp possible solo or with help): gold counts at least gold_floor.
             // On contest/stampede-like maps gold camps buy shards until the gem objective becomes possible,
             // and lifetime gold decides a 0-0 game.
             const float gw = pass == 2 ? std::max(cfg::P.gold_weight, cfg::P.gold_floor) : cfg::P.gold_weight;
-            const float value = float(g.gems) + gw * float(g.gold);
-            const float bonus = (join ? cfg::P.coop_bonus : 1.0f) * dmul;
+            float value = float(g.gems) + gw * float(g.gold);
+            // Rows (v19: 4/45 on the platform): the full group value x coop_bonus made joining beat any solo clear, so
+            // all five bodies cleared one 3-wolf group at a time while the others sat respawned. A joiner gets its share.
+            float bonus = (join ? cfg::P.coop_bonus : 1.0f) * dmul;
+            if (cfg::P.coop_split && join && !big) {  // the help bonus is for the first joiner only
+                const int n = claimers(g.id);
+                value /= float(n + 1);
+                if (n >= 2) bonus = dmul;
+            }
             if (g.id != cur && bonus * value / (travel + extra) <= best_score) continue;
             bool all_seen = true, any_seen = false, any_alive = false;
             for (auto t : g.tiles) {
@@ -401,12 +483,16 @@ void Bot::choose_target(bool retarget) {
             }
             champ::SimResult est;
             const int st = !any_alive && (all_seen || (cfg::P.state_peek && any_seen)) ? group_state(g.id, false) : 0;
-            if (st == 2 || (st == 0 && !any_alive && all_seen)) continue;  // respawning
+            if (!(resp_left > 0) && (st == 2 || (st == 0 && !any_alive && all_seen))) continue;  // respawning
             if (st == 1) {
                 est.finished = true;  // capture reward waiting: a free target
             } else {
                 auto& ms = monsters_of(g);
-                const int helpers = (join || pass == 1 || rally) ? (big ? team_n : team_help) : 1;  // requester and joiner must agree
+                int helpers = (join || pass == 1 || rally) ? (big ? team_n : team_help) : 1;  // requester and joiner must agree
+                // help_claims: allies in vision undercount help that is on its way (v19 rows: Issac at an altar saw nobody,
+                // rated every join as a solo clear and idled 40 rounds). Count the bodies claimed on the group instead.
+                if (cfg::P.help_claims && !big && (join || pass == 1))
+                    helpers = std::clamp(join ? claimers(g.id) + 1 : team_n, 1, 3);
                 if (cfg::P.kite && helpers == 1 && champ::kit().ranged && kiteable(g, me.attack_range()))
                     est = kite_estimate(ms, dpt, mitigation());
                 else
@@ -438,4 +524,26 @@ void Bot::choose_target(bool retarget) {
     }
     target = -1;
     coop = false;
+}
+
+// cap_recall (Forge's capture-overlap recall, larp/cambc: +13 points there): the 5-round capture and the 5-turn recall run
+// at the same time. Standing on a pending reward and wanting home anyway (hurt), start the recall one turn after arriving;
+// act() cancels it the turn before it lands if the reward is still pending.
+void Bot::capture_recall() {
+    if (!cfg::P.cap_recall) return;
+    auto& me = cambc::self();
+    const int now = int(cambc::round_number());
+    if (cap_group != target) { cap_group = target; cap_arrive = now; return; }
+    if (me.is_recalling() || now <= cap_arrive || me.health() >= me.max_health() * cfg::P.cap_recall_hp) return;
+    if (mapcache::get().spawn_field().get(me.position()) <= 8) return;
+    for (const auto& e : S().enemies)
+        if (e.is_visible() && e.is_alive() && dist(me.position(), e.position()) <= 6) return;
+    try {
+        me.recall();
+        cap_recall_group = target;
+        cap_recall_due = now + 5;
+        recall_round = now;
+        recall_hp = me.health();
+        tel::emit("recall", "hp", me.health(), "bag", me.gem_count(), "capture", 1);
+    } catch (const cambc::error&) {}
 }

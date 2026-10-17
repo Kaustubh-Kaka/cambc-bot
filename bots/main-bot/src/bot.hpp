@@ -44,6 +44,9 @@ class Bot {
     int rlm_last = -1;
     int recall_round = -10;          // last turn we started a recall, and our HP then
     float recall_hp = 0;
+    int cap_group = -1, cap_arrive = -1;       // cap_recall: group whose reward we stand on, and since when
+    int cap_recall_group = -1, cap_recall_due = -1;  // a recall overlapping that capture, and its landing round
+    void capture_recall();
     float engage_hp = 0;               // our HP at engage, for sim calibration
     float engage_pred = 0;             // simulated damage at engage
     int my_slot = -1;                  // shared-memory byte owned by this champion

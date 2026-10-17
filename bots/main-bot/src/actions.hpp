@@ -121,3 +121,29 @@ bool dash_by(F score, int gain, const char* why) {
 inline bool dash_along(const cambc::distance_field& f, int gain, const char* why) {
     return dash_by([&](vec2 t) { return int(f.get(t)); }, gain, why);
 }
+
+// flee_strike (as Forge's retreat, larp/cambc: deaths -15%): before the retreat step, stun the nearest enemy within 2 with a
+// stun that allows walking, and (melee: the move and the attack are separate allowances) hit the weakest adjacent enemy.
+inline void flee_hit() {
+    auto& me = cambc::self();
+    const cambc::champion* near = nullptr;
+    const cambc::champion* weak = nullptr;
+    int nd = 99;
+    for (const auto& e : S().enemies) {
+        if (!e.is_visible() || !e.is_alive()) continue;
+        const int d = dist(me.position(), e.position());
+        if (d < nd) { nd = d; near = &e; }
+        if (d <= me.attack_range() && (!weak || e.health() < weak->health())) weak = &e;
+    }
+    if (!near) return;
+    if (nd <= 2 && me.can_cast()) {
+        const auto& kit = champ::kit();
+        auto abilities = me.abilities();
+        for (int s = 0; s < kit.n_slots; ++s) {
+            const auto& sl = kit.slots[s];
+            if (sl.kind != cambc::ability_kind::cc || sl.excl_walk || nd > int(sl.range) || !abilities[s].is_ready()) continue;
+            try { if (abilities[s].use(*near)) { tel::emit("flee_stun"); break; } } catch (const cambc::error&) {}
+        }
+    }
+    if (weak && !champ::kit().ranged && weak->is_visible()) attack(*weak);
+}

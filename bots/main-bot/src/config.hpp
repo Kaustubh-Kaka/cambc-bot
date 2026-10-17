@@ -31,7 +31,7 @@ inline constexpr auto deck3 = deck;
 // Shard purchase orders (one family of five shards at a time; five matching shards combine
 // into an emblem automatically). Params::build_variant selects one; the last family repeats.
 using Build = std::array<cambc::item_type, 3>;
-inline const std::array<Build, 14> builds{{
+inline const std::array<Build, 17> builds{{
     // 0: Jungle (-30% camp damage) -> Monster (+10% camp damage) -> Power
     {cambc::item_type::jungle_shard_of_strength, cambc::item_type::monster_shard_of_strength,
      cambc::item_type::power_shard_of_strength},
@@ -76,6 +76,17 @@ inline const std::array<Build, 14> builds{{
     // 13: Power -> Jungle on health -> Monster
     {cambc::item_type::power_shard_of_strength, cambc::item_type::jungle_shard_of_health,
      cambc::item_type::monster_shard_of_strength},
+    // 14-16 (8h): what every top-6 platform team buys (larp/cambc ladder traces, 2026-10-17): a Health emblem by round
+    // 100-250, then Power emblems of the main stat forever.
+    // 14: Durability on health -> Power (repeats)
+    {cambc::item_type::durability_shard_of_health, cambc::item_type::power_shard_of_strength,
+     cambc::item_type::power_shard_of_strength},
+    // 15: Jungle -> Durability on health -> Power (repeats)
+    {cambc::item_type::jungle_shard_of_strength, cambc::item_type::durability_shard_of_health,
+     cambc::item_type::power_shard_of_strength},
+    // 16: Bruiser on health -> Durability on health -> Power (repeats)
+    {cambc::item_type::bruiser_shard_of_health, cambc::item_type::durability_shard_of_health,
+     cambc::item_type::power_shard_of_strength},
 }};
 inline constexpr int shards_per_family = 5;
 
@@ -90,6 +101,7 @@ struct Params {
     int shop_anywhere = 1;           // 1: try to shop every turn (only Tavi's passive allows it away from spawn)
     // Dash (Issac, Vesper Vale, Vendetta, Ren: ground, up to 2 tiles, may cross holes, 8-turn cooldown).
     int dash_escape = 1;             // 1: dash toward spawn when fleeing, disengaging or retreating hurt
+    int flee_strike = 0;             // 1: after a retreat step (flee, disengage, rl retreat), attack/cast at the nearest enemy
     int dash_chase = 1;              // 1: dash at a hunted carrier that is out of reach
     int dash_travel = 1;             // 1: dash along long walks while no enemy is in sight
     int dash_travel_min = 6;         // ...only when the destination is at least this far
@@ -99,6 +111,8 @@ struct Params {
     int plan_table = 1;              // 1: at spawn, score groups by the draft's path distances (no field yet)
     float contest_penalty = 0.0f;    // score x (1 - this) for groups nearer the enemy spawn than ours
     int contest_margin = 0;          // ...counted as contested when de + margin < da
+    int trip_cal = 0;                // 1: learned trip multiplier (contest depth curve + enemies near the group) replaces contest_penalty;
+                                     // 2: contest curve only, 3: enemies near the group only (contest_penalty kept)
     float safety_frac = 0.30f;       // HP fraction that must remain after a simulated clear
     float retreat_frac = 0.20f;      // mid-fight: pull out when HP falls below this
     float recall_frac = 0.45f;       // with no safe target, recall below this HP fraction
@@ -108,12 +122,20 @@ struct Params {
     int bag_cap_safe = 0;            // > 0: bank threshold while no enemy seen for safe_rounds (platform winners bank ~2x bigger bags)
     int safe_rounds = 30;
     int bag_threat = 0;              // > 0: bank now when an enemy is in sight (threat_radius + 3) and we carry this many
+    int bank_steps = 0;              // 1: also bank 40 gems within 10 steps of an altar, 60 within 20, 100 within 35, any bag of 110
     int bank_detour = 12;            // bank any bag if an altar is within this many steps
     int capture_turns = 5;           // capture timer (constants::capture_time)
     float sim_dmg_fudge = 1.15f;     // inflate estimated damage taken
     float pack_discount = 1.0f;      // estimate weight of the 2nd+ damaging monster in a group (1 = off)
     float coop_bonus = 1.5f;         // score multiplier for answering a teammate's help call
     int party_max = 0;               // co-op: no joining a group already claimed by this many bodies (0 = off; 200+ gems exempt)
+    int aoe_aim = 0;                 // 1: splash/AoE champions hit the camp monster with the most live neighbours
+    int respawn_wait = 0;            // > 0: respawning groups back within this many rounds of our arrival are targets (wait counted)
+    int cap_recall = 0;              // 1: recall during a capture when hurt (capture-overlap recall), cancelled if the reward is pending
+    float cap_recall_hp = 0.9f;      // ...below this HP fraction
+    int capture_one = 0;             // 1: one body captures a cleared group (rewards split among those present), the rest move on
+    int help_claims = 0;             // 1: co-op estimates count bodies claimed on the group (join) or the team (request), not allies in vision
+    int coop_split = 0;              // 1: joining a group (not monolith/200+) counts its gems split among the bodies on it
     int big_rally = 0;               // gem-scarce maps: score 200+ gem groups as whole-team clears in pass 0 (help call)
     int avoid_mid = 0;               // skip non-monolith groups within this Chebyshev radius of the map centre (0 = off; per-map)
     int ci_pair = 0;                 // Cassi follows Issac: same target, never more than 3 tiles apart
@@ -121,6 +143,7 @@ struct Params {
     float flee_frac = 0.5f;          // when losing a fight, flee below this HP fraction
     int build_variant = 0;           // index into builds
     int build_force = -1;            // >= 0: use this build on every map (overrides the map table)
+    int focus_cc = 0;                // 1: Tavi and Ren also buy Focus (stun nukes; every top platform team builds them Focus)
     int stat_retarget = 0;           // 1: strength items -> focus items for Focus-main champions (champ::focus_main)
     int threat_radius = 5;           // allies/enemies within this many tiles count toward local strength
     float disengage_ratio = 0.0f;    // leave when ally HP nearby < ratio * enemy HP nearby (0 = off)

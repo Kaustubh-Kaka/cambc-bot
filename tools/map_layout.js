@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Static layout of map files for the Python tools (tools/rl_macro.py): size, walls, holes, altars, bushes and team A's
+// Static layout of map files for the Python tools (tools/rl_macro.py): size, walls, holes, altars, bushes, camps and team A's
 // spawn rectangle, read with the engine's MapBuilder. One JSON line per map.
 //
 //   node tools/map_layout.js <engine.wasm> <map.map26a> ..
@@ -25,6 +25,14 @@ for (const f of files) {
     else if (get(x.MapBuilder_GetHole, X, y)) r.holes.push(y * W + X);
     else if (get(x.MapBuilder_GetAltar, X, y)) r.altars.push([X, y]);
     else if (get(x.MapBuilder_GetBush, X, y)) r.bushes.push(y * W + X);
+  }
+  r.camps = [];  // [kind, x, y] (the first int of the engine's camp record)
+  check(x.MapBuilder_GetNumCamps(h, out), 'ncamps');
+  const nc = view().getUint32(out, true);
+  for (let i = 0; i < nc; i++) {
+    check(x.MapBuilder_GetCampHandle(h, i, out), 'camp handle');
+    check(x.MapBuilder_GetCamp(h, view().getBigUint64(out, true), out), 'camp');
+    r.camps.push([view().getInt32(out, true), view().getInt32(out + 4, true), view().getInt32(out + 8, true)]);
   }
   check(x.MapBuilder_GetTeamASpawnArea(h, out), 'spawn');
   r.spawnA = [0, 4, 8, 12].map(o => view().getInt32(out + o, true));

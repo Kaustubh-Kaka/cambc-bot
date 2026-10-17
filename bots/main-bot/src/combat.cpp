@@ -217,6 +217,7 @@ bool Bot::fight_champions_inner() {
         if (a == 1 && cfg::P.rl_fight == 2) goto rules;  // hold: keep the hand-written behaviour
         if (a == 2 && !home) {
             tel::phase = "rl_retreat";
+            if (cfg::P.flee_strike) flee_hit();
             mapcache::step_along(mapcache::get().spawn_field());
             if (cfg::P.dash_escape) dash_along(mapcache::get().spawn_field(), 2, "escape");
             return true;
@@ -261,6 +262,7 @@ rules:
                 target = -1;
                 engage_round = -1;
                 tel::emit("disengage", "hp", me.health(), "ally_hp", ahp, "enemy_hp", ehp, "d", nearest);
+                if (cfg::P.flee_strike) flee_hit();
                 mapcache::step_along(mapcache::get().spawn_field());
                 if (cfg::P.dash_escape) dash_along(mapcache::get().spawn_field(), 2, "escape");
                 return true;
@@ -304,6 +306,7 @@ rules:
     const bool winning = me.health() >= best->health() * cfg::P.fight_ratio || can_finish || must_stop;
     if (!winning && me.health() < me.max_health() * cfg::P.flee_frac && !at_spawn()) {
         tel::phase = "flee";
+        if (cfg::P.flee_strike) flee_hit();
         mapcache::step_along(mapcache::get().spawn_field());
         if (cfg::P.dash_escape) dash_along(mapcache::get().spawn_field(), 2, "escape");
         tel::emit("flee", "hp", me.health(), "enemy_hp", best->health());

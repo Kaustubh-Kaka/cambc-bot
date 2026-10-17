@@ -19,6 +19,10 @@ __pycache__/
 /bots/dev-*/
 /bots/mt*-*/
 /bots/evo-*/
+/bots/hyb-*/
+
+# larp/cambc = a clone of the let's larp team's repo (its own .git; read-only reference, never edited)
+/larp/
 
 # --- match output: replays and per-game dirs are huge (~0.5 GB) ---
 /replays/
