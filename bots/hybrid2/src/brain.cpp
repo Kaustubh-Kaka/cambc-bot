@@ -58,8 +58,10 @@ int cap_recall_group_ = -1;  // capture I am recalling out of
 int cap_recall_due_ = -1;    // round that recall completes
 int spawn_altar_dist_ = -1;  // walking distance from my spawn to the nearest altar
 
+int pvar();  // per-map parameter variant from the seed table (below)
+
 float gold_weight() {
-    return world.round < cfg::kGoldWeightSwitchRound ? cfg::kGoldWeightEarly : cfg::kGoldWeightLate;
+    return world.round < cfg::kGoldWeightSwitchRound ? (pvar() == 4 ? 0.20f : pvar() == 11 ? 0.30f : cfg::kGoldWeightEarly) : cfg::kGoldWeightLate;
 }
 
 // Kiting project (kKiteProject): on a gold race without monoliths (stampede) the bodies that
@@ -123,6 +125,18 @@ unsigned run_seed() {
     return s;
 }
 
+// Per-map parameter variant (kSeedTable entries >= 1000): seed = 1000 x variant + jitter seed. A few
+// (1 rally early window 3, 2 heal-trip weight 0.3, 3 camp margin 0.10, 4 early gold weight 0.20, 5 rally
+// wait 20, 6 respawn wait counted 1.5x, 7 lone recruit cost 10, 8 target stickiness 1.1, 9 camp margin 0.30,
+// 10 endgame flush from 700 banked, 11 early gold weight 0.30)
+// farming parameters move a race's trajectory as much as the jitter does; the table keeps the
+// fastest combination per map and side.
+int pvar() {
+    static int v = -1;
+    if (v < 0) v = static_cast<int>(run_seed() / 1000u);
+    return v;
+}
+
 // kShareByBodies: 1 everywhere, 2 only where the spawns are more than kBuildPlanMaxWalk apart on
 // foot (the race maps, where the camps' respawn timers bound the farming speed).
 bool share_by_bodies() {
@@ -145,6 +159,23 @@ int carry_slot() {
             if (team.slot_type[static_cast<std::size_t>(i)] == static_cast<int>(want)) { slot = i; return slot; }
     }
     return slot;
+}
+
+// The carries' slots: carry_slot(), or (kCarryCapture 3) the first Cassi and the first Stellar.
+std::array<int, 2> carry_slots() {
+    static std::array<int, 2> s = { -2, -2 };
+    if (s[0] != -2) return s;
+    s = { -1, -1 };
+    if (cfg::kCarryCapture == 3) {
+        team.read_types();
+        int k = 0;
+        for (const auto want : { bc::champion_type::cassi, bc::champion_type::stellar })
+            for (int i = 0; i < team.bodies && i < cfg::kMaxBodies; ++i)
+                if (team.slot_type[static_cast<std::size_t>(i)] == static_cast<int>(want)) { s[static_cast<std::size_t>(k++)] = i; break; }
+    } else {
+        s[0] = carry_slot();
+    }
+    return s;
 }
 
 int our_score() { return static_cast<int>(bc::global_submitted_gems(bc::team::ally)); }
@@ -188,7 +219,7 @@ Plan plan_group(const Group& g, int others) {
     const float hp_left = group_hp_left(g);
     const float mdps = me.camp_dps(g);
     const float gdps = g.harmless ? 0.0f : group_live_dps(g) * me.camp_mitigation();
-    const float avail = me.hp - me.max_hp * cfg::kCampMarginFrac;
+    const float avail = me.hp - me.max_hp * (pvar() == 3 ? 0.10f : pvar() == 9 ? 0.30f : cfg::kCampMarginFrac);
     const int max_n = std::max(1, std::min(capacity(g), team.bodies));
     auto t_of = [&](int k) { return hp_left / (mdps * (1.0f + 0.9f * static_cast<float>(k - 1))); };
     // kCampModel2: Varg's shield (2.5 x Focus every 8 rounds) soaks part of the camps' damage.
@@ -229,11 +260,11 @@ float score_group(const Group& g, bool current, int d_override = -1) {
     // Damage taken must eventually be healed on spawn: charge the share of a
     // recall-and-walk-back trip that this fight uses up.
     const float trip = 5.0f + static_cast<float>(std::min(g.dist_spawn, 200));
-    const float heal_cost = cfg::kHealTripWeight * p.my_dmg / me.max_hp * trip;
+    const float heal_cost = (pvar() == 2 ? 0.3f : cfg::kHealTripWeight) * p.my_dmg / me.max_hp * trip;
     // Allies still have to be recruited when the plan needs more bodies than claim it.
-    const float recruit = (others > 0 ? cfg::kRecruitCost : cfg::kRecruitCostAlone) * static_cast<float>(std::max(0, p.need - others - 1));
+    const float recruit = (others > 0 ? cfg::kRecruitCost : (pvar() == 7 ? 10.0f : cfg::kRecruitCostAlone)) * static_cast<float>(std::max(0, p.need - others - 1));
 
-    const float T = static_cast<float>(d + wait) + p.t_kill + 6.0f + heal_cost + recruit;
+    const float T = static_cast<float>(d) + static_cast<float>(wait) * (pvar() == 6 ? 1.5f : 1.0f) + p.t_kill + 6.0f + heal_cost + recruit;
     // A shared fight only adds my share of the kill speed to the team. kShareByBodies: the share
     // counts every body on the group (claims), not just the ones the fight needs, so joining a
     // group others are already killing no longer looks better than taking a free one (rows:
@@ -250,7 +281,11 @@ float score_group(const Group& g, bool current, int d_override = -1) {
     if (g.cheb_enemy + 6 < cheb(g.center, world.my_spawn_c)) s *= 0.85f;
     // Carrying gems: prefer camps that also lie near an altar.
     if (me.gems > 0 && g.dist_altar < kFar) s *= 1.0f + 0.15f * std::max(0.0f, 1.0f - static_cast<float>(g.dist_altar) / 20.0f);
-    if (current && wait <= 5) s *= cfg::kTargetStickiness;
+    // kFreshBonus: early on, a group nobody has killed yet (rows: we opened the third wolf group at
+    // round 134 as team A and 219 as team B; Sneaky Bush Campers at 88).
+    if (cfg::kFreshBonus != 1.0f && world.round < cfg::kFreshBonusRounds && g.state == GroupState::alive && g.respawn_at == 0)
+        s *= cfg::kFreshBonus;
+    if (current && wait <= 5) s *= pvar() == 8 ? 1.1f : cfg::kTargetStickiness;
     if (g.state == GroupState::reward) s *= cfg::kRewardBonus;
     if (cfg::kClusterBrawl != 1.0f && dplan.monolith_race) {
         const int buddy = team.slot ^ 1;
@@ -258,7 +293,7 @@ float score_group(const Group& g, bool current, int d_override = -1) {
     }
     if (team.partner_slot >= 0 && team.claim_of(team.partner_slot) == g.index)
         s *= me.type == bc::champion_type::cassi ? cfg::kPartnerBonusCassi : cfg::kPartnerBonusIssac;
-    if (const unsigned seed = run_seed(); seed != 0) {
+    if (const unsigned seed = run_seed() % 1000u; seed != 0) {
         std::uint32_t h = static_cast<std::uint32_t>(g.index) * 2654435761u ^ (seed * 40503u) ^ (static_cast<std::uint32_t>(me.type) * 97u);
         h ^= h >> 13;
         h *= 0x5bd1e995u;
@@ -283,7 +318,8 @@ int choose_target_uncached() {
         if (g.index == target_) continue;
         if (cfg::kChooseMinFuel > 0 && bc::fuel_remaining() < cfg::kChooseMinFuel) break; // heavy turn: keep the best so far
         const int lb = std::max(0, cheb(g.center, me.pos) - g.radius - me.range);
-        const float value = (static_cast<float>(g.gems) + gw * static_cast<float>(g.gold)) * 1.15f;
+        float value = (static_cast<float>(g.gems) + gw * static_cast<float>(g.gold)) * 1.15f;
+        if (cfg::kFreshBonus > 1.0f && world.round < cfg::kFreshBonusRounds && g.state == GroupState::alive && g.respawn_at == 0) value *= cfg::kFreshBonus;
         if (value / static_cast<float>(lb + 6) <= bs) continue; // cheapest test first
         float t = static_cast<float>(lb + 6);
         if (g.state == GroupState::respawning) t += static_cast<float>(std::max(0, g.respawn_at - (world.round + lb)));
@@ -342,7 +378,7 @@ bool recall_safe() {
     if (awake_threat_dps() > 0) return false;
     for (const auto& e : world.enemies)
         if (cheb(e.pos, me.pos) <= cfg::kRecallSafeDist) return false;
-    if constexpr (cfg::kRecallMemoryRounds > 0) {
+    if (cfg::kRecallMemoryRounds > 0) {
         // enemies that went out of sight lately may have walked closer since
         for (const auto& e : world.recent)
             if (world.round - e.seen <= cfg::kRecallMemoryRounds && cheb(e.pos, me.pos) - (world.round - e.seen) <= cfg::kRecallSafeDist) return false;
@@ -374,7 +410,7 @@ bool do_recall() {
         }
         for (const auto& e : world.ghosts)
             if (cheb(e.pos, me.pos) <= 8) threats.push_back(e.pos);
-        if constexpr (cfg::kRecallMemoryRounds > 0 || cfg::kRecallSafeDist > 7) {
+        if (cfg::kRecallMemoryRounds > 0 || cfg::kRecallSafeDist > 7) {
             // enemies a little farther out, or seen lately and now out of sight: move away from them
             for (const auto& e : world.recent)
                 if (world.round - e.seen <= cfg::kRecallMemoryRounds && cheb(e.pos, me.pos) <= cfg::kRecallSafeDist + 2) threats.push_back(e.pos);
@@ -395,6 +431,9 @@ bool do_recall() {
 
 bool want_shop() {
     if (me.on_spawn || me.type == bc::champion_type::tavi || our_score() > 850) return false;
+    // kShopMaxBag: a big bag is banked before any shopping trip (v21 ambush: Ryth recalled with 107
+    // gems at round 488, then walked them 40 tiles from the spawn to an altar; the team had enough from 504).
+    if (me.gems >= static_cast<std::uint32_t>(cfg::kShopMaxBag)) return false;
     const int dh = here_home();
     if (dh >= kFar) return false;
     int need = cfg::kShopGoldBase + cfg::kShopGoldPerTile * dh;
@@ -413,7 +452,7 @@ bool want_tribute() {
     // (ladder: five close races lost after collecting 1,000 first, bags still in the field).
     if (cfg::kTeamGems && our_score() + team.team_gems() >= static_cast<int>(bc::constants::winning_gems)) return true;
     // Near the finish the race is decided by what is banked: several small bags may win together.
-    if (cfg::kEndgameFlushScore > 0 && our_score() >= cfg::kEndgameFlushScore && gems >= cfg::kEndgameFlushMinGems && da <= cfg::kEndgameFlushDist) return true;
+    if (cfg::kEndgameFlushScore > 0 && our_score() >= (pvar() == 10 ? 700 : cfg::kEndgameFlushScore) && gems >= cfg::kEndgameFlushMinGems && da <= cfg::kEndgameFlushDist) return true;
     if (cfg::kPressureFlushEnemy > 0 && our_score() >= cfg::kPressureFlushOurs && gems >= cfg::kEndgameFlushMinGems && da <= cfg::kEndgameFlushDist &&
         static_cast<int>(bc::global_submitted_gems(bc::team::enemy)) >= cfg::kPressureFlushEnemy) return true;
     if (gems >= cfg::kTributeAlways) return true;
@@ -520,8 +559,12 @@ bool capture_step(int gi) {
     // spells turn gold into the most camp damage) when it fights this group close by.
     const int cc_sw = cfg::kCarryCaptureMaxWalk > 0 ? world.spawn_walk_now() : 0;
     if (cfg::kCarryCapture > 0 && (cfg::kCarryCaptureMaxWalk == 0 || (cc_sw >= 0 && cc_sw <= cfg::kCarryCaptureMaxWalk))) {
-        const int cs = carry_slot();
-        if (cs >= 0 && cs != team.slot && team.claim_of(cs) == gi) {
+        // kCarryCapture 3: Cassi and Stellar are both carries (the casters got no gold on the fight
+        // maps: v20's elkring Cassi and Stellar had bought nothing by round 300); carries do not
+        // yield to each other.
+        const bool i_carry = cfg::kCarryCapture == 3 && (me.type == bc::champion_type::cassi || me.type == bc::champion_type::stellar);
+        for (const int cs : carry_slots()) {
+            if (i_carry || cs < 0 || cs == team.slot || team.claim_of(cs) != gi) continue;
             const std::uint32_t ch = team.handles[static_cast<std::size_t>(cs)];
             for (auto a : world.ally_pos) {
                 if (cheb(a, g.center) > g.radius + cfg::kCarryCaptureDist) continue;
@@ -577,14 +620,14 @@ bool rally(const Group& g) {
     for (auto a : world.ally_pos) {
         const int d = walk ? static_cast<int>(world.gfield[g.index].at(world.idx(a))) : cheb(a, g.center) - g.radius;
         if (d <= cfg::kRallyNearDist) ++near;
-        else if (d <= cfg::kRallyNearDist + cfg::kRallyEarlyEta) ++coming;
+        else if (d <= cfg::kRallyNearDist + (pvar() == 1 ? 3 : cfg::kRallyEarlyEta)) ++coming;
     }
     LOG("  rally g%d need%d near%d coming%d others%d\n", g.index, p.need, near, coming, team.claims_on(g.index));
     if (1 + near >= p.need) { rally_start_ = -1; return false; }
     // A durable melee body may open the fight while visible helpers are a few turns
     // out, if it can soak the group's damage until they arrive.
     if (me.role.melee && !me.role.linked && 1 + near + coming >= p.need &&
-        me.hp - group_live_dps(g) * me.camp_mitigation() * static_cast<float>(cfg::kRallyEarlyEta) > me.max_hp * 0.45f) {
+        me.hp - group_live_dps(g) * me.camp_mitigation() * static_cast<float>(pvar() == 1 ? 3 : cfg::kRallyEarlyEta) > me.max_hp * 0.45f) {
         rally_start_ = -1;
         return false;
     }
@@ -606,7 +649,7 @@ bool rally(const Group& g) {
         if (!arrived) rally_start_ = -1;
     }
     if (arrived && rally_start_ < 0) rally_start_ = world.round;
-    const bool waited_out = arrived && world.round - rally_start_ > (me.role.melee ? cfg::kRallyMaxWait : cfg::kRallyMaxWaitCaster);
+    const bool waited_out = arrived && world.round - rally_start_ > (me.role.melee ? (pvar() == 5 ? 20 : cfg::kRallyMaxWait) : cfg::kRallyMaxWaitCaster);
     const bool walked_out = cfg::kRallyTimerOnArrival && world.round - rally_any_start_ > cfg::kRallyMaxApproach;
     if (waited_out || walked_out) {
         LOG("  rally give up g%d waited%d walked%d\n", g.index, waited_out ? 1 : 0, walked_out ? 1 : 0);
@@ -1024,6 +1067,7 @@ void play_turn() {
     if (!fresh && !id_sent) {
         id_sent = true;
         world.compute_map_id();
+        apply_map_overrides();
         std::printf("T|%d|%s|mapid|id=%u ver=%d key=%08x side=%d seed=%u\n", world.round, bc::to_string(me.type).c_str(), world.map_id,
                     cfg::kBotVersion, map_key(), map_side(), run_seed());
     }
@@ -1122,6 +1166,8 @@ void activity_report() {
 }
 
 int kite_project_group() { return kite_project(); }
+
+std::uint32_t layout_key() { return map_key(); }
 
 // kFightBuildMapTable: the ladder (fight) build plan applies on this map whatever the spawn walk.
 bool fight_build_map() {

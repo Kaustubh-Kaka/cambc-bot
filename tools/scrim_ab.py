@@ -88,7 +88,10 @@ def run(args) -> None:
     if not wait_finished(Path(args.out)):
         print("not all groups finished; fetch later with platform_pull.py fetch --scrims-only --scrims " + args.out)
     pp.fetch(argparse.Namespace(scrims_only=True, scrims=[args.out], limit=25, max_groups=0))
-    compare(argparse.Namespace(base=args.base, new=args.out))
+    if all("groupId" in v for v in json.loads(Path(args.base).read_text()).values()):
+        compare(argparse.Namespace(base=args.base, new=args.out))
+    else:  # a seed (new batch): nothing to pair with yet
+        show(argparse.Namespace(record=args.out))
 
 
 def load(f) -> dict:

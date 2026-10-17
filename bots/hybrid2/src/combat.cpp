@@ -300,6 +300,10 @@ bool kite_worthy(const Group& g) {
 bool kiting(const Group& g) {
     if (!cfg::kKite || !kite_worthy(g) || !kite_capable()) return false;
     if ((cfg::kKiteRangedOnly || kite_map_dps() > 0.0f) && me.role.melee && g.index != kite_project_group()) return false;
+    // kKiteOwnHalfSlack: a lone kiter does not go for groups on the enemy's side of the map (v21 ambush:
+    // Cassi kiting the 120-gem group 51 from their spawn met them there and died in four of 15 games).
+    if (cfg::kKiteOwnHalfSlack >= 0 && g.index != kite_project_group() &&
+        g.cheb_enemy + cfg::kKiteOwnHalfSlack < cheb(g.center, world.my_spawn_c)) return false;
     return true;
 }
 

@@ -120,7 +120,7 @@ Burst burst_at(const Seen& e, int d) {
     if (kit) {
         for (int i = 0; i < 2; ++i) {
             const auto& k = (*kit)[static_cast<std::size_t>(i)];
-            if (!k.valid || e.cd[i] != 0) continue;
+            if (!k.valid || e.cd[i] > cfg::kBurstCdReady) continue; // kBurstCdReady 1: a spell coming off cooldown can be cast on its next turn
             switch (k.kind) {
             case bc::ability_kind::dash:
                 if (melee && basic_in_reach(3)) best = std::max(best, e.str);
@@ -214,9 +214,17 @@ float dmg5(float str, float foc, bc::champion_type type, const std::int32_t* cd)
     if (!kit) return d;
     for (int i = 0; i < 2; ++i) {
         const auto& k = (*kit)[static_cast<std::size_t>(i)];
-        if (!k.valid || (cd && cd[i] != 0)) continue;
-        if (is_damage(k.kind)) d += k.mod * foc;
-        else if (k.kind == bc::ability_kind::attack_reset) d += str;
+        // kDmg5CdWindow >= 0: a spell back within that many turns counts in full, one further away
+        // with kDmg5CdFrac (an exchange outlasts a cooldown of 8; the old rule counted only spells
+        // ready this turn, so a Focus Ren or Tavi that had just cast looked harmless: ladder bodies
+        // engaged at 'advantage' 6-20 and died in two turns).
+        float w = 1.0f;
+        if (cd && cd[i] != 0) {
+            if (cfg::kDmg5CdWindow < 0) continue;
+            w = cd[i] <= cfg::kDmg5CdWindow ? 1.0f : cfg::kDmg5CdFrac;
+        }
+        if (is_damage(k.kind)) d += w * k.mod * foc;
+        else if (k.kind == bc::ability_kind::attack_reset) d += w * str;
     }
     return d;
 }
@@ -232,8 +240,15 @@ struct Battle {
 Battle assess_battle() {
     Battle b;
     std::int32_t my_cd[2] = { 0, 0 };
-    for (const auto& a : me.abilities)
-        if (a.slot >= 0) my_cd[a.slot] = a.ready ? 0 : 1;
+    for (const auto& a : me.abilities) {
+        if (a.slot < 0) continue;
+        my_cd[a.slot] = a.ready ? 0 : 1;
+        if (cfg::kDmg5CdWindow >= 0 && !a.ready) {
+            std::int32_t cd = 8; // the exact cooldown, read only in fights (solo races keep their fuel use)
+            if (bc::detail::sdk_champion_cooldown(me.handle, static_cast<std::uint32_t>(a.slot), &cd) != 0) cd = 8;
+            my_cd[a.slot] = std::max<std::int32_t>(1, cd);
+        }
+    }
     b.our_hp = me.hp;
     b.our_dmg = dmg5(me.str, me.foc, me.type, my_cd);
     // Allies count if they are near me or already in contact with the enemies I see.
@@ -259,7 +274,7 @@ Battle assess_battle() {
     b.their_dmg += 5.0f * camp_threat_at(me.pos); // camps already hitting me fight on their side
     b.adv = (b.our_hp * b.our_dmg) / std::max(1.0f, b.their_hp * b.their_dmg);
     b.adv_engage = b.adv;
-    if constexpr (cfg::kEngageMemoryRounds > 0) {
+    if (cfg::kEngageMemoryRounds > 0) {
         // Engaging: enemies that stepped out of sight lately (bushes, vision edges) are
         // probably still around this fight (ladder death logs: bodies engaged one visible
         // enemy at 'advantage' 3-30 and met three).
@@ -276,7 +291,7 @@ Battle assess_battle() {
         }
         b.adv_engage = (b.our_hp * b.our_dmg) / std::max(1.0f, hp * dmg);
     }
-    if constexpr (cfg::kUnseenEngageWeight > 0.0f) {
+    if (cfg::kUnseenEngageWeight > 0.0f) {
         // Enemies out of sight that could be in this fight by now (walking from where they were
         // last seen, or from their spawn if never seen) count with a weight: the contest opening
         // lost five bodies engaging one visible enemy at 'advantage' 8-50 with four in the bushes.
@@ -567,7 +582,11 @@ bool handle_champions() {
     for (std::size_t i = 0; i < world.enemies.size(); ++i) {
         const auto& e = world.enemies[i];
         if (cfg::kKillChaseLimit > 0 && e.handle == kill_handle && kill_turns >= cfg::kKillChaseLimit) continue;
-        if (e.hp <= my_burst_on(e) && danger < me.hp * 1.5f) {
+        // kKillTwoTurns: also an enemy I finish next turn with a basic attack, if I survive two of
+        // its team's turns (52% of v20's deaths against the top teams came while backing away).
+        const float burst = my_burst_on(e);
+        const bool two = cfg::kKillTwoTurns && burst > 0.0f && e.hp <= burst + me.str && 2.0f * danger < me.hp;
+        if ((e.hp <= burst && danger < me.hp * 1.5f) || two) {
             if (e.handle != kill_handle) { kill_handle = e.handle; kill_turns = 0; }
             ++kill_turns;
             kill_round = world.round;

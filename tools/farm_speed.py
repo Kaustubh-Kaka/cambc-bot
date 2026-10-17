@@ -94,14 +94,20 @@ def main() -> None:
             line += f"   {fast}/{slow}  {statistics.mean(y['end'] - x['end'] for x, y in pairs):+.0f}   wins +{gw}/-{gl}"
         print(line)
     if len(names) > 1:
-        print("\nper map (mean end; wins):")
-        print(f"{'map':<14}" + "".join(f"{b[:12]:>13}" for b in args.bots))
+        print("\nper map (mean end; wins; wins as team A = our scrim side):")
+        print(f"{'map':<14}" + "".join(f"{b[:18]:>19}" for b in args.bots))
+
+        def of_map(m: str, n: str) -> bool:
+            st = Path(m).stem
+            return st == n or (st.rsplit("-v", 1)[0] == n and st.rsplit("-v", 1)[1].isdigit() and len(st.rsplit("-v", 1)[1]) == 2)
         for n in names:
             cells = []
             for b in args.bots:
-                v = [res[(b, Path(m), s)] for m, s in keys if Path(m).stem.split("-v")[0] == n or Path(m).stem == n]
-                v = [r for r in v if r]
-                cells.append(f"{statistics.mean(r['end'] for r in v):7.0f} {sum(r['win'] for r in v):2d}/{len(v):<2d}" if v else f"{'-':>13}")
+                v = [(res[(b, Path(m), s)], s) for m, s in keys if of_map(m, n)]
+                v = [(r, s) for r, s in v if r]
+                va = [r for r, s in v if s == 0]
+                cells.append(f"{statistics.mean(r['end'] for r, _ in v):6.0f} {sum(r['win'] for r, _ in v):2d}/{len(v):<2d} A{sum(r['win'] for r in va):2d}/{len(va):<2d}"
+                             if v else f"{'-':>19}")
             print(f"{n:<14}" + "".join(cells))
 
 

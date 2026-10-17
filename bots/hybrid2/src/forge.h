@@ -356,6 +356,7 @@ bool use_altar_lock_if_useful();
 bool endgame_lock();                      // late game: lock an altar the enemy will want
 int  awake_threat_dps();                  // camp damage I might take where I stand
 const cfg::MapRule* map_rule();           // Hybrid: this map's entry in cfg::kMapRules, or null
+void apply_map_overrides();               // Hybrid: per-map switch values
 bool kite_capable();                      // kKite: I have a damaging spell that reaches 4 tiles
 bool kite_worthy(const Group& g);         // kKite: a group to fight from spell range
 bool kiting(const Group& g);              // kKite: I fight this group from spell range
@@ -363,6 +364,7 @@ float kite_dps(const Group& g);           // my damage per turn on it from spell
 int kite_project_group();                 // kKiteProject: the big gem group the kiting bodies take (-1 = none)
 float kite_map_dps();                     // kKiteMapTable: this map's kiting threshold for ranged bodies (0 = none)
 bool fight_build_map();                   // kFightBuildMapTable: the fight build applies here whatever the spawn walk
+std::uint32_t layout_key();               // the map's layout key (seed table, map tables)
 
 // fight.cpp
 void fight_init();

@@ -4,7 +4,9 @@ replays on the ladder exactly as the solo game against opp-idle, and Forge's tar
 trajectory by tens of rounds; any code change moves it too, so the table is rebuilt for every version.
 
   python3 tools/seed_table.py run hybrid2 [--seeds 0-19] [--shard i/n]   # bots/hyb-<bot>-seedK copies (kSeed = K; K = 0: no
-                                                                        # jitter, table off) vs opp-idle, 17 maps x 2 sides
+                                                                        # jitter, table off) vs opp-idle, 17 maps x 2 sides;
+                                                                        # forge52 v23+: --seeds 0-29,1000-1009,..,11000-11009
+                                                                        # (K = 1000 x parameter variant + jitter seed)
   python3 tools/seed_table.py write hybrid2 [--seeds 0-19] [--min-gain 3] [--dry]   # fastest seed per (layout key, side)
                                                                         # -> kSeedTable/kSeeds in bots/<bot>/src/config.h
   python3 tools/seed_table.py check hybrid2                             # replay the bot vs idle: each tabled game must
@@ -32,8 +34,12 @@ OUT = ROOT / "matches" / "farmspeed"
 
 
 def seeds(spec: str) -> list[int]:
-    lo, hi = map(int, spec.split("-"))
-    return list(range(lo, hi + 1))
+    """'0-29' or '0-29,1000-1009,2000-2009': a value 1000 x v + s = farming-parameter variant v (forge52 pvar()) + jitter seed s."""
+    out = []
+    for part in spec.split(","):
+        lo, hi = map(int, part.split("-")) if "-" in part else (int(part), int(part))
+        out += range(lo, hi + 1)
+    return out
 
 
 def variant(bot: str, k: int) -> str:

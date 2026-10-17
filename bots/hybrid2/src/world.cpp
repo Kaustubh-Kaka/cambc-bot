@@ -187,6 +187,23 @@ const cfg::MapRule* map_rule() {
     return nullptr;
 }
 
+// Hybrid: per-map switch overrides (tools/port_hybrid.py OVERRIDES), once the map is hashed.
+void apply_map_overrides() {
+    switch (world.map_id) {
+    case 3310487349u:  // contest
+        cfg::kSquadMonoRounds = 2000;  // squad all game
+        cfg::kDmg5CdWindow = 4;  // enemy spells back within 4 turns count
+        break;
+    case 1674900157u:  // swirl
+        cfg::kDmg5CdWindow = 4;
+        break;
+    case 1742898123u:  // fragment
+        cfg::kDmg5CdWindow = 4;
+        break;
+    default: break;
+    }
+}
+
 void World::compute_fields(std::uint64_t reserve) {
     // Nearest groups first.
     for (int pass = 0; pass < 64; ++pass) {
@@ -340,7 +357,7 @@ void World::observe() {
         for (const auto& e : enemies) keep.push_back(e);
         ghosts.swap(keep);
     }
-    if constexpr (cfg::kUnseenEngageWeight > 0.0f) {
+    if (cfg::kUnseenEngageWeight > 0.0f) {
         if (n_enemy < 0) {
             n_enemy = 0;
             try {
@@ -364,7 +381,7 @@ void World::observe() {
     // A separate, longer memory used only to decide whether a recall is safe: a recall is a
     // five-turn channel that a stun breaks, and enemies stepping into a bush or out of sight
     // must not make it look safe.
-    if constexpr (cfg::kRecallMemoryRounds > 0 || cfg::kEngageMemoryRounds > 0) {
+    if (cfg::kRecallMemoryRounds > 0 || cfg::kEngageMemoryRounds > 0) {
         std::vector<Seen> keep;
         for (const auto& gh : recent) {
             if (round - gh.seen > std::max(cfg::kRecallMemoryRounds, cfg::kEngageMemoryRounds)) continue;

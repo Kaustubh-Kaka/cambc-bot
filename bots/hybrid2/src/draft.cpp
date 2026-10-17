@@ -19,6 +19,7 @@ void play_draft() {
         try {
             world.init();
             world.compute_map_id();
+            apply_map_overrides();
             dp = classify_map();
         } catch (const std::exception&) {
         }
@@ -28,6 +29,13 @@ void play_draft() {
     const D third = cfg::kDraftThree >= 0 ? static_cast<D>(cfg::kDraftThree) : flex;
     D fifth = cfg::kDraftFifth >= 0 ? static_cast<D>(cfg::kDraftFifth) : flex;
     if (cfg::kFifthStellarMaxWalk > 0 && dp.spawn_walk >= 0 && dp.spawn_walk <= cfg::kFifthStellarMaxWalk) fifth = D::stellar;
+    // kStellarFifthMapTable: Stellar fifth on the listed maps too (pilgrimage: every one of nine top
+    // teams plays Stellar there; we played Marcella and lost 9 of 10 brawls in the middle).
+    if (cfg::kStellarFifthMapTable && !world.groups.empty()) {
+        const std::uint32_t key = layout_key();
+        for (const auto k : cfg::kStellarFifthMaps)
+            if (k == key) fifth = D::stellar;
+    }
     if (n <= 3) plan = { D::cassi_and_issac, D::ren, third };
     else if (n == 4) {
         plan = { D::cassi_and_issac, D::ren, D::varg, D::ryth };

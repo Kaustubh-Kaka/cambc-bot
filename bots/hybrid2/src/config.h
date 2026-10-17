@@ -9,29 +9,23 @@
 namespace cfg {
 
 // Hybrid identity: platform tools read `T|round|champion|mapid|id=<map hash> ver=<n>`.
-constexpr int kBotVersion = 26;
+constexpr int kBotVersion = 27;
 
-// ---- Hybrid: per-map rules (tools/port_hybrid.py) -------------------------------------
+// ---- Hybrid: per-map rules (tools/port_hybrid.py RULES) -----------------------------------
 // Keyed by World::map_id (tools/harness.py MAP_IDS); maps_var/ variants only move walls and keep their map's id.
 // plan: build order for both roles (family * 10 + stat; plan[0] == kKeepPlan keeps Forge's plans); kite: -1 keeps Forge's
 // kiting, 0 off; casters: 1 drafts five spell casters (Prism, Stellar, C&I, Ryth, Tavi).
 struct MapRule { std::uint32_t id; int plan[6]; int kite; int casters = 0; };
 constexpr int kKeepPlan = -2;
 inline constexpr MapRule kMapRules[] = {
-    { 3310487349u, { kKeepPlan }, -1, 1 },  // contest: five casters (hybrid-v24 vs fx-caster/forge46/fx-meta/forge45: 68/88 vs 44)
-    // Health first (jungle, bruiser health, durability health) where it beat Forge's plans vs larp21 AND fx-caster over
-    // variants 0-9 (22 + 22 games; STRATEGY 8i); it loses expanse 11 -> 0, rows 11 -> 5, lanes, eight.
-    { 545614139u, { 40, 62, 22, -1, -1, -1 }, -1 },   // interlock 11 -> 17, 21 -> 22
-    { 465933332u, { 40, 62, 22, -1, -1, -1 }, -1 },   // corners 5 -> 9, 13 -> 18
-    { 3528230813u, { 40, 62, 22, -1, -1, -1 }, -1 },  // pilgrimage 13 -> 16, 7 -> 13
-    { 809668671u, { 40, 62, 22, -1, -1, -1 }, -1 },   // packs 11 -> 13, 5 -> 8
-    { 1619486347u, { 40, 62, 22, -1, -1, -1 }, -1 },  // monolith 9 -> 9, 19 -> 21
-    { 3414070736u, { 40, 62, 22, -1, -1, -1 }, -1 },  // stampede 11 -> 12, 13 -> 15
-    { 4224382511u, { 40, 62, 22, -1, -1, -1 }, -1 },  // rushbait-v2 1 -> 2, 0 -> 1 (2 games each)
+    { 545614139u, { 40, 62, 22, -1, -1, -1 }, -1 },  // interlock: 11 -> 17, 21 -> 22
+    { 465933332u, { 40, 62, 22, -1, -1, -1 }, -1 },  // corners: 5 -> 9, 13 -> 18
+    { 3528230813u, { 40, 62, 22, -1, -1, -1 }, -1 },  // pilgrimage: 13 -> 16, 7 -> 13
+    { 809668671u, { 40, 62, 22, -1, -1, -1 }, -1 },  // packs: 11 -> 13, 5 -> 8
+    { 1619486347u, { 40, 62, 22, -1, -1, -1 }, -1 },  // monolith: 9 -> 9, 19 -> 21
+    { 3414070736u, { 40, 62, 22, -1, -1, -1 }, -1 },  // stampede: 11 -> 12, 13 -> 15
+    { 4224382511u, { 40, 62, 22, -1, -1, -1 }, -1 },  // rushbait-v2: 1 -> 2, 0 -> 1 (2 games each)
 };
-constexpr bool kFightBuildMapTable = false;
-constexpr unsigned kFightBuildMaps[] = { 0x988ee882u, 0x1bf91842u };  // (added by port_hybrid: newer than the snapshot)
-constexpr bool kStellarHealthFirst = false;  // (added by port_hybrid: newer than the snapshot)
 
 // ---- Fuel -----------------------------------------------------------------------
 constexpr unsigned long long kFirstTurnMinFuel = 70000; // after map setup, act only with this much left
@@ -39,12 +33,12 @@ constexpr unsigned long long kChooseMinFuel = 25000;    // Forge 4.1: target cho
                                                         //   groups below this much fuel and keep the best so far (lanes overran)
 
 // ---- Testing -------------------------------------------------------------------
-constexpr unsigned kSeed = 0u;               // nonzero: jitter target scores (+-2%) for local A/B sampling
+constexpr unsigned kSeed = 0;               // nonzero: jitter target scores (+-2%) for local A/B sampling
 // Seed table: per map (layout key) and side, the jitter seed whose solo game finished first
 // (tools/seedtable.py). Used only when kSeed is 0.
 struct SeedEntry { unsigned key; int side; unsigned seed; };
 constexpr bool kSeedTable = true;
-constexpr SeedEntry kSeeds[] = { { 0xd8e0183au, 0, 18u }, { 0xd8e0183au, 1, 15u }, { 0x0211ba23u, 0, 15u }, { 0x0211ba23u, 1, 6u }, { 0xdfd81fa1u, 0, 8u }, { 0xdfd81fa1u, 1, 5u }, { 0xe00847c8u, 0, 9u }, { 0x32ea8db5u, 0, 12u }, { 0x32ea8db5u, 1, 12u }, { 0x857145aeu, 0, 7u }, { 0x857145aeu, 1, 19u }, { 0x0ecfec72u, 0, 3u }, { 0x0ecfec72u, 1, 19u }, { 0x2fcb4061u, 1, 19u }, { 0x1bf91842u, 0, 14u }, { 0x1bf91842u, 1, 6u }, { 0x988ee882u, 0, 17u }, { 0x988ee882u, 1, 5u }, { 0x4735a6c6u, 0, 2u }, { 0x4735a6c6u, 1, 10u }, { 0x308b755fu, 0, 16u }, { 0x308b755fu, 1, 12u }, { 0xa1ee89ebu, 0, 16u }, { 0xa1ee89ebu, 1, 5u }, { 0xc0e4b8a4u, 1, 1u }, { 0x539f961fu, 1, 15u }, { 0x539f961fu, 0, 3u } };
+constexpr SeedEntry kSeeds[] = { { 0xa1ee89ebu, 1, 5u }, { 0xd8e0183au, 0, 1003u }, { 0xd8e0183au, 1, 24u }, { 0x0211ba23u, 0, 3004u }, { 0x0211ba23u, 1, 7u }, { 0xdfd81fa1u, 0, 17u }, { 0xdfd81fa1u, 1, 15u }, { 0xe00847c8u, 0, 2008u }, { 0xe00847c8u, 1, 5000u }, { 0x32ea8db5u, 0, 1000u }, { 0x32ea8db5u, 1, 2006u }, { 0x857145aeu, 0, 2006u }, { 0x857145aeu, 1, 14u }, { 0x06fde0a1u, 0, 3u }, { 0x06fde0a1u, 1, 26u }, { 0x0ecfec72u, 0, 1u }, { 0x0ecfec72u, 1, 1006u }, { 0x2fcb4061u, 0, 1000u }, { 0x2fcb4061u, 1, 19u }, { 0x1bf91842u, 1, 3009u }, { 0x988ee882u, 0, 3007u }, { 0x988ee882u, 1, 3001u }, { 0x4735a6c6u, 0, 4009u }, { 0x4735a6c6u, 1, 2004u }, { 0x308b755fu, 0, 1002u }, { 0x308b755fu, 1, 12u }, { 0x76970a3fu, 1, 25u }, { 0xa1ee89ebu, 0, 22u }, { 0xc0e4b8a4u, 1, 2001u }, { 0x539f961fu, 0, 20u } };
 
 // ---- Team / memory layout -------------------------------------------------------
 // Shared memory (8 bytes): bytes [0, kMaxBodies) hold each body's claimed camp group
@@ -60,6 +54,8 @@ constexpr int kSightZoneByte = 7;
 // measured equal or worse there); Y = Marcella.
 constexpr int kDraftThree = -1;             // -1 = Stellar; else a champion_draft id (0 ryth, 2 vendetta, 6 marcella, 9 varg, 10 tavi)
 constexpr int kDraftFifth = 6;             // Marcella (+6.5 points vs Stellar over 384 five-pick games); -1 = Stellar
+constexpr bool kStellarFifthMapTable = true;  // Stellar fifth (not Marcella) on the listed maps (layout key)
+constexpr unsigned kStellarFifthMaps[] = { 0x308b755fu }; // pilgrimage
 constexpr bool kDraftTavi = false;          // off (-8 points): Tavi instead of Stellar, as Gemforge 3/4 draft
 
 // ---- Draft plan (draft.cpp, plan.cpp): Forge 4.2 -----------------------------------
@@ -85,8 +81,8 @@ constexpr bool kSpawnFightIgnoreAll = true;  // Forge 4.6: ... on every map, not
 // adds 6 tiles of vision for its owner only. Every kWardEvery rounds (staggered by slot)
 // a body moves its ward to the legal tile in one of the 8 directions that reveals the most
 // tiles it cannot see now, bush tiles counting extra and the side towards the enemy 1.5x.
-constexpr bool kWards = true;
-constexpr int kWardEvery = 6;
+inline bool kWards = true;
+inline int kWardEvery = 6;
 constexpr unsigned long long kWardMinFuel = 40000;
 constexpr float kWardMinGain = 5.0f;
 constexpr float kWardBushWeight = 1.0f;     // extra score per newly seen bush tile
@@ -107,22 +103,22 @@ constexpr float kClusterBrawl = 1.0f;       // on monolith gold races (contest),
 // ---- Health management ----------------------------------------------------------
 constexpr float kRecallHpFrac = 0.30f;      // recall below this fraction of max HP
 constexpr float kLinkedRecallHpFrac = 0.38f; // Cassi & Issac die together: recall earlier
-constexpr int kRecallSafeDist = 7;           // a recall starts only with no visible enemy this close (17 Oct ladder: 10;
+inline int kRecallSafeDist = 7;           // a recall starts only with no visible enemy this close (17 Oct ladder: 10;
                                              //   casters reach 4 tiles and walk 5 during the channel)
-constexpr int kRecallMemoryRounds = 0;       // ... nor one seen this many rounds ago that could be this close by now (0 = off)
+inline int kRecallMemoryRounds = 0;       // ... nor one seen this many rounds ago that could be this close by now (0 = off)
 constexpr int kRacePlanAlt = 0;             // race-build plan: 0 default (Jungle, Monster, Treasure, Durability), 1 Power first, 2 Treasure first,
                                              //   3 Jungle + Monster Health + Power + Durability Health, 4 Jungle, Monster, Power, Treasure
-constexpr bool kTeamGems = false;          // bytes 6-7 carry the team's total carried gems (instead of the unused sighting);
+constexpr bool kTeamGems = true;  // Hybrid v27: team carried gems, bank once the team can win. Forge:          // bytes 6-7 carry the team's total carried gems (instead of the unused sighting);
                                              //   once banked + carried reaches the win, every bag banks
 constexpr bool kCassiHealthFirst = true;   // Cassi's first emblem is Bruiser Health (1,056 HP) on every map
-constexpr float kUnseenEngageWeight = 0.0f;  // engage decisions count each enemy out of sight that could have walked into the fight
+inline float kUnseenEngageWeight = 0.0f;  // engage decisions count each enemy out of sight that could have walked into the fight
                                              //   with this weight (1 if seen within kEngageMemoryRounds); 0 = off
 constexpr bool kCampModel2 = false;        // camp fights: splash and radius-1 spells hit every member next to the target, Varg's shield soaks
-constexpr int kSquadMonoRounds = 0;         // monolith races (contest): every body follows the squad leader's camp for this many rounds
+inline int kSquadMonoRounds = 0;         // monolith races (contest): every body follows the squad leader's camp for this many rounds
                                              //   (ladder: the opening fight in the middle decides contest; we arrived one by one)
-constexpr int kUnseenOpening = 0;           // ... never-seen enemies count only up to this round (0 = always)
-constexpr int kUnseenMaxAge = 0;            // ... seen ones only this many rounds after their last sighting (0 = always)
-constexpr int kEngageMemoryRounds = 0;       // engage decisions also count enemies seen this many rounds ago, out of sight now (0 = off)
+inline int kUnseenOpening = 0;           // ... never-seen enemies count only up to this round (0 = always)
+inline int kUnseenMaxAge = 0;            // ... seen ones only this many rounds after their last sighting (0 = always)
+inline int kEngageMemoryRounds = 0;       // engage decisions also count enemies seen this many rounds ago, out of sight now (0 = off)
 constexpr int kShareByBodies = 0;           // target value is shared by every body claiming the group, not only the ones the
                                             //   fight needs: 0 off, 1 everywhere, 2 race maps only (spawn walk > kBuildPlanMaxWalk)
 constexpr float kCampMarginFrac = 0.20f;    // keep this much HP after a planned camp fight
@@ -192,7 +188,15 @@ constexpr bool kKiteRangedOnly = false;     // ... by ranged bodies only, except
 // pilgrimage -20, swirl -7, eight -5, packs -5, corners -4. Elsewhere kKiteMinGroupDps applies.
 struct KiteMap { unsigned key; float min_dps; };
 constexpr bool kKiteMapTable = true;
+constexpr int kKiteOwnHalfSlack = -1;        // >= 0: no kiting of groups this much closer to the enemy spawn than to ours (-1 = off)
 constexpr KiteMap kKiteMaps[] = { { 0x06fde0a1u, 100.0f }, { 0xd8e0183au, 100.0f }, { 0x0211ba23u, 100.0f } }; // expanse, ambush, collision
+// kFightBuildMapTable: maps (layout key) that get the fight build (kBuildPlan, Ren / Tavi Focus,
+// kCassiHealthFightOnly's Health) although their spawns are far apart on foot: race maps where the
+// ladder games are decided in contact (v20 against the top 15: solo pace would have won 13 of 15 on
+// monolith and 14 of 15 on lanes; the contact games went 2 and 5 of 15; pilgrimage: contact by round
+// 70-98 in the middle with nothing banked, 129 deaths against their 50 in nine games, 1 won of 10).
+constexpr bool kFightBuildMapTable = false;
+constexpr unsigned kFightBuildMaps[] = { 0x988ee882u, 0x1bf91842u, 0x308b755fu }; // monolith, lanes, pilgrimage
 constexpr bool kKiteProject = true;        // stampede-like maps (gold race, no monolith): kiting bodies take the big gem group
 constexpr bool kKiteDraft = true;          // ... and the draft picks five spell casters there (Mite: Prism, Stellar, C&I, Ryth, Tavi)
 constexpr bool kKiteSplit = true;          // ... every kiting body joins its capture (360 gems: 72 each, 8-turn tributes instead of one 36-turn one)
@@ -203,6 +207,8 @@ constexpr bool kKiteFocus = true;          // ... and kiting bodies there build 
 constexpr float kGoldWeightEarly = 0.25f;   // value of 1 gold relative to 1 gem (early)
 constexpr float kGoldWeightLate = 0.10f;    // ... late game
 constexpr int kGoldWeightSwitchRound = 350;
+constexpr float kFreshBonus = 1.0f;          // score multiplier for groups not killed yet ...
+constexpr int kFreshBonusRounds = 200;      // ... before this round
 constexpr float kTargetStickiness = 1.25f;  // a new target must score this much better
 constexpr bool kFastAoe = true;             // area-spell tile search by stamping each target's 3x3 area once (was ~70,000 fuel on big groups)
 constexpr float kHealTripWeight = 0.5f;     // camp damage costs (damage / max HP) x (recall + walk back)
@@ -215,11 +221,12 @@ constexpr float kPartnerBonusIssac = 1.0f;  //   Cassi / Issac prefer each other
 constexpr bool kLinkedCaptureSwap = false;  // off: Issac leaves a shared kill's capture to Cassi
 constexpr bool kCassiFollow = false;        // Cassi farms the group Issac claims (the pair meets enemies together)
 constexpr bool kCassiNoInitiate = false;    // Cassi only joins fights allies are already in
-constexpr int kCarryCapture = 2;            // other bodies leave a capture to the carry fighting the group: 1 Varg, else Stellar
+inline int kCarryCapture = 3;            // other bodies leave a capture to the carry fighting the group: 1 Varg, else Stellar; 2 Cassi; 3 Cassi and Stellar
                                             //   (splash and area spells turn gold into camp damage); 2 Cassi (700 HP, no gold otherwise)
 constexpr int kCarryCaptureDist = 3;        // ... when it stands this close to the group
 constexpr int kCarryCaptureMaxWalk = 46;     // ... only where the spawns are at most this far apart on foot (0 = everywhere; local pool:
                                             //   Cassi's captures and Health won the fight maps and lost the races)
+constexpr bool kStellarHealthFirst = false;  // Stellar too (750 HP; 62 of our 244 deaths in 45 v20 top-team games, 42 in our own half)
 constexpr bool kCassiHealthFightOnly = true; // kCassiHealthFirst only where the build plan applies (kBuildPlanMaxWalk)
 
 // ---- Squads for dangerous camps ---------------------------------------------------
@@ -254,12 +261,16 @@ constexpr float kEngageGap = 3.0f;          // chase engage targets at most this
 constexpr float kEngageGapCaster = 3.0f;
 constexpr float kRetreatAdv = 0.7f;         // back off when the advantage is below this
 constexpr int kRetreatRadius = 6;           // ... and an enemy is this close
+inline int kDmg5CdWindow = -1;          // >= 0: in the 5-turn exchange estimate, spells back within this many turns count in full ...
+constexpr float kDmg5CdFrac = 0.5f;        // ... and spells further away with this weight (-1 = only ready spells count)
+inline int kBurstCdReady = 0;           // next-turn burst counts enemy spells with at most this cooldown left
+inline bool kKillTwoTurns = true;      // secure kills that take two turns (basic attack the second) if I survive both
 constexpr float kDangerFrac = 0.85f;        // retreat if next-turn enemy burst >= this x my HP
 constexpr float kLinkedDangerFrac = 0.6f;   // Cassi / Issac (they die together)
 constexpr int kRichGems = 50;               // carrying this many gems: avoid even fights
 constexpr bool kNoFreeHits = true;          // even fight: fight back or leave range, never ignore hits
 constexpr bool kCampThreatInFights = false; // off: count awake camps in danger / battle checks
-constexpr int kGhostRounds = 0;             // off (fewer deaths, fewer wins): remember unseen enemies
+inline int kGhostRounds = 0;             // off (fewer deaths, fewer wins): remember unseen enemies
 constexpr int kKillChaseLimit = 2;          // give up "secure kill" on one enemy after this many turns (+1.4)
 constexpr bool kRetreatHitFirst = true;     // melee retreat: strike an adjacent enemy before stepping away
 constexpr bool kRetreatDash = true;         // retreat: dash (+ walk) when that lands somewhere clearly safer
@@ -280,10 +291,10 @@ constexpr bool kMonoRaceHalf = false;       // monolith races (contest; ladder r
 constexpr int kMonoRaceHalfSlack = 0;       // ... by more than this
 // Squad mode (cambc-bot / top-team clustering, ported from dev bot f49): until kSquadRounds every
 // body farms the camp its squad leader claims, so the team fights together. Off when 0.
-constexpr int kSquadRounds = 0;             // squad mode lasts until this round
-constexpr int kSquadMaxWalk = 45;           // ... on maps whose spawns are at most this far apart on foot
+inline int kSquadRounds = 0;             // squad mode lasts until this round
+inline int kSquadMaxWalk = 45;           // ... on maps whose spawns are at most this far apart on foot
 constexpr bool kSquadNoLinked = true;       // the leader is the first Ren / Varg / Ryth body (not Cassi & Issac)
-constexpr bool kSquadSplit = false;         // ... and every body joins the squad's captures (the gold is split, so everyone shops)
+inline bool kSquadSplit = false;         // ... and every body joins the squad's captures (the gold is split, so everyone shops)
 
 // ---- Ideas from Gemforge 6 and its parent, the user's v3 ---------------------------------
 // Measured on Forge 2 against Gemforge 6, the user's v3 and Gemforge 4 (432 games each):
@@ -306,6 +317,7 @@ constexpr bool kFirstEmblemShop = false;    // off (neutral): flat kShopGoldBase
 constexpr bool kScoutHidden = true;         // approach an unseen camp to 1 tile, not attack range (walls / bushes hide it)
 constexpr bool kCampCastFirst = true;       // ranged body outside basic range: cast a ready spell that reaches the camp instead of stepping
 constexpr bool kChampCastFirst = true;      // ... the same against enemy champions
+constexpr int kShopMaxBag = 100000;          // carrying at least this many gems: no shopping trip (bank first)
 constexpr int kEndgameFlushScore = 800;     // once the team has banked this much, bank every bag ... (900: +1.4, 800: +1.9)
 constexpr int kEndgameFlushMinGems = 10;    // ... of at least this many gems ...
 constexpr int kEndgameFlushDist = 30;       // ... within this many tiles of an altar
@@ -331,7 +343,7 @@ constexpr bool kUrgencyPriority = false;    // off (+3.0, not significant; rows 
                                             //   finishing tribute acts first, then bodies below 45% HP, then melee
 constexpr int kPressureFlushEnemy = 0;      // off (untested here; Gemforge 10: 900): the flush also runs once the enemy
 constexpr int kPressureFlushOurs = 650;     //   has banked this much and we have banked at least this much
-constexpr bool kLethalSpellFirst = false;   // off (no winner changed in 432 games): Gemforge 11 -- first cast a targeted
+inline bool kLethalSpellFirst = false;   // off (no winner changed in 432 games): Gemforge 11 -- first cast a targeted
                                             //   spell the engine predicts will kill a visible enemy
 
 // ---- Correctness fixes (found while comparing with Gemforge 4) ------------------------
