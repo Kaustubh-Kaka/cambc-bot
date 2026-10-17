@@ -40,6 +40,8 @@ class Bot {
     bool focus_gang(const cambc::champion& target) const;
     int rl_action();                   // cfg::P.rl_fight: 0 approach, 1 hold, 2 retreat
     int rl_last = -1;
+    int rl_macro_action();             // cfg::P.rl_macro: 0 farm, 1 home, 2 bank
+    int rlm_last = -1;
     int recall_round = -10;          // last turn we started a recall, and our HP then
     float recall_hp = 0;
     float engage_hp = 0;               // our HP at engage, for sim calibration

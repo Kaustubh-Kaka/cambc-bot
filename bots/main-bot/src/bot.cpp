@@ -7,6 +7,10 @@
 #include <cstdio>
 #include "actions.hpp"
 #include "plan.hpp"
+#if __has_include("rl_macro_gen.hpp")
+#include "rl_macro_gen.hpp"
+#define HAVE_RLM 1
+#endif
 
 // ---------------------------------------------------------------- setup & memory
 
@@ -201,6 +205,67 @@ bool Bot::bank_gems(bool force) {
     return stepped;
 }
 
+#ifdef HAVE_RLM
+// Macro policy inputs, in tools/rl_macro.py FEATS order: own type one-hot, HP share, max HP, bag, gold, path distance to
+// our spawn and to tribute range of an altar, round, both scores, ours = 1, then champions within 8.
+int Bot::rl_macro_action() {
+    auto& me = cambc::self();
+    auto& map = mapcache::get();
+    const vec2 p = me.position();
+    static const cambc::champion_type kEnum[] = {cambc::champion_type::ryth, cambc::champion_type::vesper_vale,
+        cambc::champion_type::vendetta, cambc::champion_type::cassi, cambc::champion_type::issac, cambc::champion_type::stellar,
+        cambc::champion_type::prism, cambc::champion_type::marcella, cambc::champion_type::willow, cambc::champion_type::ren,
+        cambc::champion_type::varg, cambc::champion_type::tavi};
+    float x[rlm::kIn] = {};
+    const auto mine = me.champion_name();
+    for (int i = 0; i < 12; ++i) x[i] = mine == kEnum[i] ? 1.0f : 0.0f;
+    const float mhp = std::max(1.0f, float(me.max_health()));
+    x[12] = me.health() / mhp;
+    x[13] = mhp / 1000;
+    x[14] = float(me.gem_count()) / 100;
+    x[15] = float(me.gold_count()) / 100;
+    x[16] = float(std::min(60, int(map.spawn_field().get(p)))) / 30;
+    x[17] = float(std::min(60, int(map.altar_field().get(p)))) / 30;
+    x[18] = float(cambc::round_number()) / 1000;
+    x[19] = float(S().score_us) / 1000;
+    x[20] = float(S().score_them) / 1000;
+    x[21] = 1;
+    float e8 = 0, ehp8 = 0, enear = 9, ebag8 = 0, a8 = 0, dead = 0;
+    for (const auto& e : S().enemies) {
+        if (!e.is_visible() || !e.is_alive()) continue;
+        const int d = dist(p, e.position());
+        if (d > 8) continue;
+        e8 += 1; ehp8 += e.health() / 1000; enear = std::min(enear, float(d)); ebag8 += float(e.gem_count()) / 100;
+    }
+    for (const auto& a : S().allies) {
+        if (!a.is_alive()) { dead += 1; continue; }
+        if (a.is_visible() && !(a.position() == p) && dist(p, a.position()) <= 8) a8 += 1;
+    }
+    const float tail[6] = {e8, ehp8, enear / 8, ebag8, a8, dead};
+    for (int i = 0; i < 6; ++i) x[22 + i] = tail[i];
+    float h0[rlm::kHidden], h1[rlm::kHidden];
+    for (int i = 0; i < rlm::kIn; ++i) x[i] = (x[i] - rlm::kMu[i]) / rlm::kSd[i];
+    for (int j = 0; j < rlm::kHidden; ++j) {
+        float s = rlm::kB0[j];
+        for (int i = 0; i < rlm::kIn; ++i) s += rlm::kW0[j * rlm::kIn + i] * x[i];
+        h0[j] = std::max(0.0f, s);
+    }
+    for (int j = 0; j < rlm::kHidden; ++j) {
+        float s = rlm::kB1[j];
+        for (int i = 0; i < rlm::kHidden; ++i) s += rlm::kW1[j * rlm::kHidden + i] * h0[i];
+        h1[j] = std::max(0.0f, s);
+    }
+    int best = 0;
+    float best_v = -1e30f;
+    for (int j = 0; j < rlm::kOut; ++j) {
+        float s = rlm::kB2[j];
+        for (int i = 0; i < rlm::kHidden; ++i) s += rlm::kW2[j * rlm::kHidden + i] * h1[i];
+        if (s > best_v) { best_v = s; best = j; }
+    }
+    return best;
+}
+#endif
+
 // ---------------------------------------------------------------- turn
 
 void Bot::act() {
@@ -248,6 +313,17 @@ void Bot::act() {
     // Heal on spawn (turn-end healing) before heading out again.
     if (home && me.health() < me.max_health() * cfg::P.heal_frac) { claim(-1); return; }
 
+    int macro = -1;  // cfg::P.rl_macro: 0 farm, 1 home, 2 bank
+#ifdef HAVE_RLM
+    // Not mid-clear: leaving a camp half-cleared to bank or recall (as the rules never do) cost 263 -> 156 on pool v4.
+    if (cfg::P.rl_macro && !home && !(engage_round >= 0 && target >= 0)) {
+        mark("macro");
+        macro = rl_macro_action();
+        if (macro != rlm_last) { tel::emit("rlm", "a", macro, "hp", int(me.health()), "bag", me.gem_count()); rlm_last = macro; }
+        if (macro == 2 && me.gem_count() > 0) { tel::phase = "rlm_bank"; claim(-1); if (bank_gems(true)) return; }
+    }
+#endif
+
     mark("recall");
     const bool engaged = engage_round >= 0 && target >= 0;
     // Low HP and not mid-fight: go home. Recall if spawn is far; damage cancels a recall.
@@ -258,7 +334,10 @@ void Bot::act() {
     // trip also heals, or for a big purse; otherwise the gold waits for the next trip home.
     if (shop_trip && cfg::P.shop_merge && me.health() >= me.max_health() * cfg::P.shop_merge_hp
         && int(me.gold_count()) < 2 * cfg::P.shop_trip_gold) shop_trip = false;
-    if (!engaged && (me.health() < me.max_health() * cfg::P.recall_frac || shop_trip)) {
+    bool go_home = !engaged && (me.health() < me.max_health() * cfg::P.recall_frac || shop_trip);
+    if (macro == 1 && cfg::P.rl_macro <= 2) go_home = true;
+    else if (macro == 0 && cfg::P.rl_macro == 1) go_home = false;
+    if (go_home) {
         bool threatened = false;
         for (const auto& [tile, hp] : S().camp_hp) threatened |= hp > 0 && dist(me.position(), tile) <= 3;
         for (const auto& e : S().enemies) threatened |= e.is_visible() && dist(me.position(), e.position()) <= 5;
@@ -299,7 +378,7 @@ void Bot::act() {
         tel::emit("threatbank", "bag", me.gem_count(), "d", near_enemy);
         return;
     }
-    if (!engaged && int(me.gem_count()) >= cap && bank_gems(true)) return;
+    if (!engaged && int(me.gem_count()) >= cap && !(macro == 0 && cfg::P.rl_macro == 1) && bank_gems(true)) return;
     if (!engaged && bank_gems(false)) return;
 
     // Stuck detection. Walking: no new closest approach to the target in 15 turns (catches

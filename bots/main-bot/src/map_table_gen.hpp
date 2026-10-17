@@ -13,4 +13,6 @@ inline constexpr MapEntry map_table[] = {
      {cambc::champion_draft::varg, cambc::champion_draft::stellar, cambc::champion_draft::ryth, cambc::champion_draft::cassi_and_issac, cambc::champion_draft::tavi}, 5},
     {58553523u, nullptr,  // expanse: no C&I (r14 map_eval 359/378 vs 259; deaths 2.3 -> 0.2)
      {cambc::champion_draft::varg, cambc::champion_draft::stellar, cambc::champion_draft::ryth, cambc::champion_draft::cassi_and_issac, cambc::champion_draft::tavi}, 5},
+    {3587876291u, [](Params& p) { p.rl_fight = 1; }, {}, 0},  // collision: learned fight policy (r18 map_eval 178 vs 163)
+    {465933332u, [](Params& p) { p.rl_fight = 1; }, {}, 0},  // corners: learned fight policy (r18 map_eval 180 vs 155)
 };

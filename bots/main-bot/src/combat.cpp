@@ -136,7 +136,7 @@ int Bot::rl_action() {
     const float agg[11] = {a4, ahp4, float(na), e4, ehp4, ehp8, near / 8, minfrac, ci4, ebag4, ahp4 - ehp4};
     for (int i = 0; i < 11; ++i) x[18 + i] = agg[i];
     // MLP: normalise, 2 x (Linear + ReLU), Linear -> 6 logits [action][die, kill].
-    float h0[rl::kHidden], h1[rl::kHidden], o[9];
+    float h0[rl::kHidden], h1[rl::kHidden], o[rl::kOut == 3 ? 3 : 9];
     for (int i = 0; i < rl::kIn; ++i) x[i] = (x[i] - rl::kMu[i]) / rl::kSd[i];
     for (int j = 0; j < rl::kHidden; ++j) {
         float s = rl::kB0[j];
@@ -147,6 +147,16 @@ int Bot::rl_action() {
         float s = rl::kB1[j];
         for (int i = 0; i < rl::kHidden; ++i) s += rl::kW1[j * rl::kHidden + i] * h0[i];
         h1[j] = std::max(0.0f, s);
+    }
+    if constexpr (rl::kOut == 3) {  // distilled policy (rl_fight.py distill): approach / hold / retreat logits
+        int best = 0;
+        float best_v = -1e30f;
+        for (int j = 0; j < 3; ++j) {
+            float s = rl::kB2[j];
+            for (int i = 0; i < rl::kHidden; ++i) s += rl::kW2[j * rl::kHidden + i] * h1[i];
+            if (s > best_v) { best_v = s; best = j; }
+        }
+        return best;
     }
     for (int j = 0; j < 9; ++j) {
         float s = rl::kB2[j];

@@ -113,4 +113,5 @@ function main() {
   if (made < n) console.error(`only ${made}/${n} variants for ${base}`);
 }
 
-main();
+if (require.main === module) main();
+module.exports = { loadEngine };

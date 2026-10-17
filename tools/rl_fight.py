@@ -4,7 +4,9 @@ replays of BOTH teams (the opponents' play is training data too). Compares archi
 
   ~/miniconda3/envs/battlecode/bin/python tools/rl_fight.py build            # dataset -> .cache/rl_fight.npz
   ~/miniconda3/envs/battlecode/bin/python tools/rl_fight.py train [--models gbm mlp attn] [--epochs 30]
-  ~/miniconda3/envs/battlecode/bin/python tools/rl_fight.py export --model mlp   # -> bots/main-bot/src/rl_gen.hpp
+  ~/miniconda3/envs/battlecode/bin/python tools/rl_fight.py export --kind mlp   # -> bots/main-bot/src/rl_gen.hpp
+  ~/miniconda3/envs/battlecode/bin/python tools/rl_fight.py distill --q gbm --support 0.1   # batch-constrained policy -> classifier
+  ~/miniconda3/envs/battlecode/bin/python tools/rl_fight.py export --kind pi --bot dev-x      # (torch and sklearn: separate processes)
 
 Sample: every 2nd round, every living champion with an enemy within 4. Inputs: own state (type, HP, bag, distance
 home, round) and up to K_ALLY allies / K_ENEMY enemies within 8 as entity tokens (relative position, HP, max HP, bag,
@@ -261,17 +263,42 @@ def train_gbm(data: dict, agg: np.ndarray, tr):
     return None, probs, None
 
 
-def report(name: str, data: dict, agg: np.ndarray, probs: np.ndarray, te) -> None:
+def qvalues(data: dict, agg: np.ndarray, probs: np.ndarray) -> np.ndarray:
+    """Expected swing per action: kill * (KILL_GEMS + enemy bags within 4) - die * (KILL_GEMS + own bag) + farm."""
+    ebag = agg[:, N_SELF + 9] * 100
+    obag = data["S"][:, len(TYPES) + 2] * 100
+    return probs[:, :, 1] * (KILL_GEMS + ebag[:, None]) - probs[:, :, 0] * (KILL_GEMS + obag[:, None]) + probs[:, :, 2]
+
+
+def behaviour(agg: np.ndarray, A: np.ndarray, tr) -> np.ndarray:
+    """P(action | state) of all teams (the support of the data), for batch-constrained policies and DR estimates."""
+    from sklearn.ensemble import HistGradientBoostingClassifier
+    clf = HistGradientBoostingClassifier(max_iter=200, learning_rate=0.1)
+    clf.fit(agg[tr], A[tr])
+    return clf.predict_proba(agg).astype(np.float32)
+
+
+def dr_gain(data: dict, q: np.ndarray, pol: np.ndarray, prop: np.ndarray, m) -> tuple[float, float]:
+    """Doubly robust estimate of policy minus data, gems per decision (weights clipped at 20)."""
+    a = data["A"]
+    idx = np.arange(len(a))
+    G = data["V"] + data["F"]
+    w = np.minimum(np.where(pol == a, 1 / np.clip(prop[idx, a], 0.05, 1), 0.0), 20)
+    d = q[idx, pol] + w * (G - q[idx, a]) - G
+    return float(d[m].mean()), float(d[m].std() / np.sqrt(m.sum()))
+
+
+def report(name: str, data: dict, agg: np.ndarray, probs: np.ndarray, te, prop: np.ndarray | None = None,
+           support: float = 0.0, pol: np.ndarray | None = None) -> None:
     a = data["A"]
     idx = np.arange(len(a))
     pd_, pk = probs[idx, a, 0], probs[idx, a, 1]
     ll = (bce(pd_[te], data["D"][te]) + bce(pk[te], data["K"][te])) / 2
     ll0 = (bce(np.full(te.sum(), data["D"][~te].mean()), data["D"][te]) + bce(np.full(te.sum(), data["K"][~te].mean()), data["K"][te])) / 2
-    # Expected swing per action: kill * (KILL_GEMS + enemy bags within 4) - die * (KILL_GEMS + own bag).
-    ebag = agg[:, N_SELF + 9] * 100
-    obag = data["S"][:, len(TYPES) + 2] * 100
-    q = probs[:, :, 1] * (KILL_GEMS + ebag[:, None]) - probs[:, :, 0] * (KILL_GEMS + obag[:, None]) + probs[:, :, 2]
-    pol = q.argmax(1)
+    q = qvalues(data, agg, probs)
+    if pol is None:
+        qc = np.where((prop >= support) | (np.arange(3)[None, :] == a[:, None]), q, -1e9) if support > 0 else q
+        pol = qc.argmax(1)
     ours = data["S"][:, N_SELF - 1] == 1
     m = te & ours
     gain = (q[idx, pol] - q[idx, a])[m].mean()
@@ -282,8 +309,9 @@ def report(name: str, data: dict, agg: np.ndarray, probs: np.ndarray, te) -> Non
     real_diff = realised[m & (pol != a)].mean()
     farm_err = np.abs(probs[idx, a, 2] - data["F"])[te].mean()
     share = np.bincount(pol[m], minlength=3) / m.sum()
-    print(f"{name:<5} held-out log-loss {ll:.4f} (constant {ll0:.4f})  ours: policy agrees {agree:.2f}, model gain "
-          f"{gain:+.2f} gems/decision, realised swing+farm same {real_same:+.2f} vs different {real_diff:+.2f} (farm MAE {farm_err:.1f}); policy "
+    dr = " DR {:+.2f} +- {:.2f},".format(*dr_gain(data, q, pol, prop, m)) if prop is not None else ""
+    print(f"{name:<8} held-out log-loss {ll:.4f} (constant {ll0:.4f})  ours: policy agrees {agree:.2f}, model gain "
+          f"{gain:+.2f}{dr} realised swing+farm same {real_same:+.2f} vs different {real_diff:+.2f} (farm MAE {farm_err:.1f}); policy "
           f"approach/hold/retreat {share[0]:.2f}/{share[1]:.2f}/{share[2]:.2f}")
 
 
@@ -292,13 +320,20 @@ def train(args) -> None:
     agg = aggregate(data["S"], data["E"], data["M"])
     tr, te = split(data["G"])
     print(f"{len(agg)} samples, train {tr.sum()} / test {te.sum()} (held-out games)")
+    pf = ROOT / ".cache" / "rl_fight_prop.npy"
+    if "gbm" in args.models or not pf.exists():
+        np.save(pf, behaviour(agg, data["A"], tr))
+    prop = np.load(pf)
     out = {}
     for kind in args.models:
         if kind == "gbm":
             model, probs, norm = train_gbm(data, agg, tr)
         else:
             model, probs, norm = train_torch(kind, data, agg, tr, te, args.epochs, hidden=args.hidden)
-        report(kind, data, agg, probs, te)
+        np.save(ROOT / ".cache" / f"rl_fight_P{kind}.npy", probs)
+        report(kind, data, agg, probs, te, prop)
+        for sp in args.support:
+            report(f"  s{sp:g}", data, agg, probs, te, prop, sp)
         out[kind] = (model, probs, norm)
     if args.save:
         import torch
@@ -308,21 +343,60 @@ def train(args) -> None:
                            ROOT / ".cache" / f"rl_fight_{kind}{args.hidden if kind == 'mlp' else ''}.pt")
 
 
-def export(args) -> None:
-    """MLP weights -> a C++ header (cfg::P.rl_fight): input normalisation, 2 ReLU layers, 6 logits = [action][die, kill]."""
+def distill(args) -> None:
+    """The batch-constrained greedy policy of a trained model (train saves rl_fight_P<kind>.npy) -> a small MLP classifier
+    over the aggregate inputs (approach / hold / retreat logits): one model in the bot, no behaviour model needed there."""
     import torch
-    ck = torch.load(ROOT / ".cache" / f"rl_fight_mlp{args.hidden}.pt", weights_only=False)
-    st = {k: v.numpy() for k, v in ck["state"].items()}
+    import torch.nn as nn
+    data = load()
+    agg = aggregate(data["S"], data["E"], data["M"])
+    tr, te = split(data["G"])
+    a = data["A"]
+    probs = np.load(ROOT / ".cache" / f"rl_fight_P{args.q}.npy")
+    prop = np.load(ROOT / ".cache" / "rl_fight_prop.npy")
+    q = qvalues(data, agg, probs)
+    target = np.where((prop >= args.support) | (np.arange(3)[None, :] == a[:, None]), q, -1e9).argmax(1)
+    X = agg.copy()
+    X[:, N_SELF - 1] = 1.0  # the bot asks for its own decision
+    torch.manual_seed(0)
+    mu, sd = X[tr].mean(0), X[tr].std(0) + 1e-6
+    sd[N_SELF - 1] = 1.0
+    Xt, Yt = torch.tensor((X - mu) / sd), torch.tensor(target)
+    h = args.hidden
+    net = nn.Sequential(nn.Linear(X.shape[1], h), nn.ReLU(), nn.Linear(h, h), nn.ReLU(), nn.Linear(h, 3))
+    opt = torch.optim.AdamW(net.parameters(), lr=2e-3, weight_decay=1e-4)
+    tri = np.flatnonzero(tr)
+    for ep in range(args.epochs):
+        np.random.default_rng(ep).shuffle(tri)
+        for b in range(0, len(tri), 512):
+            i = torch.tensor(tri[b:b + 512])
+            loss = nn.functional.cross_entropy(net(Xt[i]), Yt[i])
+            opt.zero_grad(); loss.backward(); opt.step()
+    with torch.no_grad():
+        pi = net(Xt).argmax(1).numpy()
+    print(f"distilled {args.q} (support {args.support}): held-out agreement with the teacher {np.mean(pi[te] == target[te]):.3f}")
+    report("student", data, agg, probs, te, prop, pol=pi)
+    report("teacher", data, agg, probs, te, prop, pol=target)
+    torch.save({"state": net.state_dict(), "mu": mu, "sd": sd, "n_in": X.shape[1], "hidden": h},
+               ROOT / ".cache" / f"rl_fight_pi{h}.pt")
+
+
+def export(args) -> None:
+    """MLP weights -> a C++ header (cfg::P.rl_fight): input normalisation, 2 ReLU layers, then 9 outputs [action][die,
+    kill, farm] (mlp) or 3 policy logits (pi, from distill)."""
+    import torch
+    ck = torch.load(ROOT / ".cache" / f"rl_fight_{args.kind}{args.hidden}.pt", weights_only=False)
+    st = {"net." + k.removeprefix("net."): v.numpy() for k, v in ck["state"].items()}
     w = [st["net.0.weight"], st["net.2.weight"], st["net.4.weight"]]
     b = [st["net.0.bias"], st["net.2.bias"], st["net.4.bias"]]
 
     def arr(name, a):
-        flat = ", ".join(f"{x:.6g}f" for x in np.asarray(a, np.float32).ravel())
+        flat = ", ".join(f"{x:.7e}f" for x in np.asarray(a, np.float32).ravel())
         return f"inline constexpr float {name}[{a.size}] = {{{flat}}};\n"
     n_in, h = w[0].shape[1], w[0].shape[0]
     out = ["#pragma once\n", "// Generated by tools/rl_fight.py export: fight-decision MLP (approach / hold / retreat -> P(die), P(kill), farm/100).\n",
            f"// Inputs ({n_in}): tools/rl_fight.py aggregate() order. Hidden {h}. Do not edit.\n", "namespace rl {\n",
-           f"inline constexpr int kIn = {n_in}, kHidden = {h};\n", arr("kMu", ck["mu"]), arr("kSd", ck["sd"])]
+           f"inline constexpr int kIn = {n_in}, kHidden = {h}, kOut = {w[2].shape[0]};\n", arr("kMu", ck["mu"]), arr("kSd", ck["sd"])]
     for i in range(3):
         out += [arr(f"kW{i}", w[i]), arr(f"kB{i}", b[i])]
     out.append("}  // namespace rl\n")
@@ -340,11 +414,18 @@ def main() -> None:
     t.add_argument("--epochs", type=int, default=25)
     t.add_argument("--save", action="store_true")
     t.add_argument("--hidden", type=int, default=64)
+    t.add_argument("--support", type=float, nargs="*", default=[0.1, 0.25], help="also report batch-constrained policies")
+    d = sub.add_parser("distill")
+    d.add_argument("--q", default="gbm", help="which saved model outputs (train writes rl_fight_P<kind>.npy)")
+    d.add_argument("--support", type=float, default=0.1)
+    d.add_argument("--hidden", type=int, default=32)
+    d.add_argument("--epochs", type=int, default=10)
     e = sub.add_parser("export")
+    e.add_argument("--kind", default="mlp", choices=["mlp", "pi"])
     e.add_argument("--hidden", type=int, default=32)
     e.add_argument("--bot", default="main-bot")
     args = ap.parse_args()
-    {"build": build, "train": train, "export": export}[args.cmd](args)
+    {"build": build, "train": train, "distill": distill, "export": export}[args.cmd](args)
 
 
 if __name__ == "__main__":

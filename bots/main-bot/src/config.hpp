@@ -136,6 +136,11 @@ struct Params {
     // an MLP trained offline on both teams' platform replays predicts P(die), P(kill) over 12 rounds for approach / hold /
     // retreat; we take the action with the best expected gem swing. Replaces stand/disengage/flee/engage rules there.
     int rl_fight = 0;                // 1: the policy picks all 3 actions; 2: only approach / retreat (hold = the rules below)
+    // Learned macro policy (rl_macro, needs rl_macro_gen.hpp from tools/rl_macro.py distill + export): outside fights and
+    // off spawn, a classifier distilled from a batch-constrained Q model (both teams' replays, return = gems tributed +
+    // 0.9 x bag kept over 80 rounds) picks farm / go home / bank now.
+    int rl_macro = 0;                // 1: the policy replaces the recall and bag-cap rules; 2: it can only add recalls and banks;
+                                     // 3: it can only add banks
     int focus_fire = 0;
     // Kiting (kite = 1, ranged champions): camps hit the nearest champion within 3 and never chase, so from a tile 3 from
     // the end of a wolf line the other wolves (4+ away) cannot hit. On groups where every damaging monster has such a
