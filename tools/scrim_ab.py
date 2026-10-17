@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def next_record() -> Path:
     day = time.strftime("%Y-%m-%d")
-    for suffix in [""] + list(string.ascii_lowercase[1:]):
+    for suffix in [""] + list(string.ascii_lowercase[1:]) + list(string.ascii_uppercase) + [a + b for a in string.ascii_lowercase for b in string.ascii_lowercase]:
         p = ROOT / "replays" / f"scrims-{day}{suffix}.json"
         if not p.exists():
             return p
@@ -132,6 +132,20 @@ def show(args) -> None:
     print("by map: " + ", ".join(f"{m} {v[0]}/{v[1]}" for m, v in sorted(bymap.items())))
 
 
+def first_divergence(ua: dict, ub: dict, us: int) -> tuple[int, int]:
+    """First round any of our / their units differ between two replays of the same pairing (9999: never). Their side
+    diverging first means the opponent's bot changed (it cannot react to our change before seeing us)."""
+    first = [9999, 9999]
+    n = min(len(ua["rounds"]), len(ub["rounds"]))
+    for i, c in enumerate(ua["champs"]):
+        t = 0 if c["team"] == us else 1
+        for r in range(min(n, first[t])):
+            if ua["state"][i][r] != ub["state"][i][r]:
+                first[t] = r
+                break
+    return first[0], first[1]
+
+
 def compare(args) -> None:
     import death_study as ds
     import econ
@@ -152,12 +166,24 @@ def compare(args) -> None:
     wins = collections.Counter()
     bymap = collections.defaultdict(lambda: [0, 0])
     gained = lost = same = 0
+    opp_changed = []
+    import scrim_bandit as sb
+    st = sb.load_state()
+    arms = {v: {mp: sb.arm_of(st, v, mp) for mp in sb.maps()} for v in st["versions"]}
     for k in keys:
         ra, rb = row(a[k]), row(b[k])
         identical = ra[2:4] == rb[2:4] and ra[6] == rb[6]
         same += identical
+        ours, theirs = first_divergence(units[a[k][1] / "replay.repl26a"], units[b[k][1] / "replay.repl26a"], "ab".index(a[k][0]["side"]))
+        # a map whose arm did not change between the versions (scrim_bandit's version map) replays identically unless
+        # the opponent changed, whoever diverges first (contact maps tie: contest r22 = r22)
+        same_arm = arms.get(ra[1], {}).get(k[1].replace("_", "-"), 1) == arms.get(rb[1], {}).get(k[1].replace("_", "-"), 2)
+        opp = theirs < ours or (same_arm and min(ours, theirs) < 9999)
         flag = "" if ra[0] == rb[0] else ("  <-- GAINED" if rb[0] == "win" else "  <-- LOST")
-        if ra[0] != rb[0]:
+        if opp:
+            flag += f"  (opponent changed: theirs diverge r{theirs}, ours r{ours})"
+            opp_changed.append((k, ra[0], rb[0]))
+        elif ra[0] != rb[0]:
             gained += rb[0] == "win"
             lost += ra[0] == "win"
         print(f"{k[0]:<19} {k[1]:<11} v{ra[1]} {ra[0]:<4} {ra[2]:>4}-{ra[3]:<4} farm {ra[4]:3.0f} dead {ra[5]:.2f} d{ra[6]:<3}"
@@ -166,7 +192,8 @@ def compare(args) -> None:
         wins["b"] += rb[0] == "win"
         bymap[k[1]][0] += ra[0] == "win"
         bymap[k[1]][1] += rb[0] == "win"
-    print(f"\n{len(keys)} paired games: before {wins['a']}, after {wins['b']} (gained {gained}, lost {lost}; {same} identical)")
+    print(f"\n{len(keys)} paired games: before {wins['a']}, after {wins['b']} (ours: gained {gained}, lost {lost}; {same} identical;"
+          f" {len(opp_changed)} with a changed opponent, {sum(x[1] != x[2] for x in opp_changed)} of them flipped)")
     print("by map: " + ", ".join(f"{m} {v[0]}->{v[1]}" for m, v in sorted(bymap.items())))
 
 

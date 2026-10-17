@@ -1,0 +1,70 @@
+{
+ "arms": {
+  "corners": {
+   "v27": {
+    "parent": null
+   },
+   "cc2": {
+    "parent": "v27",
+    "ovr": [
+     "corners:kCarryCapture=2"
+    ],
+    "seeds": [
+     "e00847c8:0:3009"
+    ],
+    "prior": 0.0,
+    "note": "v21/v26 carry capture (Cassi) + corners A seed 3009, no B entry: solo 366 -> 343; local 40 vs 38/66"
+   }
+  },
+  "lanes": {
+   "v27": {
+    "parent": null
+   },
+   "seedA": {
+    "parent": "v27",
+    "ovr": [],
+    "seeds": [
+     "1bf91842:0:9000",
+     "1bf91842:1:7012"
+    ],
+    "prior": 0.0,
+    "note": "lanes seeds A 9000 / B 7012 (replace B 3009): solo A 403 -> 379, B 386 -> 384; local 60 vs 45/66"
+   }
+  }
+ },
+ "versions": {
+  "23": {
+   "root": "v23",
+   "maps": {}
+  },
+  "24": {
+   "root": "v24",
+   "maps": {}
+  },
+  "25": {
+   "root": "v25",
+   "maps": {}
+  },
+  "26": {
+   "root": "v26",
+   "maps": {}
+  },
+  "27": {
+   "root": "v27",
+   "maps": {}
+  },
+  "28": {
+   "root": "v27",
+   "maps": {
+    "corners": "cc2"
+   }
+  },
+  "29": {
+   "root": "v27",
+   "maps": {
+    "corners": "cc2",
+    "lanes": "seedA"
+   }
+  }
+ }
+}

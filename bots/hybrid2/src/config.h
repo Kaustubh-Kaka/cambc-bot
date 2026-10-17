@@ -9,7 +9,7 @@
 namespace cfg {
 
 // Hybrid identity: platform tools read `T|round|champion|mapid|id=<map hash> ver=<n>`.
-constexpr int kBotVersion = 27;
+constexpr int kBotVersion = 29;
 
 // ---- Hybrid: per-map rules (tools/port_hybrid.py RULES) -----------------------------------
 // Keyed by World::map_id (tools/harness.py MAP_IDS); maps_var/ variants only move walls and keep their map's id.
@@ -38,7 +38,7 @@ constexpr unsigned kSeed = 0;               // nonzero: jitter target scores (+-
 // (tools/seedtable.py). Used only when kSeed is 0.
 struct SeedEntry { unsigned key; int side; unsigned seed; };
 constexpr bool kSeedTable = true;
-constexpr SeedEntry kSeeds[] = { { 0xa1ee89ebu, 1, 5u }, { 0xd8e0183au, 0, 1003u }, { 0xd8e0183au, 1, 24u }, { 0x0211ba23u, 0, 3004u }, { 0x0211ba23u, 1, 7u }, { 0xdfd81fa1u, 0, 17u }, { 0xdfd81fa1u, 1, 15u }, { 0xe00847c8u, 0, 2008u }, { 0xe00847c8u, 1, 5000u }, { 0x32ea8db5u, 0, 1000u }, { 0x32ea8db5u, 1, 2006u }, { 0x857145aeu, 0, 2006u }, { 0x857145aeu, 1, 14u }, { 0x06fde0a1u, 0, 3u }, { 0x06fde0a1u, 1, 26u }, { 0x0ecfec72u, 0, 1u }, { 0x0ecfec72u, 1, 1006u }, { 0x2fcb4061u, 0, 1000u }, { 0x2fcb4061u, 1, 19u }, { 0x1bf91842u, 1, 3009u }, { 0x988ee882u, 0, 3007u }, { 0x988ee882u, 1, 3001u }, { 0x4735a6c6u, 0, 4009u }, { 0x4735a6c6u, 1, 2004u }, { 0x308b755fu, 0, 1002u }, { 0x308b755fu, 1, 12u }, { 0x76970a3fu, 1, 25u }, { 0xa1ee89ebu, 0, 22u }, { 0xc0e4b8a4u, 1, 2001u }, { 0x539f961fu, 0, 20u } };
+constexpr SeedEntry kSeeds[] = { { 0xa1ee89ebu, 1, 5u }, { 0xd8e0183au, 0, 1003u }, { 0xd8e0183au, 1, 24u }, { 0x0211ba23u, 0, 3004u }, { 0x0211ba23u, 1, 7u }, { 0xdfd81fa1u, 0, 17u }, { 0xdfd81fa1u, 1, 15u }, { 0xe00847c8u, 0, 3009u }, { 0x32ea8db5u, 0, 1000u }, { 0x32ea8db5u, 1, 2006u }, { 0x857145aeu, 0, 2006u }, { 0x857145aeu, 1, 14u }, { 0x06fde0a1u, 0, 3u }, { 0x06fde0a1u, 1, 26u }, { 0x0ecfec72u, 0, 1u }, { 0x0ecfec72u, 1, 1006u }, { 0x2fcb4061u, 0, 1000u }, { 0x2fcb4061u, 1, 19u }, { 0x1bf91842u, 0, 9000u }, { 0x1bf91842u, 1, 7012u }, { 0x988ee882u, 0, 3007u }, { 0x988ee882u, 1, 3001u }, { 0x4735a6c6u, 0, 4009u }, { 0x4735a6c6u, 1, 2004u }, { 0x308b755fu, 0, 1002u }, { 0x308b755fu, 1, 12u }, { 0x76970a3fu, 1, 25u }, { 0xa1ee89ebu, 0, 22u }, { 0xc0e4b8a4u, 1, 2001u }, { 0x539f961fu, 0, 20u } };
 
 // ---- Team / memory layout -------------------------------------------------------
 // Shared memory (8 bytes): bytes [0, kMaxBodies) hold each body's claimed camp group

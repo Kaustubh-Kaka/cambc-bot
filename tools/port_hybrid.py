@@ -52,6 +52,9 @@ OVERRIDES: list[tuple[str, str, str, str]] = [
     # swirl 22 -> 25, fragment 32 -> 36 of 66 (eight 40 -> 39 and worse as team A: left out)
     ("swirl", "kDmg5CdWindow", "4", ""),
     ("fragment", "kDmg5CdWindow", "4", ""),
+    # corners (v28): v21's carry capture (Cassi) instead of v22's 3 (Cassi and Stellar): v27 lost corners 4 -> 1 in scrims;
+    # with corners seed 3009 (side A) solo 366 -> 343 rounds (v26 348); local 40 vs 38/66 (STRATEGY 8k)
+    ("corners", "kCarryCapture", "2", "Cassi takes the captures"),
 ]
 
 # Global config changes on top of the snapshot: (switch, C++ value, comment).

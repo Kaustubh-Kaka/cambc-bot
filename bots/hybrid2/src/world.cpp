@@ -200,6 +200,9 @@ void apply_map_overrides() {
     case 1742898123u:  // fragment
         cfg::kDmg5CdWindow = 4;
         break;
+    case 465933332u:  // corners
+        cfg::kCarryCapture = 2;  // Cassi takes the captures
+        break;
     default: break;
     }
 }
