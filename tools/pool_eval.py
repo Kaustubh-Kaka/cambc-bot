@@ -51,6 +51,13 @@ POOLS = {
     "v4": ["main-v11", "main-v12", "opp-rep2-tank", "opp-rep2-ward", "opp-rep-tank", "opp-rep-ward", "opp-locker",
            "opp-meta4", "main-v8"],
 }
+# Sets written by tools/make_pool.py (auto1, auto2, ...; "latest" names the newest): hardest opponents for the live bot.
+_POOLS_FILE = ROOT / "tools" / "pools.json"
+if _POOLS_FILE.exists():
+    _auto = json.loads(_POOLS_FILE.read_text())
+    POOLS.update({k: v["opponents"] for k, v in _auto.items() if isinstance(v, dict)})
+    if _auto.get("latest") in POOLS:
+        POOLS["latest"] = POOLS[_auto["latest"]]
 LADDER_CORE = ["opp-locker", "opp-hunter", "opp-meta3", "opp-meta4", "opp-k2",
                "opp-rep-tank", "opp-rep-ward", "opp-rep-gank"]
 LADDER_LATEST = 3

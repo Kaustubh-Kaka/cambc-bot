@@ -8,6 +8,9 @@ did not touch).
   python3 tools/scrim_ab.py rerun replays/scrims-<base>.json --ver 17 [--out replays/scrims-<new>.json]   # 1 request/team
   python3 tools/platform_pull.py fetch --scrims-only --scrims replays/scrims-<new>.json                     # when finished
   python3 tools/scrim_ab.py compare replays/scrims-<base>.json replays/scrims-<new>.json
+  python3 tools/scrim_ab.py show replays/scrims-<batch>.json        # one batch alone: results, scores, deaths, drafts
+
+A new batch: write a seed record {teamName: {teamId, rank, maps}} and `rerun` it (teams from `cambc ladder --json`).
 """
 from __future__ import annotations
 
@@ -34,6 +37,19 @@ def next_record() -> Path:
     raise SystemExit("no free record name")
 
 
+def wait_quota() -> None:
+    """The scrim quota is 30 groups per rolling hour: wait until one is free (1 request per check)."""
+    import datetime
+    while True:
+        q = json.loads(pp.cli("match-groups", "quota", "--json"))["quota"]
+        if q["used"] < q["limit"]:
+            return
+        until = datetime.datetime.fromisoformat(q["resetsAt"].replace("Z", "+00:00"))
+        wait = (until - datetime.datetime.now(datetime.timezone.utc)).total_seconds() + 5
+        print(f"  quota {q['used']}/{q['limit']}: waiting {max(wait, 30):.0f} s", flush=True)
+        time.sleep(max(wait, 30))
+
+
 def rerun(args) -> None:
     base = json.loads(Path(args.base).read_text())
     out = Path(args.out) if args.out else next_record()
@@ -42,10 +58,12 @@ def rerun(args) -> None:
         if "teamId" not in v:
             print(f"  {name}: no teamId in the record, skipped")
             continue
+        wait_quota()
         d = json.loads(pp.cli("match-groups", "create", v["teamId"], "--maps", v["maps"], "--json"))
         rec[name] = {"groupId": d["groupId"], "matchId": d["matchId"], "teamName": name, "teamId": v["teamId"],
                      "ver": args.ver, "rank": v.get("rank"), "maps": v["maps"], "pairs_with": Path(args.base).name}
-        print(f"  {name}: {d['groupId']}")
+        print(f"  {name}: {d['groupId']}", flush=True)
+        out.write_text(json.dumps(rec, indent=1))  # after every group: a quota stop must not lose the ids
     out.write_text(json.dumps(rec, indent=1))
     print(f"{len(rec)} groups -> {out}")
 
@@ -73,20 +91,48 @@ def run(args) -> None:
     compare(argparse.Namespace(base=args.base, new=args.out))
 
 
+def load(f) -> dict:
+    """(teamName, map) -> (meta, game dir) for the fetched games of a scrim record."""
+    sc = json.loads(Path(f).read_text())
+    gid = {v["groupId"]: k for k, v in sc.items()}
+    out = {}
+    for p in pp.DIR.glob("*/meta.json"):
+        m = json.loads(p.read_text())
+        if m.get("groupId") in gid:
+            out[(gid[m["groupId"]], m["map"])] = (m, p.parent)
+    return out
+
+
+def show(args) -> None:
+    import econ
+    import replay_units as ru
+
+    games = load(args.record)
+    rank = {k: v.get("rank") for k, v in json.loads(Path(args.record).read_text()).items()}
+    keys = sorted(games, key=lambda k: (rank.get(k[0]) or 999, k[1]))
+    units = ru.decode_units([games[k][1] / "replay.repl26a" for k in keys], jobs=8)
+    wins = collections.Counter()
+    bymap = collections.defaultdict(lambda: [0, 0])
+    for k in keys:
+        m, d = games[k]
+        u = units[d / "replay.repl26a"]
+        us = "ab".index(m["side"])
+        e, o = econ.team_econ(u, us), econ.team_econ(u, 1 - us)
+        res = next(t["result"] for t in m["teams"] if t["side"] == m["side"])
+        them = sorted({c["type"] for c in u["champs"] if c["team"] != us})
+        wins[k[0]] += res == "win"
+        bymap[k[1]][0] += res == "win"
+        bymap[k[1]][1] += 1
+        print(f"#{rank.get(k[0]) or '?':<4}{k[0][:20]:<21}{k[1]:<11} v{m.get('ver')} {res:<5}{u['final']['sub'][us]:>5}-{u['final']['sub'][1 - us]:<5}"
+              f" farm {e['rate']:3.0f}/{o['rate']:<3.0f} dead {e['dead']:.2f}/{o['dead']:.2f}  them: {','.join(map(str, them))}")
+    print(f"\n{sum(wins.values())}/{len(keys)} won; by team: " + ", ".join(f"{t} {w}" for t, w in sorted(wins.items(), key=lambda x: rank.get(x[0]) or 999)))
+    print("by map: " + ", ".join(f"{m} {v[0]}/{v[1]}" for m, v in sorted(bymap.items())))
+
+
 def compare(args) -> None:
     import death_study as ds
     import econ
     import replay_units as ru
-
-    def load(f):
-        sc = json.loads(Path(f).read_text())
-        gid = {v["groupId"]: k for k, v in sc.items()}
-        out = {}
-        for p in pp.DIR.glob("*/meta.json"):
-            m = json.loads(p.read_text())
-            if m.get("groupId") in gid:
-                out[(gid[m["groupId"]], m["map"])] = (m, p.parent)
-        return out
 
     a, b = load(args.base), load(args.new)
     keys = sorted(set(a) & set(b))
@@ -135,8 +181,10 @@ def main() -> None:
     c = sub.add_parser("compare")
     c.add_argument("base")
     c.add_argument("new")
+    s = sub.add_parser("show")
+    s.add_argument("record")
     args = ap.parse_args()
-    {"rerun": rerun, "run": run, "compare": compare}[args.cmd](args)
+    {"rerun": rerun, "run": run, "compare": compare, "show": show}[args.cmd](args)
 
 
 if __name__ == "__main__":

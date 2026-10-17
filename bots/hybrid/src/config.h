@@ -73,7 +73,7 @@ constexpr float kClusterBrawl = 1.0f;       // on monolith gold races (contest),
                                             //   4-5) is multiplied by this: grouping won contest 10/12 from 1/12 on tuning seeds
 
 // ---- Hybrid identity: platform tools read `T|round|champion|mapid|id=<map hash> ver=<n>` (tools/platform_pull.py).
-constexpr int kBotVersion = 23;
+constexpr int kBotVersion = 24;
 
 // ---- Hybrid additions (bots/hybrid = Forge 4.6 + invisibleAgain ideas) ------------------
 // Spell kiting (top platform teams on stampede, larp/cambc ladder notes): camps strike only within 3 and never chase,
@@ -132,8 +132,8 @@ constexpr int kCasterRepeat = 10;
 // Keyed by World::map_id (tools/harness.py MAP_IDS). maps_var/ variants only move walls, so they keep their map's id
 // and the rules apply to them too.
 // plan: build order for both roles (as above; plan[0] == kKeepPlan keeps kMeleePlan/kCasterPlan); kite: -1 keeps
-// kSpellKite, 0 off, 1 on.
-struct MapRule { std::uint32_t id; int plan[6]; int kite; };
+// kSpellKite, 0 off, 1 on; casters: 1 drafts the five-caster lineup (as on stampede), 0 keeps the draft logic.
+struct MapRule { std::uint32_t id; int plan[6]; int kite; int casters = 0; };
 constexpr int kKeepPlan = -2;
 // Chosen per map from whole-bot variants vs Forge over map variants 0-4 and 5-9 (12 + 12 games), kept only where both
 // samples agree; with the table, vs Forge on variants 0-9: 246/374 (Health first everywhere 216; corners 20/22 vs 9,
@@ -143,6 +143,8 @@ inline constexpr MapRule kMapRules[] = {
     { 1041958751u, { 40, 0, 30, 20, -1, -1 }, -1 },  // rows: Forge plan (Health first 5 + 5 vs 6 + 6)
     { 4224382511u, { 40, 0, 30, 20, -1, -1 }, -1 },  // rushbait-v2: Forge plan (Health first 0/2 twice; no variants)
     { 465933332u, { 22, 40, -1, -1, -1, -1 }, -1 },  // corners: durability health, jungle (11/12 and 11/12; h4 5 + 6)
+    { 3310487349u, { kKeepPlan }, 0, 1 },          // contest: five casters, no kiting (vs fx-caster/forge46/fx-meta/forge45
+                                                   //   68/88 vs 44; deaths -40%; caster draft + kiting 68 with more deaths)
 };
 constexpr bool kShopPlanGF = false;         // off (-1.6 points): Gemforge 3/4 order (Power early, Bruiser Health)
 

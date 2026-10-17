@@ -39,7 +39,8 @@ void play_draft() {
         std::find(plan.begin(), plan.end(), D::vesper_vale) == plan.end())
         plan[static_cast<std::size_t>(cfg::kGoldRaceVesper)] = D::vesper_vale;
     // Hybrid: a gold race without monoliths (stampede) has one big block the casters can kite from spell range.
-    if (kite_on() && cfg::kKiteDraft && dp.gold_race && !dp.monolith_race)
+    const cfg::MapRule* rule = map_rule();
+    if ((kite_on() && cfg::kKiteDraft && dp.gold_race && !dp.monolith_race) || (rule && rule->casters == 1))
         plan = { D::stellar, D::prism, D::cassi_and_issac, D::tavi, D::ryth };
     plan.resize(std::min<std::size_t>(plan.size(), std::max<std::uint32_t>(n, 1)));
     // Fallbacks in case the roster or size is unusual.

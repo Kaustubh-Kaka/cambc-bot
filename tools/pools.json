@@ -1,0 +1,78 @@
+{
+ "auto1": {
+  "opponents": [
+   "hybrid-v23",
+   "opp-fx-caster",
+   "opp-fx-meta",
+   "opp-forge46",
+   "opp-forge4",
+   "opp-forge45",
+   "opp-forge41",
+   "opp-forge42",
+   "opp-forge3"
+  ],
+  "ranked_by": "hybrid-v23",
+  "date": "2026-10-17",
+  "scores": {
+   "opp-fx-caster": "20/34",
+   "opp-fx-meta": "20/34",
+   "opp-forge46": "23/34",
+   "opp-forge4": "25/34",
+   "opp-forge45": "25/34",
+   "opp-forge41": "27/34",
+   "opp-forge42": "27/34",
+   "opp-forge3": "28/34"
+  }
+ },
+ "latest": "auto3",
+ "auto2": {
+  "opponents": [
+   "hybrid-v25",
+   "opp-larp21",
+   "opp-fx-caster",
+   "hybrid-v23",
+   "hybrid-v24",
+   "opp-fx-meta",
+   "opp-forge43",
+   "opp-fx-tank",
+   "opp-fx-gank"
+  ],
+  "ranked_by": "hybrid-v25",
+  "date": "2026-10-17",
+  "scores": {
+   "opp-larp21": "16/34",
+   "opp-fx-caster": "20/34",
+   "hybrid-v23": "22/34",
+   "hybrid-v24": "22/34",
+   "opp-fx-meta": "23/34",
+   "opp-forge43": "26/34",
+   "opp-fx-tank": "26/34",
+   "opp-fx-gank": "27/34"
+  }
+ },
+ "auto3": {
+  "opponents": [
+   "hybrid-v25",
+   "opp-fx2-meta",
+   "opp-larp21",
+   "opp-fx2-caster",
+   "opp-fx-caster",
+   "hybrid-v23",
+   "hybrid-v24",
+   "opp-fx-meta",
+   "opp-fx2-tank"
+  ],
+  "ranked_by": "hybrid-v25",
+  "date": "2026-10-17",
+  "scores": {
+   "opp-fx2-meta": "14/34",
+   "opp-larp21": "16/34",
+   "opp-fx2-caster": "17/34",
+   "opp-fx-caster": "20/34",
+   "hybrid-v23": "22/34",
+   "hybrid-v24": "22/34",
+   "opp-fx-meta": "23/34",
+   "opp-fx2-tank": "24/34"
+  }
+ }
+}
