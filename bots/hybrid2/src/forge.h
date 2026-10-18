@@ -234,6 +234,7 @@ struct World {
     std::array<Seen, 8> enemy_last{};
     std::vector<vec2> ally_pos;       // visible allies (excluding me)
 
+    float occ8 = 0.0f;            // fog prior: share of the walkable tiles within 8 my vision misses (kFogEngage / kSimFog)
     int spawn_walk = -2;          // walking distance to the enemy spawn's edge (-2 = not computed, -1 = unknown)
     int spawn_walk_now();
     void compute_map_id();        // Hybrid
@@ -366,7 +367,8 @@ bool endgame_lock();                      // late game: lock an altar the enemy 
 int  awake_threat_dps();                  // camp damage I might take where I stand
 const cfg::MapRule* map_rule();           // Hybrid: this map's entry in cfg::kMapRules, or null
 void apply_map_overrides();               // Hybrid: per-map switch values
-void apply_feature_rules();               // kMapAgnostic: switch values from the map's features (dplan)
+void apply_feature_rules();
+float fog_rate(float occ);                // fog prior: expected unseen enemies near me per enemy not accounted for               // kMapAgnostic: switch values from the map's features (dplan)
 bool kite_capable();                      // kKite: I have a damaging spell that reaches 4 tiles
 bool kite_worthy(const Group& g);         // kKite: a group to fight from spell range
 bool kiting(const Group& g);              // kKite: I fight this group from spell range
@@ -379,6 +381,7 @@ bool team_share_on();
 bool sim_skip_map();                      // kSimSkipMaps: the fight simulator stays off on this map
 float target_score(const Seen& e);            // kTargetScore: kill value per health of an enemy champion
 bool disengage_map();                     // kDisengage on this map (kDisengageMaps)                     // ... and the fight record is shared (kTeamShare)
+bool known_layout();                      // kAgnosticMode: the layout key is one of cfg::kKnownLayouts
 std::uint32_t layout_key();               // the map's layout key (seed table, map tables)
 
 // fight.cpp

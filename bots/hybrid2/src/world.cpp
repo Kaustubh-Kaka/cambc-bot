@@ -131,6 +131,8 @@ void World::init() {
         for (const auto& m : g.members) g.hp.push_back(m.max_hp);
         groups.push_back(std::move(g));
     }
+    // kAgnosticMode: the map tables apply only on the layouts they were made for.
+    if (cfg::kAgnosticMode != 0) cfg::kMapAgnostic = cfg::kAgnosticMode == 1 || !known_layout();
     gfield.resize(groups.size());
     tile_gm.assign(static_cast<std::size_t>(W) * H, -1);
     for (const auto& g : groups)
@@ -193,6 +195,17 @@ void apply_feature_rules() {
     // switch acts only on monolith races).
     cfg::kSquadMonoRounds = 2000;
     if (cfg::kAgnCdWindow >= 0) cfg::kDmg5CdWindow = cfg::kAgnCdWindow;
+}
+
+// Fog prior (tools/sim_terrain.py FOG_OCC / FOG_RATE): expected enemies within 8 of me that I cannot see, per enemy not
+// accounted for, by the share of the walkable tiles within 8 my vision misses.
+float fog_rate(float occ) {
+    static constexpr float kOcc[5] = { 0.075f, 0.225f, 0.375f, 0.525f, 0.675f };
+    static constexpr float kRate[5] = { 0.05f, 0.09f, 0.12f, 0.175f, 0.375f };
+    if (occ <= kOcc[0]) return kRate[0] * occ / kOcc[0];
+    for (int k = 1; k < 5; ++k)
+        if (occ <= kOcc[k]) return kRate[k - 1] + (occ - kOcc[k - 1]) / (kOcc[k] - kOcc[k - 1]) * (kRate[k] - kRate[k - 1]);
+    return kRate[4];
 }
 
 // Hybrid: per-map switch overrides (tools/port_hybrid.py OVERRIDES), once the map is hashed.
@@ -351,6 +364,14 @@ void World::observe() {
     {
         const auto vis = bc::vision::visible_tiles();
         vis.export_linear_buffer(std::span<std::uint8_t>{ visb.data(), visb.size() });
+        if (cfg::kFogEngage || cfg::kSimFog) {
+            bc::bitboard disk;
+            disk.draw_chebyshev(here, 8.0f);
+            disk &= ~static_block;
+            const auto tot = disk.count();
+            disk &= vis;
+            occ8 = tot > 0 ? 1.0f - static_cast<float>(disk.count()) / static_cast<float>(tot) : 0.0f;
+        }
     }
     enemy_tiles = bc::vision::champion_tiles(bc::team::enemy);
     const bc::bitboard ally_tiles = bc::vision::champion_tiles(bc::team::ally);
@@ -457,7 +478,7 @@ void World::observe() {
         for (const auto& e : enemies) keep.push_back(e);
         ghosts.swap(keep);
     }
-    if (cfg::kUnseenEngageWeight > 0.0f) {
+    if (cfg::kUnseenEngageWeight > 0.0f || cfg::kFogEngage || cfg::kSimFog) {
         if (n_enemy < 0) {
             n_enemy = 0;
             try {

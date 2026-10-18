@@ -8,7 +8,7 @@ first move) and replays the decision in tools/sim_port.py (an exact Python mirro
 
   PY=~/miniconda3/envs/battlecode/bin/python
   $PY tools/sim_calib.py dump [--src hybrid2]            # bots/hyb-dump = <src> + kFightSim on (kSimEngageR 0) + SIM/KIT stdout lines
-  $PY tools/sim_calib.py games [--opps opp-larp23,opp-fx2-meta,opp-fx-caster,hybrid-v32] [--variants 0-3] [--shard i/n]
+  $PY tools/sim_calib.py games [--opps opp-larp23,opp-fx2-meta,opp-fx-caster,hybrid-v32] [--variants 0-3] [--maps genc] [--shard i/n]
   $PY tools/sim_calib.py join                            # replays -> dec.pkl per game (matches/simcal/hyb-dump/<opp>/<game>/)
   $PY tools/sim_calib.py validate [--dyn base]           # the port reproduces the dumped predictions (expect 100%)
   $PY tools/sim_calib.py eval base D er4 .. [--every 10] [--opps ..] [--variants 0-3]   # calibration per dynamics (names: sim_port.VARIANTS)
@@ -133,14 +133,15 @@ def cmd_dump(a) -> None:
 # ---------------------------------------------------------------------------------------------------------------
 # games
 
-def game_dirs(opps: list[str], lo: int, hi: int) -> list[tuple]:
-    return [(o, m, v, s) for o in opps for m in CONTACT_MAPS for v in range(lo, hi + 1) for s in (0, 1)]
+def game_dirs(opps: list[str], lo: int, hi: int, maps: list[str] | None = None) -> list[tuple]:
+    return [(o, m, v, s) for o in opps for m in (maps or CONTACT_MAPS) for v in range(lo, hi + 1) for s in (0, 1)
+            if (ROOT / "maps_var" / m / f"{m}-v{v:02d}.map26a").exists()]
 
 
 def cmd_games(a) -> None:
     lo, hi = map(int, a.variants.split("-"))
     opps = a.opps.split(",")
-    jobs = game_dirs(opps, lo, hi)
+    jobs = game_dirs(opps, lo, hi, a.maps.split(",") if a.maps else None)
     if a.shard:
         i, n = map(int, a.shard.split("/"))
         jobs = jobs[i - 1::n]
@@ -399,6 +400,7 @@ def main() -> None:
     p = sub.add_parser("games")
     p.add_argument("--opps", default="opp-larp23,opp-fx2-meta,opp-fx-caster,hybrid-v32")
     p.add_argument("--variants", default="0-3")
+    p.add_argument("--maps", help="map sets under maps_var/ (default: the 14 contact maps; e.g. genc for dense unseen maps)")
     p.add_argument("--shard")
     p = sub.add_parser("join")
     p.add_argument("--force", action="store_true", help="rejoin games already joined")

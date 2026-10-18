@@ -15,7 +15,12 @@ constexpr int kBotVersion = 33;
 // seed table, Stellar / four-Stellar maps, kite / fight-build / disengage / team-fight / skip maps); decisions
 // come from the draft's map features instead (plan.cpp classify_map; feature rules in apply_feature_rules()).
 // What every bot does on a map it has never seen; off = the sprint bot's tables on known maps.
-constexpr bool kMapAgnostic = true;
+inline bool kMapAgnostic = false;          // set by World::init from kAgnosticMode
+constexpr int kAgnosticMode = 1;           // 0: tables everywhere (v32), 1: agnostic everywhere (bots/agnostic), 2: agnostic on every
+                                            //   layout not in kKnownLayouts (the sprint's new maps), tables on the known ones
+// The 17 platform maps of 2026-10-16..18 by layout key (map_key(); maps_var variants keep it): ambush, collision, contest,
+// corners, eight, elkring, expanse, fragment, interlock, lanes, monolith, packs, pilgrimage, rows, rushbait-v2, stampede, swirl.
+constexpr unsigned kKnownLayouts[] = { 0xd8e0183au, 0x0211ba23u, 0xdfd81fa1u, 0xe00847c8u, 0x32ea8db5u, 0x857145aeu, 0x06fde0a1u, 0x0ecfec72u, 0x2fcb4061u, 0x1bf91842u, 0x988ee882u, 0x4735a6c6u, 0x308b755fu, 0x76970a3fu, 0xa1ee89ebu, 0xc0e4b8a4u, 0x539f961fu };
 // Feature rules of the map-agnostic mode (used only with kMapAgnostic):
 constexpr int kAgnHealthPlan = 0;          // health-first build (jungle, bruiser health, durability health: the table's plan on
                                             //   interlock, corners, packs, monolith, rushbait): 0 off, 1 where the spawns are at
@@ -28,6 +33,8 @@ constexpr int kAgnKiteWalk = 0;            //   ambush, collision) where the spa
 constexpr int kAgnCdWindow = -1;           // >= 0: kDmg5CdWindow everywhere (the table's 4 on contest, swirl, fragment)
 constexpr int kAgnFifthStellarWalk = 100;  // the fifth pick is Stellar where the spawns are at most this far apart (pilgrimage's table: always)
 constexpr int kAgnBuildPlanWalk = 46;      // the fight build where the spawns are at most this far apart (= kBuildPlanMaxWalk)
+constexpr bool kAgnSim = false;            // the fight simulator (namespace sim) in agnostic mode only, i.e. on unknown maps under
+                                            //   kAgnosticMode 2 (8s: dev maps +25/800 and +31/800 vs agnostic)
 
 // ---- Hybrid: per-map rules (tools/port_hybrid.py RULES) -----------------------------------
 // Keyed by World::map_id (tools/harness.py MAP_IDS); maps_var/ variants only move walls and keep their map's id.
@@ -137,6 +144,16 @@ inline int kSquadMonoRounds = 0;         // monolith races (contest): every body
 inline int kUnseenOpening = 0;           // ... never-seen enemies count only up to this round (0 = always)
 inline int kUnseenMaxAge = 0;            // ... seen ones only this many rounds after their last sighting (0 = always)
 inline int kEngageMemoryRounds = 0;       // engage decisions also count enemies seen this many rounds ago, out of sight now (0 = off)
+// Fog prior (STRATEGY 8s; tools/sim_terrain.py fog): enemies near me that I cannot see, expected = (enemies not accounted
+// for) x rate(share of the walkable tiles within 8 my vision misses), fitted on 45k simulator decisions with the replays'
+// true positions (rate 0.05 per enemy in the open .. 0.375 at 60%+ hidden; 2+ unseen enemies within 8: our deaths over
+// 6 rounds 0.20 vs the simulator's 0.08). Both off.
+constexpr bool kFogEngage = false;        // the engage rule counts each enemy out of sight that could be in the fight with
+constexpr float kFogEngageMul = 1.0f;     //   weight min(1, rate x kFogEngageMul) (kUnseenEngageWeight's slot, by terrain)
+constexpr bool kSimFog = false;           // the simulator adds one phantom enemy: the strongest one it knows, damage and health
+constexpr float kFogMul = 0.5f;           //   x the expected count x kFogMul (capped at kFogCap), kFogDist tiles from my bodies
+constexpr float kFogCap = 1.5f;           //   (offline, x0.5 at 4 tiles: deaths calibrated where fog is high, net r 0.18 -> 0.19)
+constexpr int kFogDist = 4;
 constexpr int kShareByBodies = 0;           // target value is shared by every body claiming the group, not only the ones the
                                             //   fight needs: 0 off, 1 everywhere, 2 race maps only (spawn walk > kBuildPlanMaxWalk)
 inline float kCampMarginFrac = 0.20f;    // keep this much HP after a planned camp fight

@@ -1169,6 +1169,12 @@ void activity_report() {
 int kite_project_group() { return kite_project(); }
 
 std::uint32_t layout_key() { return map_key(); }
+bool known_layout() {
+    const std::uint32_t key = map_key();
+    for (const auto k : cfg::kKnownLayouts)
+        if (k == key) return true;
+    return false;
+}
 
 // kTeamFight: the team fight layer runs on this map (kTeamFightMaps, by layout key).
 bool team_fight_on() {

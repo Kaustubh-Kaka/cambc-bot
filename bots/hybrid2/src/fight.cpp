@@ -291,7 +291,7 @@ Battle assess_battle() {
         }
         b.adv_engage = (b.our_hp * b.our_dmg) / std::max(1.0f, hp * dmg);
     }
-    if (cfg::kUnseenEngageWeight > 0.0f) {
+    if (cfg::kUnseenEngageWeight > 0.0f || cfg::kFogEngage) {
         // Enemies out of sight that could be in this fight by now (walking from where they were
         // last seen, or from their spawn if never seen) count with a weight: the contest opening
         // lost five bodies engaging one visible enemy at 'advantage' 8-50 with four in the bushes.
@@ -310,7 +310,7 @@ Battle assess_battle() {
             const int reach = seen >= 0 ? cheb(world.enemy_last[iu].pos, me.pos) - (world.round - seen)
                                         : cheb(world.enemy_spawn_c, me.pos) - world.round;
             if (reach > 8) continue;
-            float w = cfg::kUnseenEngageWeight;
+            float w = cfg::kFogEngage ? std::min(1.0f, fog_rate(world.occ8) * cfg::kFogEngageMul) : cfg::kUnseenEngageWeight;
             if (seen >= 0 && world.round - seen <= cfg::kEngageMemoryRounds) w = 1.0f;
             if (seen >= 0) {
                 const auto& e = world.enemy_last[iu];
@@ -903,6 +903,9 @@ bool play(State& s, int plan, int r0 = 0, int r1 = cfg::kSimRounds) {
         if (bc::fuel_remaining() < static_cast<std::uint64_t>(cfg::kSimFuelFloor)) return false;
         const bool us_first = (r & 1) == 0;
         for (int k = 0; k < m; ++k) {
+            // 8s: one round of a crowded fight (12 units) can cost more than the floor: check before every pair, else
+            // the turn ran out of fuel (154 of 1600 games on generated maps, mostly small ones).
+            if (k > 0 && bc::fuel_remaining() < static_cast<std::uint64_t>(cfg::kSimFuelFloor)) return false;
             const int a = us_first ? (k < no ? s.side[0][k] : -1) : (k < nt ? s.side[1][k] : -1);
             const int b = us_first ? (k < nt ? s.side[1][k] : -1) : (k < no ? s.side[0][k] : -1);
             if (a >= 0) act(s, a, plan_of(s, a, plan));
@@ -1079,6 +1082,33 @@ bool build(State& s) {
         dp[s.u[i].team] += dpt(s.u[i]);
     }
     s.press = hp[1] * dp[1] >= cfg::kSimPressRatio * hp[0] * dp[0];
+    // kSimFog: one phantom for the enemies I cannot see (tools/sim_terrain.py add_phantom), after the press test as there.
+    if (cfg::kSimFog && s.n < kMax && world.n_enemy > 0) {
+        const float expect = static_cast<float>(std::max(0, world.n_enemy - s.ns[1])) * fog_rate(world.occ8) * cfg::kFogMul;
+        int proto = -1;
+        for (int q = 0; q < s.ns[1]; ++q)
+            if (proto < 0 || dpt(s.u[s.side[1][q]]) > dpt(s.u[proto])) proto = s.side[1][q];
+        if (expect >= 0.1f && proto >= 0) {
+            const float e = std::min(expect, cfg::kFogCap), e1 = std::min(e, 1.0f);
+            U p = s.u[proto];
+            p.hp = p.max_hp = s.u[proto].max_hp * e1;
+            p.str *= e;
+            p.foc *= e;
+            p.cd[0] = p.cd[1] = 0;
+            p.value = e1;
+            p.acts = true;
+            p.alive = true;
+            p.stunned = false;
+            p.shield = 0;
+            p.partner = -1;
+            p.enemy = -1;
+            p.hit = p.hit_now = false;
+            const int k = s.n;
+            add(s, p);
+            for (int i = 0; i < k; ++i) s.d[i][k] = s.d[k][i] = static_cast<std::uint8_t>(s.u[i].team == 0 ? cfg::kFogDist : 2);
+            s.d[k][k] = 0;
+        }
+    }
     return true;
 }
 
@@ -1279,7 +1309,7 @@ bool handle_champions() {
     }
     // kFightSim: the simulated plan replaces the threshold rules (kSimMode bit 1: engage, bit 2: retreat and
     // back off; a dropped verdict leaves the rules in charge).
-    const sim::Verdict v = cfg::kFightSim ? sim::decide() : sim::Verdict{};
+    const sim::Verdict v = (cfg::kFightSim || (cfg::kAgnSim && cfg::kMapAgnostic)) ? sim::decide() : sim::Verdict{};
     const bool sim_engage = v.valid && (cfg::kSimMode & 1);
     const bool sim_retreat = v.valid && (cfg::kSimMode & 2);
     LOG("  fight: sim engage %d hold %d retreat %d\n", (int)(v.score[0] * 100), (int)(v.score[1] * 100), (int)(v.score[2] * 100));
