@@ -7,7 +7,7 @@ C++ bot for **CAMBC 2026a**, a MOBA-style game (draft champions, farm camps, tri
 ## Read first
 - **SUMMARY.md** is the condensed rules + API reference. §12 lists engine-verified rules and fuel costs. Use it instead of `GameRules.md` / `BotAPICpp.md`, which are large (grep them for edge cases only).
 - **STRATEGY.md** holds the architecture, roadmap and a running log of experiment results, with every adopted version and why. Update it when you finish an experiment.
-  - **Start with its "Current status" block (§4)**: the latest bot, the scrim batches and baselines, the direction (no parameter search; structural changes judged by scrims) and the candidate work list (latest log entries 8l–8n).
+  - **Start with its "Current status" block (§4)**: the latest bot, the scrim batches and baselines, the direction (structural changes judged by scrims; parameter search only as one tool), the agreed next round (damage-by-target study, casters at max range, scrim-only tests, v33 simulator tinkering: learned opponent model, pruned tree search) and the latest log entries 8m–8o.
 - `report-v3.md` is an older external analysis, trimmed to its verified parts.
 
 ## Commands
@@ -53,6 +53,7 @@ python3 tools/map_options.py <base> <option bots> ..   # per-map farm-speed and 
 python3 tools/trip_stats.py matches/<tag> | replays/platform --ver N  # camp trips from our telemetry: share cleared, rounds lost on failed trips, endings (drop/stuck/disengage..)
 python3 tools/econ.py --ver N [--losses] [--source scrim] [--scrims replays/scrims-<date>.json] [--map ..] [--by-map] [--team <name|id>]  # replays, both teams: farm rate, gems by r150/300/500, gems per pickup, tributes/bag, dead share, cohesion (the first thing to run on new platform games); --team = any team's games with it as 'us'
 python3 tools/play_compare.py [--team <name|id>] [--ver N] [--map ..] [--by-map] [--fights]  # how a team plays vs its opponents: clears/100 rounds, party size, solo clears, bodies per capture, third-clear round, fights (contact episodes) by entry numbers and k/d, ganks, time on spawn (8m)
+python3 tools/contact_pos.py [- <ver> | "<team>"]          # per champion in contact rounds: distance to nearest enemy, share as frontmost own body, deaths per 100 contact rounds (us vs any team, 8o)
 python3 tools/team_shape.py [--since ..] [--losses] [--ids ..]  # replays: cohesion, spread, enemy-half and idle time, roles per champion (us vs them)
 sh tools/status.sh                                    # progress of background jobs (pool_eval, map_tune mt5, platform pull)
 python3 tools/replay_stats.py <dir|replay>            # decode any replay: winner, scores, both drafts, score timeline (needs node)
