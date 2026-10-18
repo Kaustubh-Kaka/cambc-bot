@@ -20,7 +20,7 @@ This is a MOBA-style game on a grid. Each team drafts **3–5 champions**, depen
   - **Bush:** walkable and blocks line of sight. From inside you see your own cluster and out of it, but not into other bushes.
   - **Altar:** not walkable.
   - **Spawn:** enemies can't enter it. It heals at turn end and is where you shop.
-- Maps in `maps/`: collision, corners, elkring, expanse, interlock, lanes, monolith, packs, rows.
+- Maps in `maps/`: the platform pool of 17 (since 2026-10-16): ambush, collision, contest, corners, eight, elkring, expanse, fragment, interlock, lanes, monolith, packs, pilgrimage, rows, rushbait-v2 (`rushbait_v2` on the platform), stampede, swirl. `./cambc maps pull` refreshes them; generated unseen-map sets live in `maps_var/gen*` (MERGE.md §4).
 - Maps are symmetric. `map::symmetry()` returns horizontal, vertical or rotational180.
 
 ## 3. Turn structure

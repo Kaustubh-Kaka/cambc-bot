@@ -816,7 +816,7 @@ void decide() {
     }
 
     // kArena: fight, else walk at the enemy (the nearest one seen, else their spawn).
-    if (cfg::kArena) {
+    if (cfg::kArena == 1 || cfg::kArena == 2) {
         act_ = A_CHAMPS;
         if (cfg::kArena == 2 && handle_champions()) { opportunistic_actions(); return; }
         if (cfg::kArena == 1 && arena_brawl()) { opportunistic_actions(); return; }
@@ -1104,9 +1104,9 @@ void play_turn() {
         static int arena_deaths = 0;
         if (!me.alive && arena_alive) ++arena_deaths;
         arena_alive = me.alive;
-        if (world.round == cfg::kArenaReport)
-            std::printf("T|%d|%s|arena|hp=%d max=%d alive=%d deaths=%d\n", world.round, bc::to_string(me.type).c_str(), static_cast<int>(me.hp),
-                        static_cast<int>(me.max_hp), me.alive ? 1 : 0, arena_deaths);
+        if (world.round == (cfg::kArena == 3 ? cfg::kArenaGameReport : cfg::kArenaReport))
+            std::printf("T|%d|%s|arena|hp=%d max=%d alive=%d deaths=%d sub=%d gems=%u\n", world.round, bc::to_string(me.type).c_str(), static_cast<int>(me.hp),
+                        static_cast<int>(me.max_hp), me.alive ? 1 : 0, arena_deaths, our_score(), me.alive ? me.gems : 0u);
     }
 #if FORGE_BLACKBOX
     {

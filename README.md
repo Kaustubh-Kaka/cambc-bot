@@ -1,50 +1,55 @@
-# CAMBC 2026a bot
+# CAMBC 2026a bot (invisibleAgain)
 
-C++ bot plus Python tooling for tuning and evaluating it. Start with **SUMMARY.md** (the rules and API, condensed) and **STRATEGY.md** (the plan and a log of every experiment's results).
+A C++ bot for CAMBC 2026a, a MOBA-style game: draft champions, farm camps, tribute gems. It comes with Python and Node tooling to evaluate and tune it.
+
+**Live:** `bots/hybrid-v39` (platform version 32). It is Let's LARP's Forge (forge52 + v23 config) plus our additions:
+
+- auto map-agnostic mode (per-map tables only on the 17 known layouts);
+- the team fight layer;
+- stand-and-fight;
+- per-map rules and the seed table;
+- fight thresholds found by arena self-play.
+
+The dev line is `bots/hybrid2`, identical in code to v39 with every research feature behind an off switch.
+
+## Read first
+| Doc | What it holds |
+|---|---|
+| **MERGE.md** | Handover for the merged team. Current state, lineage, every addition with its switch and evidence, how changes are judged, tool inventory, lessons, merge checklist, **roadmap** (self-play for fight tactics and camp clearing) |
+| **SUMMARY.md** | Condensed rules and API, plus engine-verified rules and fuel costs (§12). Use it instead of the large `GameRules.md` / `BotAPICpp.md` |
+| **STRATEGY.md** | §4 "Current status", then the full experiment log (7a–8u): every version, every test, every number |
+| **CLAUDE.md** | Working guide for Claude Code sessions: all commands, conventions, engine notes, platform details |
+| `report-v3.md` | An older external analysis, trimmed to its verified parts |
 
 ## Setup
-1. Install **cambc 2.2.5** (it must match `sdk_version` in `cambc.toml`): `python -m pip install --upgrade cambc --target .cambc-pip`, then copy `.cambc-pip/bin/cambc` to this folder as `./cambc` (Windows: find `cambc.exe` under `.cambc-pip` and copy it here as `cambc.exe`). Binaries are not in git. Don't run `cambc init` in this folder (it overwrites .gitignore and cambc.toml).
-2. You need Python 3.10 or newer. Most tools use only the standard library; `map_tune.py` needs numpy (conda env `battlecode` on the Mac).
-3. Check the setup: `python3 tools/harness.py main-v10 main-v9` should give **21/34** (17 maps, engine 2.2.5, 2.2.4 or 2.2.2: same game logic, release builds). Matches are deterministic, so any other result means a version mismatch.
+1. Install **cambc 2.2.5**. It must match `sdk_version` in `cambc.toml`.
+   - Run `python -m pip install --upgrade cambc --target .cambc-pip`, then copy `.cambc-pip/bin/cambc` here as `./cambc`.
+   - On Windows, copy `cambc.exe` from `.cambc-pip` instead.
+   - Binaries are not in git. Never run `cambc init` in this folder: it overwrites `.gitignore` and `cambc.toml`.
+2. You need Python 3.10+. Most tools use only the standard library. The analysis and learning tools (`aggro.py`, `arena.py fit`, `opp_model.py`, `sim_*`, `rl_*`) need numpy / scikit-learn; we use a conda env (`~/miniconda3/envs/battlecode`).
+3. You need Node for replay decoding and map generation. The engine wasm is fetched into `.cache/` on first use.
+4. Check the setup: `python3 tools/farm_speed.py hybrid2 hybrid-v39 --variants 99-99` should show 34/34 and identical games. Matches are deterministic, so any difference means a version mismatch or a stale build. After an engine upgrade, run `rm -rf bots/*/.cambc`.
 
-## Working together
-- Bot source lives in `bots/<name>/src`. `main-vN` are frozen baselines, so don't edit them. Freeze a new one only after it beats the latest. Experiment in `bots/main-dev` or a new bot of your own.
-- Generated bots (`dev-*`, `mt*-*`, `evo-*`), replays and per-game match folders are ignored by git. Search summaries under `matches/es/<tag>/` and `search/<run>/` are committed.
-- To split a data run between two machines, both use the same seed and deck list with `--shard 0/2` and `--shard 1/2`. Each machine writes its own `games-shardIofN.csv`, so the commits never conflict.
-- Add a line to STRATEGY.md's results log whenever you finish an experiment.
-
-## Distributed parameter search (two machines, synced only through git)
-`tools/evolve.py` runs an **island-model genetic search** over main-bot's new-feature parameters (wards, shared danger, tribute under fire, aggro redirection, endgame, hunting, a few PvP knobs). Each machine runs its own island and writes only to `search/<run>/<island>/`, so commits never conflict. Every 3 generations an island publishes its best genomes (`migrants.json`) and imports the other island's, if a `git pull` has brought them. Islands never wait for each other.
-
-**One-time setup (both machines):** pull the latest commit, install cambc 2.2.5 (Setup above), and check that `python tools/harness.py main-v11 main-v10` prints **20/34** (+57.6 margin). Any other result means a version mismatch, and the two machines' results won't be comparable. The map variants (`maps_var/`) are committed, so node isn't needed. Plain Python 3.10+ is enough (standard library only).
-
-### 1. Search (about 1 h per 15 generations on 8 cores)
-| | Mac (this session's machine) | Windows laptop |
-|---|---|---|
-| start | `python3 tools/evolve.py search --run ev1 --island mac --seed 1 --gens 15` | `python tools\evolve.py search --run ev1 --island win --seed 2 --gens 15` |
-| resume after a stop | same command + `--resume` | same command + `--resume` |
-
-- On Windows, `--jobs 12` may be faster (8 cores / 16 threads); the default is 8 parallel games.
-- Watch progress in the `gen N ... best ...` lines; the state is in `search/ev1/<island>/state.json`.
-
-### 2. Exchange migrants (optional while running, e.g. every 30–60 min; each person runs their own)
+## Everyday commands
 ```
-git add search/ev1/<island>                 # mac or win: ONLY your island's folder
-git commit -m "ev1 <island> progress"
-git pull --rebase --autostash               # brings the other island's migrants.json
-git push
+./cambc build hybrid2
+./cambc run hybrid2 opp-larp23 --map maps/swirl.map26a
+python3 tools/src_variant.py hyb-x 'config.h:constexpr float kRetreatAdv = 0.5f;=>constexpr float kRetreatAdv = 0.4f;' --src hybrid2   # a candidate
+python3 tools/arena.py fight hyb-ar-real hyb-ar-x --opp hyb-ar-real --n 150 --tag f-x     # fast gate for fight rules (kArena 2 copies), ~1 min
+python3 tools/farm_speed.py hybrid-v39 hyb-x --opp opp-larp23 --maps collision contest corners eight elkring fragment interlock lanes monolith packs pilgrimage rushbait-v2 stampede swirl --variants 0-9
+python3 tools/farm_speed.py agnostic hyb-x-agn --opp hybrid-v32 --maps gen genc --variants 0-59   # unseen maps
+./cambc submit hyb-x && python3 tools/scrim_ab.py rerun replays/seed-top8-fight.json --ver <kBotVersion> --no-quota-check   # platform: submit first, then scrims
 ```
-Pulling while the search runs is safe: it only reads the other island's folder at its next migration point.
+The full command list is in CLAUDE.md. The judging protocol and its pitfalls are in MERGE.md §5.
 
-### 3. Finish
-1. Both machines push their final island folder (the step-2 commands).
-2. Mac: `git pull`, then `python3 tools/evolve.py best --run ev1` shows each island's candidate. Pick one (say `mac`).
-3. Paired validation of the candidate against main-v8, split in two. Both machines must have pulled the chosen island's `state.json`:
-   - Mac: `python3 tools/evolve.py validate --run ev1 --from mac --shard 0/2`
-   - Windows: `git pull`, then `python tools\evolve.py validate --run ev1 --from mac --shard 1/2`, then commit and push `search/ev1/validate/`.
-   - Mac: `git pull`, then `python3 tools/evolve.py validate --run ev1 --from mac --report`. Verdict ADOPT means the candidate beat main-v8 on the same held-out games (sign test p < 0.05).
-4. Adopt (Mac): `python3 tools/evolve.py export --run ev1 --from mac` prints the lines to paste into `bots/main-bot/src/params_gen.hpp`.
+## Working rules
+- Bot source lives in `bots/<name>/src`.
+  - `hybrid-vNN` and `main-vN` are frozen platform versions: don't edit them.
+  - Freeze a new `hybrid-vNN` (bump `kBotVersion`) before submitting.
+- Generated bots (`bots/hyb-*`, `dev-*`, `mt*-*`, `evo-*`), `matches/`, `replays/`, `larp/` and `.cache/` are gitignored.
+- Map variants (`maps_var/`) and search state (`search/`) are committed.
+- Add an entry to STRATEGY.md's log whenever an experiment finishes, with the numbers, including failures.
+- Split compute-heavy runs across machines with `--shard i/n` + `--report`. Supported by `pool_eval.py`, `farm_speed.py`, `map_eval.py`, `heldout.py`, `arena.py` and `sim_calib.py`.
 
-### Fallbacks
-- `--algo cma`: the same evaluation with separable CMA-ES instead of the GA (as `train_es.py`). Use a new `--run` name.
-- Manual A/B (the old method): make `bots/dev-x` copies with a changed `params_gen.hpp`, then `python3 tools/pool_eval.py dev-x .. --shard i/2` on each machine (`tools/variant.py` makes the copies). Copy or commit `matches/pool/<bot>/` from the other machine, then run `--report`.
+## Legacy
+`tools/evolve.py` (island GA over main-bot parameters, synced through git), `train_es.py`, `map_tune.py` and `forge_tune.py` (CMA-ES) belong to earlier lines. They ran, and their gains did not transfer to platform games (STRATEGY 7i, 8l), so they are kept for reference only. `bots/main-bot` / `main-vN` is the original pre-Forge line (versions 1-12).

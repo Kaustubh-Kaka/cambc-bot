@@ -9,7 +9,7 @@
 namespace cfg {
 
 // Hybrid identity: platform tools read `T|round|champion|mapid|id=<map hash> ver=<n>`.
-constexpr int kBotVersion = 33;
+constexpr int kBotVersion = 39;
 
 // Map-agnostic mode (STRATEGY 8r): no table keyed by map id or layout key applies (map rules, per-map overrides,
 // seed table, Stellar / four-Stellar maps, kite / fight-build / disengage / team-fight / skip maps); decisions
@@ -289,12 +289,12 @@ constexpr int kIdleRecallGold = 60;
 // counting allies within 6 tiles (or already in contact) and enemies within 8.
 constexpr float kEngageAdv = 1.4f;          // engage when the advantage is at least this
 constexpr float kEngageMinHp = 0.4f;        // ... and I have this much HP left
-constexpr float kAssistAdv = 1.0f;          // join an ally already in a fight at this advantage
+constexpr float kAssistAdv = 0.8f;          // join an ally already in a fight at this advantage (v39: 1.0 -> 0.8, 8u)
 constexpr float kCasterEngageAdv = 1.4f;    // ranged bodies (never engaging cost 7 points)
-constexpr float kCasterAssistAdv = 1.0f;
+constexpr float kCasterAssistAdv = 0.8f;
 constexpr float kEngageGap = 3.0f;          // chase engage targets at most this many tiles beyond my range
 constexpr float kEngageGapCaster = 3.0f;
-constexpr float kRetreatAdv = 0.7f;         // back off when the advantage is below this
+constexpr float kRetreatAdv = 0.5f;         // back off when the advantage is below this (v39: 0.7 -> 0.5, arena self-play 8u)
 constexpr int kRetreatRadius = 6;           // ... and an enemy is this close
 inline int kDmg5CdWindow = -1;          // >= 0: in the 5-turn exchange estimate, spells back within this many turns count in full ...
 constexpr float kDmg5CdFrac = 0.5f;        // ... and spells further away with this weight (-1 = only ready spells count)
@@ -433,19 +433,27 @@ constexpr int kSpellOrder = 0;
 // kArena (tools/arena.py only, never on a real map): the draft reads both lineups from the arena map (pick masks as holes
 // on the border rows) and the champions fight: 1 brawl (engage the best target in sight, never retreat), 2 our real
 // fight rules (handle_champions), both walking at the enemy otherwise; each body reports its health at kArenaReport.
+// 3 = the mini-game: the normal bot on an arena map with camps (default draft when the map carries no lineup), reporting
+// the team's banked gems and its own bag at kArenaGameReport.
 constexpr int kArena = 0;
+constexpr int kArenaReport = 68;
+constexpr int kArenaGameReport = 448;
+// kFightPolicy 1: in contact (nearest enemy within 5) the top-10 teams' movement tree (kSimOppModel 1, tools/opp_model.py,
+// 8p) decides engage / hold / retreat instead of the threshold rules: strength = health x damage per turn within 5;
+// even or behind (own / foe <= 1.14): adjacent hold, below 45% retreat, melee retreat, ranged hold; ahead: below 27.5%
+// retreat, below 40% or adjacent hold, melee engage, ranged hold. A kill in reach is still taken first.
+constexpr int kFightPolicy = 0;
 // kDraftSwap (arena 8t: brawl strength per pick is additive, no counters; Stellar > Ryth > Varg > Willow > Prism ~ Marcella ~
 // Tavi > Ren > Vesper > C&I > Vendetta): champion_draft kDraftSwapFrom is replaced by kDraftSwapTo in every lineup (two slots;
 // -1 = off; ryth 0, vesper 1, vendetta 2, C&I 3, stellar 4, prism 5, marcella 6, willow 7, ren 8, varg 9, tavi 10).
 constexpr int kDraftSwapFrom = -1, kDraftSwapTo = -1;
+constexpr int kDraftSwap2From = -1, kDraftSwap2To = -1;
 // kDangerPlace (tools/aggro.py, 8t): platform contact and PvP deaths peak where a cell's Chebyshev distance to the enemy
 // spawn is ~0.45 of the spawn separation (5.2 deaths / 1000 champion-rounds vs 0.6 on our side); danger(r) = tent around
 // 0.45 (zero beyond +-0.35). Group score x (1 - kDangerPlaceK * danger * frag): 1 frag = 1 ranged, -0.5 durable melee
 // (Varg, Ryth, Ren, Marcella), 0 others; 2 frag = 1 for everyone; 3 frag = 1 ranged, -1 durable melee.
 constexpr int kDangerPlace = 0;
 constexpr float kDangerPlaceK = 0.3f;
-constexpr int kDraftSwap2From = -1, kDraftSwap2To = -1;
-constexpr int kArenaReport = 68;
 // kCasterRange4: ranged bodies with a damage spell of range 4 approach their target only to 4 tiles (spell range),
 // never to 3 for a basic attack (our Cassi / Stellar are the frontmost body in 25-30% of contact rounds, Fish's 16-17%).
 constexpr int kCasterRange4 = 0;

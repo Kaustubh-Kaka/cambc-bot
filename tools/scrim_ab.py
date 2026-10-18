@@ -58,7 +58,8 @@ def rerun(args) -> None:
         if "teamId" not in v:
             print(f"  {name}: no teamId in the record, skipped")
             continue
-        wait_quota()
+        if not getattr(args, "no_quota_check", False):
+            wait_quota()
         d = json.loads(pp.cli("match-groups", "create", v["teamId"], "--maps", v["maps"], "--json"))
         rec[name] = {"groupId": d["groupId"], "matchId": d["matchId"], "teamName": name, "teamId": v["teamId"],
                      "ver": args.ver, "rank": v.get("rank"), "maps": v["maps"], "pairs_with": Path(args.base).name}
@@ -209,10 +210,12 @@ def main() -> None:
     r = sub.add_parser("rerun")
     r.add_argument("base")
     r.add_argument("--ver", type=int, required=True, help="our bot version now live (bot_version)")
+    r.add_argument("--no-quota-check", action="store_true", help="skip the quota request before each group (saves requests)")
     r.add_argument("--out")
     a = sub.add_parser("run")
     a.add_argument("base")
     a.add_argument("--ver", type=int, required=True)
+    a.add_argument("--no-quota-check", action="store_true", help="skip the quota request before each group (saves requests)")
     a.add_argument("--out")
     c = sub.add_parser("compare")
     c.add_argument("base")

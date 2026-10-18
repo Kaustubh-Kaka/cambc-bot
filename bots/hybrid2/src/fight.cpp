@@ -1330,6 +1330,42 @@ bool handle_champions() {
     }
     // kFightSim: the simulated plan replaces the threshold rules (kSimMode bit 1: engage, bit 2: retreat and
     // back off; a dropped verdict leaves the rules in charge).
+    // kFightPolicy 1: the top teams' movement tree decides in contact.
+    if (cfg::kFightPolicy == 1 && b.nearest <= 5) {
+        float own = me.hp * (me.str * 1.12f + 0.3f * me.foc), foe = 0;
+        for (const auto& a : world.allies)
+            if (cheb(a.pos, me.pos) <= 5) own += a.hp * a.threat;
+        for (const auto& e : world.enemies)
+            if (cheb(e.pos, me.pos) <= 5) foe += e.hp * e.threat;
+        const float ratio = foe > 0 ? own / foe : 4.0f;
+        const float hf = me.hp_frac();
+        int plan;  // 0 engage, 1 hold, 2 retreat
+        if (ratio <= 1.14f) plan = b.nearest <= 1 ? 1 : hf <= 0.45f ? 2 : me.role.melee ? 2 : 1;
+        else plan = hf <= 0.275f ? 2 : (hf <= 0.4f || b.nearest <= 1) ? 1 : me.role.melee ? 0 : 1;
+        if (plan == 2) {
+            FIGHT_BRANCH(1);
+            mark_disengage();
+            retreat();
+            opportunistic_actions();
+            return true;
+        }
+        const float budget = me.role.melee ? cfg::kEngageGap : cfg::kEngageGapCaster;
+        const int t = tfl ? focus_pick(plan == 0 ? budget : 0.0f) : pick_target(plan == 0 ? budget : 0.0f);
+        if (t >= 0) {
+            if (tfl) {
+                const auto& e = world.enemies[static_cast<std::size_t>(t)];
+                if (team_share_on()) team.post_fight(static_cast<int>(e.type), e.pos);
+                g_focus_type = static_cast<int>(e.type);
+            }
+            FIGHT_BRANCH(plan == 0 ? 2 : 6);
+            fight_enemies(order_from(t), plan == 0);
+            return true;
+        }
+        // hold with nothing in reach: stand
+        FIGHT_BRANCH(7);
+        opportunistic_actions();
+        return true;
+    }
     const sim::Verdict v = (cfg::kFightSim || (cfg::kAgnSim && cfg::kMapAgnostic)) ? sim::decide() : sim::Verdict{};
     const bool sim_engage = v.valid && (cfg::kSimMode & 1);
     const bool sim_retreat = v.valid && (cfg::kSimMode & 2);

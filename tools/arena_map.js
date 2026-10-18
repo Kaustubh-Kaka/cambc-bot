@@ -32,8 +32,38 @@ function make(E, s) {
       if ((a >> i) & 1) check(x.MapBuilder_AddHole(h, i, 0), 'hole a');
       if ((b >> i) & 1) check(x.MapBuilder_AddHole(h, i, H - 1), 'hole b');
     }
-    // One altar per side, out of the way (the engine may want one).
-    check(x.MapBuilder_AddAltar(h, 2, 2), 'altar');
+    const used = [];
+    const free = (X, Y, r) => X >= 1 && Y >= 2 && Y <= H - 3 && X <= Math.floor(W / 2) - 2 && !(X <= 6 && Math.abs(Y - H / 2) <= 4) &&
+      used.every(([a, b]) => Math.max(Math.abs(a - X), Math.abs(b - Y)) > r);
+    if (s.camps) {
+      // Mini-game: an altar and four camp groups per side (wolves near home, elks, gold, gems toward the middle line).
+      const WOLF = 0, ELK = 1, GEM = 2, GOLD = 3;
+      const place = (camps, xr, r) => {
+        for (let t = 0; t < 300; t++) {
+          const X = ri(xr[0], xr[1]), Y = ri(2, H - 4);
+          if (!camps.every(([, dx, dy]) => free(X + dx, Y + dy, r))) continue;
+          let ok = true;
+          for (const [k, dx, dy] of camps) if (rc(x.MapBuilder_AddCamp(h, k, X + dx, Y + dy, out))) { ok = false; break; }
+          if (!ok) continue;
+          for (const [, dx, dy] of camps) used.push([X + dx, Y + dy]);
+          return true;
+        }
+        return false;
+      };
+      for (let t = 0; t < 200; t++) {
+        const X = ri(6, 10), Y = ri(3, H - 4);
+        if (free(X, Y, 3) && !rc(x.MapBuilder_AddAltar(h, X, Y))) { used.push([X, Y]); break; }
+      }
+      const xm = Math.floor(W / 2) - 2;
+      place([[WOLF, 0, 0], [WOLF, 0, 1]], [6, 10], 3);
+      place([[ELK, 0, 0], [ELK, 1, 0]], [8, xm - 2], 3);
+      place([[GOLD, 0, 0], [GOLD, 0, 1]], [8, xm - 1], 3);
+      place([[GEM, 0, 0], [GEM, 1, 0]], [xm - 2, xm - 1], 2);
+      if (rnd() < 0.5) place([[WOLF, 0, 0]], [xm - 4, xm], 3);
+    } else {
+      // One altar per side, out of the way (the engine may want one).
+      check(x.MapBuilder_AddAltar(h, 2, 2), 'altar');
+    }
     // Terrain in the middle band (x 7 .. W/2-2, y 3 .. H-4): bush blobs and short walls, mirrored by the builder.
     const xMax = Math.floor(W / 2) - 2;
     const blobs = s.terrain === 0 ? 0 : ri(0, 4);
@@ -42,7 +72,8 @@ function make(E, s) {
       let X = ri(7, xMax), Y = ri(3, H - 4);
       const len = ri(2, 5), dx = ri(-1, 1), dy = dx === 0 ? 1 : ri(-1, 1);
       for (let t = 0; t < len; t++) {
-        if (X >= 7 && X <= xMax && Y >= 3 && Y <= H - 4) x[wall ? 'MapBuilder_AddWall' : 'MapBuilder_AddBush'](h, X, Y);
+        if (X >= 7 && X <= xMax && Y >= 3 && Y <= H - 4 && used.every(([a, b]) => Math.max(Math.abs(a - X), Math.abs(b - Y)) > 1))
+          x[wall ? 'MapBuilder_AddWall' : 'MapBuilder_AddBush'](h, X, Y);
         X += dx; Y += dy;
       }
     }

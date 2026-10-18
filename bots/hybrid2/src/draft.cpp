@@ -78,11 +78,12 @@ void play_draft() {
     // kArena (tools/arena.py): the lineup is written into the arena map, bit i = champion_draft i, as holes on row 0 for the
     // left spawn (team A), row H-1 for the right one.
     if (cfg::kArena) {
-        plan.clear();
+        std::vector<D> lineup;
         const bc::bitboard holes = bc::map::holes();
         const int row = world.my_spawn_c.x < world.W / 2 ? 0 : world.H - 1;
         for (int i = 0; i < 11; ++i)
-            if (holes.is_set(vec2{ i, row })) plan.push_back(static_cast<D>(i));
+            if (holes.is_set(vec2{ i, row })) lineup.push_back(static_cast<D>(i));
+        if (!lineup.empty()) plan = lineup;
     }
     // Fallbacks in case the roster or size is unusual.
     for (D extra : { D::vendetta, D::tavi, D::marcella, D::prism, D::willow, D::vesper_vale, D::stellar, D::varg, D::ryth })

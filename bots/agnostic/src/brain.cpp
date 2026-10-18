@@ -280,6 +280,15 @@ float score_group(const Group& g, bool current, int d_override = -1) {
     if (cfg::kSharedSightPenalty != 1.0f && team.recent_enemy_near(g.center, 6)) s *= cfg::kSharedSightPenalty;
     // Groups deep on the enemy side are riskier to farm.
     if (g.cheb_enemy + 6 < cheb(g.center, world.my_spawn_c)) s *= 0.85f;
+    if (cfg::kDangerPlace) {
+        const float sep = static_cast<float>(std::max(8, cheb(world.my_spawn_c, world.enemy_spawn_c)));
+        const float r = static_cast<float>(g.cheb_enemy) / sep;
+        const float danger = std::max(0.0f, 1.0f - std::abs(r - 0.45f) / 0.35f);
+        using T = bc::champion_type;
+        const bool tough = me.type == T::varg || me.type == T::ryth || me.type == T::ren || me.type == T::marcella;
+        float frag = cfg::kDangerPlace == 2 ? 1.0f : !me.role.melee ? 1.0f : tough ? (cfg::kDangerPlace == 3 ? -1.0f : -0.5f) : 0.0f;
+        s *= 1.0f - cfg::kDangerPlaceK * danger * frag;
+    }
     // Carrying gems: prefer camps that also lie near an altar.
     if (me.gems > 0 && g.dist_altar < kFar) s *= 1.0f + 0.15f * std::max(0.0f, 1.0f - static_cast<float>(g.dist_altar) / 20.0f);
     // kFreshBonus: early on, a group nobody has killed yet (rows: we opened the third wolf group at
@@ -807,7 +816,7 @@ void decide() {
     }
 
     // kArena: fight, else walk at the enemy (the nearest one seen, else their spawn).
-    if (cfg::kArena) {
+    if (cfg::kArena == 1 || cfg::kArena == 2) {
         act_ = A_CHAMPS;
         if (cfg::kArena == 2 && handle_champions()) { opportunistic_actions(); return; }
         if (cfg::kArena == 1 && arena_brawl()) { opportunistic_actions(); return; }
@@ -1095,9 +1104,9 @@ void play_turn() {
         static int arena_deaths = 0;
         if (!me.alive && arena_alive) ++arena_deaths;
         arena_alive = me.alive;
-        if (world.round == cfg::kArenaReport)
-            std::printf("T|%d|%s|arena|hp=%d max=%d alive=%d deaths=%d\n", world.round, bc::to_string(me.type).c_str(), static_cast<int>(me.hp),
-                        static_cast<int>(me.max_hp), me.alive ? 1 : 0, arena_deaths);
+        if (world.round == (cfg::kArena == 3 ? cfg::kArenaGameReport : cfg::kArenaReport))
+            std::printf("T|%d|%s|arena|hp=%d max=%d alive=%d deaths=%d sub=%d gems=%u\n", world.round, bc::to_string(me.type).c_str(), static_cast<int>(me.hp),
+                        static_cast<int>(me.max_hp), me.alive ? 1 : 0, arena_deaths, our_score(), me.alive ? me.gems : 0u);
     }
 #if FORGE_BLACKBOX
     {

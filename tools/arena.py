@@ -13,6 +13,11 @@ the start, summed over its bodies (dead = 0); margin = A's share - B's share.
   python3 tools/arena.py micro hyb-arena hyb-arena-t1 --n 200 --team 5 --tag m-t1      # same lineup, micro differs
   python3 tools/arena.py report --tag m-t1                                            # micro: wins / margin, sign test
   ~/miniconda3/envs/battlecode/bin/python tools/arena.py fit --tag l5                 # lineups: champion strength + counters
+  python3 tools/arena.py fight hyb-ar-real hyb-ar-x .. --opp hyb-ar-real --n 150 --tag f-x   # fight rules (kArena 2): each bot vs
+      # --opp on the same arenas (same lineup both teams), paired vs the first bot
+  python3 tools/arena.py game hyb-mg-base hyb-mg-x .. --opp hyb-mg-base --n 150 --tag g-x  # mini-game (8u): arenas with camps and
+      # an altar per side, the normal bot (kArena 3, default draft), 450 rounds; value = banked + carried / 2 (decoded from
+      # the replay, so any opponent works); every bot meets --opp on the same arenas from both sides, paired vs the first bot
 """
 from __future__ import annotations
 
@@ -22,6 +27,7 @@ import math
 import random
 import subprocess
 import sys
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -60,16 +66,42 @@ def make_maps(specs: list[dict]) -> None:
         sys.exit(f"arena maps failed: {bad[:3]} {r.stderr[-500:]}")
 
 
+GAME_ROUNDS = 450
+
+
 def play(a: str, b: str, spec: dict, outdir: Path) -> dict:
     outdir.mkdir(parents=True, exist_ok=True)
     for f in outdir.glob("*.repl26a"):
         f.unlink()
-    cmd = [str(harness.CAMBC), "run", a, b, "--map", spec["file"], "-o", str(outdir), "--rounds", str(ROUNDS), "--release"]
-    subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=300)
+    rounds = GAME_ROUNDS if spec.get("camps") else ROUNDS
+    cmd = [str(harness.CAMBC), "run", a, b, "--map", spec["file"], "-o", str(outdir), "--rounds", str(rounds), "--release"]
+    subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=600)
     reps = list(outdir.glob("*.repl26a"))
     res = {k: spec[k] for k in ("map", "W", "H", "team", "a", "b")} | {"bot_a": a, "bot_b": b}
     if not reps:
         return res | {"error": "no replay"}
+    if spec.get("camps"):
+        bare = outdir / "replay.bin"
+        with zipfile.ZipFile(reps[0]) as z:  # the bundle is a zip; the decoder reads the bare replay
+            bare.write_bytes(z.read("replay.repl26a"))
+        r = subprocess.run(["node", str(ROOT / "tools" / "replay_decode.js"), str(replay_stats.engine_wasm()), str(bare), "--units"],
+                           capture_output=True, text=True)
+        bare.unlink()
+        try:
+            u = json.loads(r.stdout.splitlines()[0])
+            fin = u["final"]
+            carried = [0, 0]
+            for c, st in zip(u["champs"], fin["state"]):
+                carried[c["team"]] += st[4] if st[3] else 0
+            res |= {"sub_a": fin["sub"][0], "sub_b": fin["sub"][1], "bag_a": carried[0], "bag_b": carried[1],
+                    "dead_a": sum(st[9] for c, st in zip(u["champs"], fin["state"]) if c["team"] == 0),
+                    "dead_b": sum(st[9] for c, st in zip(u["champs"], fin["state"]) if c["team"] == 1)}
+            va, vb = fin["sub"][0] + carried[0] / 2, fin["sub"][1] + carried[1] / 2
+            res |= {"share_a": va, "share_b": vb, "margin": (va - vb) / 1000.0}
+        except Exception as e:  # noqa: BLE001
+            res["error"] = f"decode: {e}"
+        reps[0].unlink()
+        return res
     for side in "ab":
         hp = mx = dead = n = 0
         for ln in harness.read_stdout(reps[0], side):
@@ -115,13 +147,13 @@ def run(jobs: list[tuple[str, str, dict]], tag: str, workers: int) -> None:
                 print(f"  {k + 1}/{len(jobs)}", flush=True)
 
 
-def spec_for(tag: str, idx: int, team: int, a: int, b: int, rng: random.Random) -> dict:
-    W, H = rng.randint(30, 36), rng.randint(30, 34)
+def spec_for(tag: str, idx: int, team: int, a: int, b: int, rng: random.Random, camps: bool = False) -> dict:
+    W, H = (rng.randint(36, 46), rng.randint(30, 38)) if camps else (rng.randint(30, 36), rng.randint(30, 34))
     mdir = ROOT / "matches" / "arena" / tag / "maps"
     mdir.mkdir(parents=True, exist_ok=True)
     name = f"{tag}-{idx:05d}"
     return {"file": str(mdir / f"{name}.map26a"), "map": name, "W": W, "H": H, "team": team, "a": a, "b": b,
-            "seed": idx * 31 + 7, "terrain": 1}
+            "seed": idx * 31 + 7, "terrain": 1, "camps": 1 if camps else 0}
 
 
 def shard_of(jobs: list, shard: str | None) -> list:
@@ -151,6 +183,60 @@ def cmd_micro(a) -> None:
         s = spec_for(a.tag, k, a.team, lu, lu, rng)
         jobs += [(a.cand, a.base, s), (a.base, a.cand, s)]
     run(shard_of(jobs, a.shard), a.tag, a.workers)
+
+
+def cmd_game(a) -> None:
+    rng = random.Random(a.seed)
+    jobs = []
+    for k in range(a.n):
+        team = a.team or rng.choice([3, 4, 5, 5, 5])
+        sp = spec_for(a.tag, k, team, 0, 0, rng, camps=True)
+        for bot in a.bots:
+            jobs += [(bot, a.opp, sp), (a.opp, bot, sp)]
+    run(shard_of(jobs, a.shard), a.tag, a.workers)
+    game_report(a.tag, a.bots, a.opp)
+
+
+def cmd_fight(a) -> None:
+    rng = random.Random(a.seed)
+    jobs = []
+    for k in range(a.n):
+        lu = META[k % len(META)] if k % 2 == 0 else rand_mask(rng, a.team)
+        sp = spec_for(a.tag, k, a.team, lu, lu, rng)
+        for bot in a.bots:
+            jobs += [(bot, a.opp, sp), (a.opp, bot, sp)]
+    run(shard_of(jobs, a.shard), a.tag, a.workers)
+    game_report(a.tag, a.bots, a.opp)
+
+
+def game_report(tag: str, bots: list[str], opp: str) -> None:
+    rows = load(tag)
+    val = {}  # (bot, map) -> list of margins from the bot's point of view
+    for r in rows:
+        if r["bot_a"] == opp and r["bot_b"] == opp:
+            val[(opp, r["map"])] = [0.0, 0.0]  # the opponent against itself: zero by symmetry
+        elif r["bot_b"] == opp and r["bot_a"] in bots:
+            val.setdefault((r["bot_a"], r["map"]), []).append(r["margin"])
+        elif r["bot_a"] == opp and r["bot_b"] in bots:
+            val.setdefault((r["bot_b"], r["map"]), []).append(-r["margin"])
+    maps = sorted({m for (_, m) in val})
+    base = bots[0]
+    print(f"vs {opp}: margin (fight: health share; game: banked + bag/2 per 1000 gems), per arena = both sides")
+    for b in bots:
+        ms = [sum(val[(b, m)]) for m in maps if len(val.get((b, m), [])) == 2]
+        wins = sum(x > 0 for m in maps for x in val.get((b, m), []))
+        n = sum(len(val.get((b, m), [])) for m in maps)
+        line = f"  {b:22s} games {wins}/{n} won  mean margin {sum(ms) / max(1, len(ms)):+.3f}"
+        if b != base:
+            pw = pl = 0
+            for m in maps:
+                if len(val.get((b, m), [])) == 2 and len(val.get((base, m), [])) == 2:
+                    d = sum(val[(b, m)]) - sum(val[(base, m)])
+                    pw += d > 0.002
+                    pl += d < -0.002
+            z = (pw - pl) / math.sqrt(pw + pl) if pw + pl else 0
+            line += f"  paired vs {base}: {pw}-{pl} (z {z:+.2f})"
+        print(line)
 
 
 def load(tag: str) -> list[dict]:
@@ -271,12 +357,36 @@ def main() -> None:
     p.add_argument("--tag", required=True)
     p.add_argument("--shard")
     p.add_argument("--workers", type=int, default=8)
+    p = sub.add_parser("game")
+    p.add_argument("bots", nargs="+")
+    p.add_argument("--opp", required=True)
+    p.add_argument("--n", type=int, default=150)
+    p.add_argument("--team", type=int, default=0, help="0 = mixed 3/4/5 (5 three times as often)")
+    p.add_argument("--seed", type=int, default=3)
+    p.add_argument("--tag", required=True)
+    p.add_argument("--shard")
+    p.add_argument("--workers", type=int, default=8)
+    p = sub.add_parser("fight")
+    p.add_argument("bots", nargs="+")
+    p.add_argument("--opp", required=True)
+    p.add_argument("--n", type=int, default=150)
+    p.add_argument("--team", type=int, default=5)
+    p.add_argument("--seed", type=int, default=4)
+    p.add_argument("--tag", required=True)
+    p.add_argument("--shard")
+    p.add_argument("--workers", type=int, default=8)
+    p = sub.add_parser("greport")
+    p.add_argument("bots", nargs="+")
+    p.add_argument("--opp", required=True)
+    p.add_argument("--tag", required=True)
     p = sub.add_parser("report")
     p.add_argument("--tag", required=True)
     p = sub.add_parser("fit")
     p.add_argument("--tag", required=True)
     a = ap.parse_args()
-    {"lineups": cmd_lineups, "micro": cmd_micro, "report": cmd_report, "fit": cmd_fit}[a.cmd](a)
+    if a.cmd == "greport":
+        return game_report(a.tag, a.bots, a.opp)
+    {"lineups": cmd_lineups, "micro": cmd_micro, "game": cmd_game, "fight": cmd_fight, "report": cmd_report, "fit": cmd_fit}[a.cmd](a)
 
 
 if __name__ == "__main__":
