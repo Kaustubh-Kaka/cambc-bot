@@ -7,7 +7,7 @@ C++ bot for **CAMBC 2026a**, a MOBA-style game (draft champions, farm camps, tri
 ## Read first
 - **SUMMARY.md** is the condensed rules + API reference. §12 lists engine-verified rules and fuel costs. Use it instead of `GameRules.md` / `BotAPICpp.md`, which are large (grep them for edge cases only).
 - **STRATEGY.md** holds the architecture, roadmap and a running log of experiment results, with every adopted version and why. Update it when you finish an experiment.
-  - **Start with its "Current status" block (§4)**: the latest bot, the platform record, unmerged work and the **ordered TODO list** (latest log entries 8d–8h).
+  - **Start with its "Current status" block (§4)**: the latest bot, the scrim batches and baselines, the direction (no parameter search; structural changes judged by scrims) and the candidate work list (latest log entries 8l–8n).
 - `report-v3.md` is an older external analysis, trimmed to its verified parts.
 
 ## Commands
@@ -69,7 +69,7 @@ pool_eval/map_eval/heldout stamp each bot's result dir with a hash of its source
 `bots/hybrid` (versions 13-14) is the older line: Forge 4.6 by let's larp (`larp/cambc`, a read-only clone: never edit it; copying its code into our bots is fine) + our additions, all in `config.h` and marked "Hybrid" in the code. See STRATEGY 8h.
 - **Forge structure:** `brain.cpp` per-turn chain (channels -> spawn shop -> winning tribute -> champion fights -> low-HP recall -> distress -> capture -> tribute/shop -> farm), `choose_target`/`plan_group` (party size from need/t_kill), `combat.cpp` camp fights, `fight.cpp` champion fights (burst/advantage model), `shop.cpp` build plans (family*10+stat codes), `draft.cpp` lineup by map size, `team.cpp` shared memory, `world.cpp` static map + fields.
 - **Our additions:** `World::map_id` (main-bot's FNV layout hash = `harness.MAP_IDS`) and the `mapid` telemetry line with `kBotVersion` (platform tools); **`kMapRules`** = per-map build plan and kite switch (maps_var/ variants only move walls and keep their map's id, so `farm_speed.py --opp opp-forge46 --variants 0-9` judges a table entry on 22 games per map); spell kiting (`kSpellKite`, `kite_group`/`kite_dps` in combat.cpp, `plan_group`); caster draft on gold races without monoliths (stampede); Health-first build (`kMeleePlan`/`kCasterPlan`).
-- Judge changes with `pool_eval.py <cand> hybrid-vN --paired --set latest` (make_pool's hardest-opponent set; pool v4 is saturated at 304/306), per map with `farm_speed.py <variants> --opp <opp> --maps <m> --variants 0-9` (22 games per map and opponent; a mirror is 11/22), then scrims (strong batch: `replays/scrims-2026-10-17o.json`, top 7 + PTN Hyperion + Let's LARP).
+- Judge changes locally with `farm_speed.py hybrid2 <cand> --opp opp-larp23|opp-fx2-meta|opp-fx-caster --maps <the 14 contact maps> --variants 0-9` (308 games per opponent; a regression guard: Forge-family opponents misjudge some fight changes) and `--variants 99-99` vs idle (race maps must replay identically), then by paired scrims vs the top 10: fight batch `replays/scrims-2026-10-18k.json`, mixed `18l`, race `18f` (STRATEGY §4 status). `pool_eval.py --set latest` is saturated (304/306).
 
 ## Architecture of the previous line (bots/main-bot/src)
 - **Lifecycle:** `main.cpp` runs one persistent process per champion, plus a separate draft process from the same binary (`cambc::is_draft()`). State persists between turns.
