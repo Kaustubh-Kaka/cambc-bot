@@ -9,7 +9,7 @@
 namespace cfg {
 
 // Hybrid identity: platform tools read `T|round|champion|mapid|id=<map hash> ver=<n>`.
-constexpr int kBotVersion = 32;
+constexpr int kBotVersion = 33;
 
 // ---- Hybrid: per-map rules (tools/port_hybrid.py RULES) -----------------------------------
 // Keyed by World::map_id (tools/harness.py MAP_IDS); maps_var/ variants only move walls and keep their map's id.
@@ -380,5 +380,29 @@ constexpr int kDisengageRounds = 10;        //   within kDisengageRadius of wher
 constexpr int kDisengageRadius = 9;         //   sight of the enemy and walked straight back to their camp: chip damage, deaths)
 constexpr unsigned kDisengageMaps[] = { 0x539f961fu };  // swirl only (variants 0-9 x 3 opponents: swirl 21 -> 38 of 66; on the
                                             //   other 13 contact maps 487 -> 417: stepping away hands the camps over)
+
+// ---- Fight simulator (invisibleAgain, STRATEGY 8o) -------------------------------------
+// Replaces the advantage-ratio thresholds (engage / back off / danger retreat) with a forward simulation of
+// the local fight: me, allies near it and remembered enemies, played for kSimRounds rounds under three plans
+// for our side (engage the best target, hold and hit what is in reach, retreat), the enemies always pressing
+// in. The best-scoring plan is taken. Kits come from the engine designs (fight.cpp kits), so a new champion
+// is simulated without code changes.
+constexpr bool kFightSim = false;          // v33 lost its A/B (fight 11 -> 11, mixed 26 -> 21; 8o): off, code kept for variants
+constexpr int kSimMode = 3;                 // bit 1: the simulation decides engaging, bit 2: retreating / backing off
+constexpr int kSimRounds = 3;               // rounds played forward
+constexpr int kSimMaxUnits = 12;
+constexpr int kSimRadius = 8;               // units within this many tiles of me take part
+constexpr float kSimGemValue = 100.0f;      // a body carrying this many gems is worth two bodies
+constexpr float kSimLossWeight = 1.0f;      // our deaths count this much against kills
+constexpr float kSimHpWeight = 0.5f;        // health lost (fraction of max, both sides) per body-equivalent
+constexpr float kSimTailWeight = 0.5f;      // weight of the square-law projection of the fight left at the horizon
+constexpr float kSimWoundedHp = 0.35f;      // other bodies (both teams) below this share of their health back off
+constexpr float kSimPressRatio = 0.8f;      // the enemies press in if their strength (health x damage) is at least this x ours
+constexpr float kSimEngageMargin = 0.05f;   // engage only if it beats holding by this much
+constexpr float kSimRetreatMargin = 0.05f;  // retreat only if it beats holding by this much
+constexpr float kSimDecisive = 0.15f;       // the simulation overrides the threshold rules only when its plan beats both
+                                            //   others by this much
+constexpr int kSimMinFuel = 45000;          // below this much fuel left: the old threshold rules decide
+constexpr int kSimFuelFloor = 30000;        // ... and the simulation stops (verdict dropped) below this much
 
 } // namespace cfg

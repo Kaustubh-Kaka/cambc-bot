@@ -539,6 +539,485 @@ std::vector<int> order_from(int first) {
     return order;
 }
 
+// ---- Fight simulator (kFightSim) ------------------------------------------------------------
+// The local fight played forward kSimRounds rounds. Our side follows one plan (engage the most valuable
+// target in reach, hold and hit what is in reach, retreat); the enemies always press in on the most valuable
+// target they can reach (the top teams stand and fight). Units act alternately by team, the starting team
+// swapping every round, with one move, one basic attack and one cast each and the kits read from the engine:
+// ranged units cannot move and attack, "excludes walking" spells need a turn without a step, stuns skip the
+// next turn, resets give a second attack, dashes move two tiles, shields absorb, heals restore, Ren reflects,
+// Varg splashes, Cassi and Issac die together. Space is the matrix of pairwise Chebyshev distances only: a
+// step toward a target shortens that distance and those to units beyond it, a step back lengthens those to
+// the opponents within 4 (walls and stacking are ignored over the short horizon). Fuel: wasm costs 40-70
+// fuel per inner-loop iteration and tile moves cost ~600 each, so nothing here touches the map.
+namespace sim {
+
+enum Plan : int { kEngage = 0, kHold = 1, kRetreat = 2 };
+constexpr int kMax = cfg::kSimMaxUnits;
+
+struct U {
+    vec2 pos{};
+    float hp = 0, max_hp = 1, str = 0, foc = 0, shield = 0, value = 1;
+    const Kit* kit = nullptr;
+    std::int8_t cd[2] = { 0, 0 };
+    std::int8_t reach[2] = { -1, -1 }; // damage spell reach per slot (range + area radius), -1 = none
+    std::int8_t k_heal = -1, k_shield = -1, k_dash = -1, k_reset = -1;
+    std::int8_t team = 0, range = 1, partner = -1;
+    bool melee = true, alive = true, acts = true, stunned = false;
+    bc::champion_type type{};
+    int enemy = -1; // index in world.enemies (visible enemies only)
+};
+
+struct State {
+    std::array<U, kMax> u{};
+    std::uint8_t d[kMax][kMax]{};  // pairwise Chebyshev distances (capped at 99)
+    std::int8_t side[2][kMax]{};   // unit indices per team
+    std::int8_t ns[2] = { 0, 0 };
+    int n = 0;
+    bool press = true;             // the enemies press in (else they hold and hit what comes in reach)
+};
+
+inline int sgn(int v) { return (v > 0) - (v < 0); }
+inline int dist(vec2 a, vec2 b) {
+    int dx = a.x - b.x, dy = a.y - b.y;
+    dx = dx < 0 ? -dx : dx;
+    dy = dy < 0 ? -dy : dy;
+    return dx > dy ? dx : dy;
+}
+
+void kill(State& s, int i) {
+    U& v = s.u[i];
+    if (!v.alive) return;
+    v.alive = false;
+    v.hp = 0;
+    if (v.partner >= 0) kill(s, v.partner);
+}
+
+void deal(State& s, int src, int dst, float dmg) {
+    U& v = s.u[dst];
+    if (!v.alive || dmg <= 0) return;
+    if (v.shield > 0) {
+        const float a = std::min(v.shield, dmg);
+        v.shield -= a;
+        dmg -= a;
+    }
+    v.hp -= dmg;
+    if (v.type == bc::champion_type::ren && s.u[src].alive) { // retaliation, even as Ren dies
+        U& a = s.u[src];
+        a.hp -= 0.2f * v.foc;
+        if (a.hp <= 0) kill(s, src);
+    }
+    if (v.hp <= 0) kill(s, dst);
+}
+
+void stun(State& s, int t) {
+    if (s.u[t].alive && s.u[t].type != bc::champion_type::marcella) s.u[t].stunned = true;
+}
+
+void basic(State& s, int i, int t) {
+    const float str = s.u[i].str;
+    deal(s, i, t, str);
+    if (s.u[i].type == bc::champion_type::varg) { // splash on the target's neighbours
+        const int foe = 1 - s.u[i].team;
+        for (int q = 0; q < s.ns[foe]; ++q) {
+            const int j = s.side[foe][q];
+            if (j != t && s.u[j].alive && s.d[t][j] <= 1) deal(s, i, j, str);
+        }
+    }
+}
+
+// Damage, stun or area spell from slot k on target t (area spells land on its tile).
+void cast(State& s, int i, int k, int t) {
+    U& u = s.u[i];
+    const KitSpell& c = (*u.kit)[static_cast<std::size_t>(k)];
+    u.cd[k] = 8;
+    const float dmg = c.mod * u.foc;
+    if (c.kind == bc::ability_kind::aoe_damage) {
+        const int r = static_cast<int>(c.radius);
+        const int foe = 1 - u.team;
+        for (int q = 0; q < s.ns[foe]; ++q) {
+            const int j = s.side[foe][q];
+            if (!s.u[j].alive || s.d[t][j] > r) continue;
+            deal(s, i, j, dmg);
+            if (c.stun) stun(s, j);
+        }
+    } else {
+        deal(s, i, t, dmg);
+        if (c.stun) stun(s, t);
+    }
+}
+
+// The best ready damage spell that reaches distance dd (no "excludes walking" one after a step).
+int best_spell(const U& u, int dd, bool allow_excl) {
+    int best = -1;
+    float bv = 0;
+    for (int k = 0; k < 2; ++k) {
+        if (u.reach[k] < 0 || u.cd[k] > 0 || dd > u.reach[k]) continue;
+        const KitSpell& c = (*u.kit)[static_cast<std::size_t>(k)];
+        if (c.excl && !allow_excl) continue;
+        const float v = c.mod * u.foc + (c.stun ? 50.0f : 0.0f);
+        if (v > bv || best < 0) { bv = v; best = k; }
+    }
+    return best;
+}
+
+// One step toward unit t: the distance to t shrinks (not below 1), and so does the distance to every unit
+// closer to t than to me (it lies ahead).
+void step_toward(State& s, int i, int t) {
+    if (s.d[i][t] <= 1) return;
+    for (int j = 0; j < s.n; ++j) {
+        if (j == i) continue;
+        const int dj = s.d[i][j];
+        if (j == t || (s.d[t][j] < dj && dj > 1)) s.d[i][j] = s.d[j][i] = static_cast<std::uint8_t>(dj - 1);
+    }
+}
+
+// One step back: one tile farther from every opponent within 8.
+void step_away(State& s, int i) {
+    const int foe = 1 - s.u[i].team;
+    for (int q = 0; q < s.ns[foe]; ++q) {
+        const int j = s.side[foe][q];
+        if (s.d[i][j] <= 8) s.d[i][j] = s.d[j][i] = static_cast<std::uint8_t>(s.d[i][j] + 1);
+    }
+}
+
+void tick(U& u) {
+    if (u.cd[0] > 0) --u.cd[0];
+    if (u.cd[1] > 0) --u.cd[1];
+}
+
+void act(State& s, int i, int plan) {
+    U& u = s.u[i];
+    if (!u.alive || !u.acts) return;
+    if (u.stunned) { u.stunned = false; tick(u); return; }
+    // One scan of the opponents: the nearest, the best target within the plan's reach, the weakest in range.
+    const int foe = 1 - u.team;
+    const int budget = plan == kHold ? 0 : 3;
+    int rch = u.range;
+    for (int k = 0; k < 2; ++k)
+        if (u.reach[k] > rch && u.cd[k] <= 0) rch = u.reach[k];
+    int best = -1, weak = -1, nearest = 99;
+    float bs = 0;
+    for (int q = 0; q < s.ns[foe]; ++q) {
+        const int j = s.side[foe][q];
+        const U& o = s.u[j];
+        if (!o.alive) continue;
+        const int dd = s.d[i][j];
+        if (dd < nearest) nearest = dd;
+        if (dd <= u.range && (weak < 0 || o.hp < s.u[weak].hp)) weak = j;
+        const int gap = dd - rch;
+        if (gap > budget) continue;
+        const float sc = o.value / (std::max(50.0f, o.hp) * (1.0f + 0.35f * static_cast<float>(gap > 0 ? gap : 0)));
+        if (sc > bs) { bs = sc; best = j; }
+    }
+    if (nearest == 99) { tick(u); return; }
+    bool cast_done = false;
+    // Support casts: heal the ally missing the most, shield myself when threatened.
+    if (u.k_heal >= 0 && u.cd[u.k_heal] <= 0) {
+        const KitSpell& c = (*u.kit)[static_cast<std::size_t>(u.k_heal)];
+        const float amount = c.mod * u.foc;
+        int h = -1;
+        float miss = amount * 0.5f;
+        for (int q = 0; q < s.ns[u.team]; ++q) {
+            const int j = s.side[u.team][q];
+            const U& a = s.u[j];
+            if (j != i && a.alive && s.d[i][j] <= static_cast<int>(c.range) && a.max_hp - a.hp > miss) { miss = a.max_hp - a.hp; h = j; }
+        }
+        if (h >= 0) {
+            s.u[h].hp = std::min(s.u[h].max_hp, s.u[h].hp + amount);
+            u.cd[u.k_heal] = 8;
+            cast_done = true;
+        }
+    }
+    if (!cast_done && u.k_shield >= 0 && u.cd[u.k_shield] <= 0 && nearest <= 2 && u.hp < 0.9f * u.max_hp) {
+        u.shield = (*u.kit)[static_cast<std::size_t>(u.k_shield)].mod * u.foc;
+        u.cd[u.k_shield] = 8;
+        cast_done = true;
+    }
+    if (plan == kRetreat) {
+        if (u.melee && weak >= 0) basic(s, i, weak);
+        if (!cast_done && u.k_dash >= 0 && u.cd[u.k_dash] <= 0 && nearest <= 2) {
+            step_away(s, i);
+            step_away(s, i);
+            u.cd[u.k_dash] = 8;
+        }
+        if (nearest <= 4) step_away(s, i);
+        tick(u);
+        return;
+    }
+    if (best < 0) {
+        if (weak >= 0) basic(s, i, weak);
+        tick(u);
+        return;
+    }
+    const int t = best;
+    int dd = s.d[i][t];
+    // 1. A damage spell that reaches from here: cast it without a step (stand and fight).
+    const int sk = cast_done ? -1 : best_spell(u, dd, true);
+    bool moved = false;
+    if (sk >= 0 && (*u.kit)[static_cast<std::size_t>(sk)].excl) {
+        cast(s, i, sk, t);
+        cast_done = true;
+    } else if (plan == kEngage && dd > u.range) {
+        if (!cast_done && u.melee && dd >= 3 && u.k_dash >= 0 && u.cd[u.k_dash] <= 0) {
+            step_toward(s, i, t);
+            step_toward(s, i, t);
+            u.cd[u.k_dash] = 8;
+            cast_done = true;
+        }
+        step_toward(s, i, t);
+        moved = true;
+        dd = s.d[i][t];
+    }
+    // 2. Basic attack: the target if in range, else (no step taken) the weakest in range.
+    int bt = s.u[t].alive && dd <= u.range ? t : (!moved && weak >= 0 && s.u[weak].alive ? weak : -1);
+    bool attacked = false;
+    if (bt >= 0 && (u.melee || !moved)) {
+        basic(s, i, bt);
+        attacked = true;
+    }
+    // 3. The cast left: a spell that still reaches the target, else a reset for a second attack.
+    if (!cast_done && s.u[t].alive) {
+        const int k2 = best_spell(u, s.d[i][t], !moved);
+        if (k2 >= 0) {
+            cast(s, i, k2, t);
+        } else if (attacked && u.k_reset >= 0 && u.cd[u.k_reset] <= 0 && s.u[bt].alive) {
+            basic(s, i, bt);
+            u.cd[u.k_reset] = 8;
+        }
+    }
+    tick(u);
+}
+
+// What unit i does under our plan: me (unit 0) follows it; other bodies below kSimWoundedHp of their health
+// back off (both teams pull wounded bodies out). My allies hold (fight what is in reach): each runs its own
+// decision from its own view, and assuming they follow my plan sent bodies into fights alone (local, larp23:
+// 52 -> 60 of 84 wins, deaths 7.0 -> 5.3 a game). The enemies press in if their side is about as strong as
+// ours (else they hold). Tried and worse: enemies holding against our engage and acting first (41-50 of 84).
+int plan_of(const State& s, int i, int plan) {
+    if (i == 0) return plan;
+    const U& u = s.u[i];
+    if (u.hp < cfg::kSimWoundedHp * u.max_hp) return kRetreat;
+    if (u.team == 0) return kHold;
+    return s.press ? kEngage : kHold;
+}
+
+// False if the fuel ran short (the verdict is then dropped: a suspended turn costs more than a rough call).
+bool play(State& s, int plan) {
+    const int no = s.ns[0], nt = s.ns[1];
+    const int m = std::max(no, nt);
+    for (int r = 0; r < cfg::kSimRounds; ++r) {
+        if (bc::fuel_remaining() < static_cast<std::uint64_t>(cfg::kSimFuelFloor)) return false;
+        const bool us_first = (r & 1) == 0;
+        for (int k = 0; k < m; ++k) {
+            const int a = us_first ? (k < no ? s.side[0][k] : -1) : (k < nt ? s.side[1][k] : -1);
+            const int b = us_first ? (k < nt ? s.side[1][k] : -1) : (k < no ? s.side[0][k] : -1);
+            if (a >= 0) act(s, a, plan_of(s, a, plan));
+            if (b >= 0) act(s, b, plan_of(s, b, plan));
+        }
+    }
+    return true;
+}
+
+// Damage per turn over a long exchange: basic attacks (a reset adds one every 8 turns) plus spells every 8.
+float dpt(const U& u) {
+    float dp = u.str * (u.k_reset >= 0 ? 1.125f : 1.0f);
+    for (int k = 0; k < 2; ++k)
+        if (u.reach[k] >= 0) dp += (*u.kit)[static_cast<std::size_t>(k)].mod * u.foc * 0.125f;
+    return dp;
+}
+
+// The fight left at the horizon, settled by the square law: bodies within 4 of an opponent fight on, each
+// side's strength is its health times its damage per turn, the stronger side kills every engaged opponent and
+// loses the share 1 - sqrt(1 - weaker / stronger) of its own bodies.
+float tail(const State& s) {
+    float hp[2] = { 0, 0 }, dps[2] = { 0, 0 }, val[2] = { 0, 0 };
+    for (int i = 0; i < s.n; ++i) {
+        const U& u = s.u[i];
+        if (!u.alive) continue;
+        const int foe = 1 - u.team;
+        bool engaged = false;
+        for (int q = 0; q < s.ns[foe] && !engaged; ++q) {
+            const int j = s.side[foe][q];
+            engaged = s.u[j].alive && s.d[i][j] <= 4;
+        }
+        if (!engaged) continue;
+        hp[u.team] += u.hp;
+        dps[u.team] += dpt(u);
+        val[u.team] += u.value;
+    }
+    if (hp[0] <= 0 || hp[1] <= 0) return 0;
+    const float a = hp[0] * dps[0], b = hp[1] * dps[1];
+    if (a >= b) return val[1] - cfg::kSimLossWeight * (1.0f - std::sqrt(1.0f - b / a)) * val[0];
+    return (1.0f - std::sqrt(1.0f - a / b)) * val[1] - cfg::kSimLossWeight * val[0];
+}
+
+// Kills (bodies, carried gems) minus our losses, plus the health traded and the projected rest of the fight.
+float score(const State& s0, const State& s) {
+    float v = cfg::kSimTailWeight * tail(s);
+    for (int i = 0; i < s.n; ++i) {
+        const U& a = s.u[i];
+        const U& o = s0.u[i];
+        if (!a.alive) v += a.team == 1 ? o.value : -cfg::kSimLossWeight * o.value;
+        else v += (a.team == 1 ? 1.0f : -1.0f) * cfg::kSimHpWeight * (o.hp - a.hp) / o.max_hp;
+    }
+    return v;
+}
+
+void set_kit(U& u, bc::champion_type type) {
+    u.type = type;
+    u.kit = kit_of(type);
+    if (!u.kit) return;
+    for (int k = 0; k < 2; ++k) {
+        const KitSpell& c = (*u.kit)[static_cast<std::size_t>(k)];
+        if (!c.valid) continue;
+        const auto kind = c.kind;
+        if (is_damage(kind) && (c.mod > 0 || c.stun))
+            u.reach[k] = static_cast<std::int8_t>(c.range + (kind == bc::ability_kind::aoe_damage ? c.radius : 0.0f));
+        else if (kind == bc::ability_kind::heal) u.k_heal = static_cast<std::int8_t>(k);
+        else if (kind == bc::ability_kind::shield) u.k_shield = static_cast<std::int8_t>(k);
+        else if (kind == bc::ability_kind::dash) u.k_dash = static_cast<std::int8_t>(k);
+        else if (kind == bc::ability_kind::attack_reset) u.k_reset = static_cast<std::int8_t>(k);
+    }
+}
+
+U unit_from(const Seen& e, int team) {
+    U u;
+    u.pos = e.pos;
+    u.hp = e.hp;
+    u.max_hp = e.max_hp;
+    u.str = e.str;
+    u.foc = e.foc;
+    u.range = static_cast<std::int8_t>(e.range);
+    u.melee = e.range <= 1;
+    set_kit(u, e.type);
+    u.team = static_cast<std::int8_t>(team);
+    const int age = world.round - e.seen;
+    for (int k = 0; k < 2; ++k) u.cd[k] = static_cast<std::int8_t>(std::clamp(e.cd[k] - age, 0, 99));
+    u.value = 1.0f + static_cast<float>(e.gems) / cfg::kSimGemValue;
+    return u;
+}
+
+void add(State& s, const U& u) {
+    const int i = s.n++;
+    s.u[i] = u;
+    s.side[u.team][s.ns[u.team]++] = static_cast<std::int8_t>(i);
+}
+
+bool build(State& s) {
+    s.n = 0;
+    s.ns[0] = s.ns[1] = 0;
+    {
+        U m;
+        m.pos = me.pos;
+        m.hp = me.hp;
+        m.max_hp = me.max_hp;
+        m.str = me.str;
+        m.foc = me.foc;
+        m.range = static_cast<std::int8_t>(me.range);
+        m.melee = me.range <= 1;
+        set_kit(m, me.type);
+        m.acts = !(me.recalling || me.submitting || me.teleporting);
+        m.value = 1.0f + static_cast<float>(me.gems) / cfg::kSimGemValue;
+        for (const auto& a : me.abilities) {
+            if (a.slot < 0 || a.ready) continue;
+            std::int32_t cd = 8;
+            if (bc::detail::sdk_champion_cooldown(me.handle, static_cast<std::uint32_t>(a.slot), &cd) != 0) cd = 8;
+            m.cd[a.slot] = static_cast<std::int8_t>(std::clamp<std::int32_t>(cd, 1, 99));
+        }
+        add(s, m);
+    }
+    for (const auto& e : world.ghosts) {
+        if (s.n >= kMax) break;
+        if (burst_dist(e, me.pos) > cfg::kSimRadius) continue;
+        U u = unit_from(e, 1);
+        u.acts = !(e.submitting || e.teleporting);
+        if (e.seen == world.round)
+            for (std::size_t i = 0; i < world.enemies.size(); ++i)
+                if (world.enemies[i].handle == e.handle) { u.enemy = static_cast<int>(i); break; }
+        add(s, u);
+    }
+    if (s.ns[1] == 0) return false;
+    for (const auto& a : world.allies) {
+        if (s.n >= kMax) break;
+        bool near = cheb(a.pos, me.pos) <= 8;
+        for (int q = 0; q < s.ns[1] && !near; ++q)
+            if (cheb(s.u[s.side[1][q]].pos, a.pos) <= 8) near = true;
+        if (!near) continue;
+        U u = unit_from(a, 0);
+        std::uint32_t gems = 0;
+        if (bc::detail::sdk_champion_gems(a.handle, &gems) == 0) u.value = 1.0f + static_cast<float>(gems) / cfg::kSimGemValue;
+        u.acts = !(a.recalling || a.submitting || a.teleporting);
+        add(s, u);
+    }
+    // Cassi and Issac die together: link the pair, or count the partner out of the fight in the value.
+    for (int i = 0; i < s.n; ++i) {
+        const auto t = s.u[i].type;
+        if (t != bc::champion_type::cassi && t != bc::champion_type::issac) continue;
+        const auto other = t == bc::champion_type::cassi ? bc::champion_type::issac : bc::champion_type::cassi;
+        for (int j = 0; j < s.n; ++j)
+            if (s.u[j].team == s.u[i].team && s.u[j].type == other) s.u[i].partner = static_cast<std::int8_t>(j);
+        if (s.u[i].partner < 0) s.u[i].value += 1.0f;
+    }
+    for (int i = 0; i < s.n; ++i)
+        for (int j = i; j < s.n; ++j) {
+            const int dd = std::min(dist(s.u[i].pos, s.u[j].pos), 99);
+            s.d[i][j] = s.d[j][i] = static_cast<std::uint8_t>(dd);
+        }
+    float hp[2] = { 0, 0 }, dp[2] = { 0, 0 };
+    for (int i = 0; i < s.n; ++i) {
+        hp[s.u[i].team] += s.u[i].hp;
+        dp[s.u[i].team] += dpt(s.u[i]);
+    }
+    s.press = hp[1] * dp[1] >= cfg::kSimPressRatio * hp[0] * dp[0];
+    return true;
+}
+
+struct Verdict {
+    bool valid = false;
+    int plan = kHold;
+    float score[3] = { 0, 0, 0 };
+    int focus = -1; // index in world.enemies of my engage target (-1: none visible)
+};
+
+Verdict decide() {
+    Verdict v;
+    if (bc::fuel_remaining() < static_cast<std::uint64_t>(cfg::kSimMinFuel)) return v;
+    State s0;
+    if (!build(s0)) return v;
+    for (int p = 0; p < 3; ++p) {
+        State s = s0;
+        if (!play(s, p)) return v;
+        v.score[p] = score(s0, s);
+    }
+    const float e = v.score[kEngage], h = v.score[kHold], r = v.score[kRetreat];
+    if (e >= h + cfg::kSimEngageMargin && e >= r) v.plan = kEngage;
+    else if (r >= h + cfg::kSimRetreatMargin && r > e) v.plan = kRetreat;
+    // Decisive only: the chosen plan beats both others by kSimDecisive (else the threshold rules decide; nothing
+    // within the horizon, or an outcome my plan does not change, says nothing about the choice).
+    const float top = v.score[v.plan];
+    v.valid = true;
+    for (int p = 0; p < 3; ++p)
+        if (p != v.plan && top - v.score[p] < cfg::kSimDecisive) v.valid = false;
+    // My engage target: the same choice the simulation made for me on its first turn.
+    int best = -1;
+    float bs = 0;
+    int rch = s0.u[0].range;
+    for (int k = 0; k < 2; ++k)
+        if (s0.u[0].reach[k] > rch && s0.u[0].cd[k] <= 0) rch = s0.u[0].reach[k];
+    for (int q = 0; q < s0.ns[1]; ++q) {
+        const int j = s0.side[1][q];
+        const int gap = s0.d[0][j] - rch;
+        if (gap > 3) continue;
+        const float sc = s0.u[j].value / (std::max(50.0f, s0.u[j].hp) * (1.0f + 0.35f * static_cast<float>(gap > 0 ? gap : 0)));
+        if (sc > bs) { bs = sc; best = j; }
+    }
+    if (best >= 0) v.focus = s0.u[best].enemy;
+    return v;
+}
+
+} // namespace sim
+
 } // namespace
 
 float move_danger(vec2 p) { return champ_danger_at(p); }
@@ -662,10 +1141,16 @@ bool handle_champions() {
             return true;
         }
     }
+    // kFightSim: the simulated plan replaces the threshold rules (kSimMode bit 1: engage, bit 2: retreat and
+    // back off; a dropped verdict leaves the rules in charge).
+    const sim::Verdict v = cfg::kFightSim ? sim::decide() : sim::Verdict{};
+    const bool sim_engage = v.valid && (cfg::kSimMode & 1);
+    const bool sim_retreat = v.valid && (cfg::kSimMode & 2);
+    LOG("  fight: sim engage %d hold %d retreat %d\n", (int)(v.score[0] * 100), (int)(v.score[1] * 100), (int)(v.score[2] * 100));
     // 2. The next enemy turn could kill me (or nearly): get out.
-    if (danger >= me.hp * safety) {
+    if (sim_retreat ? v.plan == sim::kRetreat : danger >= me.hp * safety) {
         LOG("  fight: retreat danger %d hp %d\n", (int)danger, (int)me.hp);
-        FIGHT_BRANCH(1);
+        FIGHT_BRANCH(danger >= me.hp * safety ? 1 : 3);
         if (cfg::kDistress && !team_share_on()) team.set_distress(true);
         mark_disengage();
         retreat();
@@ -681,9 +1166,11 @@ bool handle_champions() {
     // A live team fight: stay in it down to kTeamCommitAdv (backing off mid-fight hands out free hits).
     const bool commit = live && b.adv_engage < need_adv;
     if (live) need_adv = std::min(need_adv, cfg::kTeamCommitAdv);
-    if (b.adv_engage >= need_adv && me.hp_frac() >= (live ? 0.2f : cfg::kEngageMinHp)) {
+    const bool engage = sim_engage ? v.plan == sim::kEngage : b.adv_engage >= need_adv && me.hp_frac() >= (live ? 0.2f : cfg::kEngageMinHp);
+    if (engage) {
         const float budget = me.role.melee ? cfg::kEngageGap : cfg::kEngageGapCaster;
-        const int t = tfl ? focus_pick(budget) : pick_target(budget);
+        int t = sim_engage ? v.focus : -1;
+        if (t < 0) t = tfl ? focus_pick(budget) : pick_target(budget);
         if (t >= 0) {
             LOG("  fight: engage adv %d/100%s\n", (int)(b.adv * 100), commit ? " (team commit)" : "");
             if (tfl) {
@@ -696,32 +1183,34 @@ bool handle_champions() {
             return true;
         }
     }
-    // 3b. Wounded ranged bodies do not linger near enemy champions.
-    if (!me.role.melee && me.hp_frac() < cfg::kSquishyAwayHp && b.nearest <= cfg::kSquishyAwayDist && b.adv < 4.0f) {
-        retreat();
-        opportunistic_actions();
-        return true;
-    }
-    // 4. Clearly losing (or carrying a lot near enemies): back off before contact.
-    const bool rich = me.gems >= static_cast<std::uint32_t>(cfg::kRichGems) && b.adv < 2.0f;
-    // Standoff: enemies hovering at the edge of the retreat radius without closing in or
-    // hitting us must not freeze us forever.
-    static int standoff = 0, last_nearest = 99, last_round = -10;
-    if (world.round - last_round > 1) standoff = 0;
-    const bool pressed = me.damaged || b.nearest < last_nearest || b.nearest <= 2;
-    if ((b.adv < cfg::kRetreatAdv || rich) && b.nearest <= cfg::kRetreatRadius && !pressed) ++standoff; else if (pressed) standoff = 0;
-    last_nearest = b.nearest;
-    last_round = world.round;
-    const bool ignore_hover = cfg::kStandoffRounds > 0 && standoff > cfg::kStandoffRounds && me.hp_frac() >= 0.5f &&
-                              (!cfg::kStandoffTouchingOnly || dplan.touching_spawns);
-    if ((b.adv < cfg::kRetreatAdv || rich) && b.nearest <= cfg::kRetreatRadius && !ignore_hover) {
-        LOG("  fight: back off adv %d/100\n", (int)(b.adv * 100));
-        FIGHT_BRANCH(rich && b.adv >= cfg::kRetreatAdv ? 4 : 3);
-        if (cfg::kDistress && !rich && !team_share_on()) team.set_distress(true);
-        mark_disengage();
-        retreat();
-        opportunistic_actions();
-        return true;
+    if (!sim_retreat) {
+        // 3b. Wounded ranged bodies do not linger near enemy champions.
+        if (!me.role.melee && me.hp_frac() < cfg::kSquishyAwayHp && b.nearest <= cfg::kSquishyAwayDist && b.adv < 4.0f) {
+            retreat();
+            opportunistic_actions();
+            return true;
+        }
+        // 4. Clearly losing (or carrying a lot near enemies): back off before contact.
+        const bool rich = me.gems >= static_cast<std::uint32_t>(cfg::kRichGems) && b.adv < 2.0f;
+        // Standoff: enemies hovering at the edge of the retreat radius without closing in or
+        // hitting us must not freeze us forever.
+        static int standoff = 0, last_nearest = 99, last_round = -10;
+        if (world.round - last_round > 1) standoff = 0;
+        const bool pressed = me.damaged || b.nearest < last_nearest || b.nearest <= 2;
+        if ((b.adv < cfg::kRetreatAdv || rich) && b.nearest <= cfg::kRetreatRadius && !pressed) ++standoff; else if (pressed) standoff = 0;
+        last_nearest = b.nearest;
+        last_round = world.round;
+        const bool ignore_hover = cfg::kStandoffRounds > 0 && standoff > cfg::kStandoffRounds && me.hp_frac() >= 0.5f &&
+                                  (!cfg::kStandoffTouchingOnly || dplan.touching_spawns);
+        if ((b.adv < cfg::kRetreatAdv || rich) && b.nearest <= cfg::kRetreatRadius && !ignore_hover) {
+            LOG("  fight: back off adv %d/100\n", (int)(b.adv * 100));
+            FIGHT_BRANCH(rich && b.adv >= cfg::kRetreatAdv ? 4 : 3);
+            if (cfg::kDistress && !rich && !team_share_on()) team.set_distress(true);
+            mark_disengage();
+            retreat();
+            opportunistic_actions();
+            return true;
+        }
     }
     // 5. Even fight: never stand in an enemy's reach doing something else.
     //    Channelers in reach get stunned / hit; an enemy I can strike this turn gets
