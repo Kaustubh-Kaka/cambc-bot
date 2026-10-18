@@ -657,6 +657,19 @@ void fight_enemies(const std::vector<int>& order, bool chase) {
         }
     }
 
+    // kSpellOrder 1: single-target damage before the stun; 2: the area spell first when it hits 2+ champions.
+    if (cfg::kSpellOrder == 1 && cast_ok(dmg)) {
+        for (int i : order) {
+            const auto& e = world.enemies[i];
+            if (cheb(me.pos, e.pos) > static_cast<int>(dmg->range)) continue;
+            try { if (cast_on(dmg, champ_obj(e))) return; } catch (const std::exception&) {}
+        }
+    }
+    if (cfg::kSpellOrder == 2 && cast_ok(aoe)) {
+        int hits = 0;
+        auto t = best_aoe_tile(aoe, -2, &hits);
+        if (t && hits >= 2 && cast_ground(aoe, *t)) return;
+    }
     // Stun first: it cancels tributes / recalls and stops the strongest attacker.
     const Seen* stun_tgt = nullptr;
     if (cast_ok(cc)) {
@@ -704,7 +717,8 @@ void opportunistic_actions() {
         const Seen* best = nullptr;
         for (const auto& e : world.enemies)
             if (cheb(e.pos, me.pos) <= me.range &&
-                (!best || (cfg::kTargetScore ? target_score(e) > target_score(*best) : e.hp < best->hp))) best = &e;
+                (!best || (cfg::kTargetRule ? rule_score(e) > rule_score(*best)
+                           : cfg::kTargetScore ? target_score(e) > target_score(*best) : e.hp < best->hp))) best = &e;
         if (best) { try { attack_unit(champ_obj(*best)); } catch (const std::exception&) {} }
     }
     if (me.can_cast && !me.cast) {
@@ -713,7 +727,9 @@ void opportunistic_actions() {
             std::vector<int> order;
             for (std::size_t i = 0; i < world.enemies.size(); ++i)
                 if (cheb(world.enemies[i].pos, me.pos) <= 4) order.push_back(static_cast<int>(i));
-            if (cfg::kTargetScore)
+            if (cfg::kTargetRule)
+                std::sort(order.begin(), order.end(), [](int a, int b) { return rule_score(world.enemies[a]) > rule_score(world.enemies[b]); });
+            else if (cfg::kTargetScore)
                 std::sort(order.begin(), order.end(), [](int a, int b) { return target_score(world.enemies[a]) > target_score(world.enemies[b]); });
             else
                 std::sort(order.begin(), order.end(), [](int a, int b) { return world.enemies[a].hp < world.enemies[b].hp; });

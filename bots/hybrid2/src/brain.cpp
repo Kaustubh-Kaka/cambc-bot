@@ -280,6 +280,15 @@ float score_group(const Group& g, bool current, int d_override = -1) {
     if (cfg::kSharedSightPenalty != 1.0f && team.recent_enemy_near(g.center, 6)) s *= cfg::kSharedSightPenalty;
     // Groups deep on the enemy side are riskier to farm.
     if (g.cheb_enemy + 6 < cheb(g.center, world.my_spawn_c)) s *= 0.85f;
+    if (cfg::kDangerPlace) {
+        const float sep = static_cast<float>(std::max(8, cheb(world.my_spawn_c, world.enemy_spawn_c)));
+        const float r = static_cast<float>(g.cheb_enemy) / sep;
+        const float danger = std::max(0.0f, 1.0f - std::abs(r - 0.45f) / 0.35f);
+        using T = bc::champion_type;
+        const bool tough = me.type == T::varg || me.type == T::ryth || me.type == T::ren || me.type == T::marcella;
+        float frag = cfg::kDangerPlace == 2 ? 1.0f : !me.role.melee ? 1.0f : tough ? (cfg::kDangerPlace == 3 ? -1.0f : -0.5f) : 0.0f;
+        s *= 1.0f - cfg::kDangerPlaceK * danger * frag;
+    }
     // Carrying gems: prefer camps that also lie near an altar.
     if (me.gems > 0 && g.dist_altar < kFar) s *= 1.0f + 0.15f * std::max(0.0f, 1.0f - static_cast<float>(g.dist_altar) / 20.0f);
     // kFreshBonus: early on, a group nobody has killed yet (rows: we opened the third wolf group at
@@ -806,6 +815,23 @@ void decide() {
         if (me.on_spawn && me.hp < me.max_hp - 0.5f) me.can_move = false; // heal at turn end
     }
 
+    // kArena: fight, else walk at the enemy (the nearest one seen, else their spawn).
+    if (cfg::kArena) {
+        act_ = A_CHAMPS;
+        if (cfg::kArena == 2 && handle_champions()) { opportunistic_actions(); return; }
+        if (cfg::kArena == 1 && arena_brawl()) { opportunistic_actions(); return; }
+        // The middle of the map first (the team arrives together), then just outside the enemy spawn (bodies cannot enter it).
+        vec2 goal{ world.W / 2, world.H / 2 };
+        int radius = 1;
+        if (cheb(me.pos, goal) <= 2) { goal = world.enemy_spawn_c; radius = 4; }
+        int bd = 1 << 20;
+        for (const auto& e : world.enemies)
+            if (cheb(e.pos, me.pos) < bd) { bd = cheb(e.pos, me.pos); goal = e.pos; radius = me.range; }
+        if (me.can_move) step_to(ring(goal, radius), true);
+        opportunistic_actions();
+        return;
+    }
+
     // Winning tribute takes absolute priority.
     if (me.gems > 0 && our_score() + static_cast<int>(me.gems) >= static_cast<int>(bc::constants::winning_gems)) {
         act_ = A_WIN_TRIB;
@@ -1073,6 +1099,15 @@ void play_turn() {
                     cfg::kBotVersion, map_key(), map_side(), run_seed());
     }
 
+    if (cfg::kArena) {
+        static bool arena_alive = true;
+        static int arena_deaths = 0;
+        if (!me.alive && arena_alive) ++arena_deaths;
+        arena_alive = me.alive;
+        if (world.round == cfg::kArenaReport)
+            std::printf("T|%d|%s|arena|hp=%d max=%d alive=%d deaths=%d\n", world.round, bc::to_string(me.type).c_str(), static_cast<int>(me.hp),
+                        static_cast<int>(me.max_hp), me.alive ? 1 : 0, arena_deaths);
+    }
 #if FORGE_BLACKBOX
     {
         static bool was_alive = true;
@@ -1136,6 +1171,17 @@ void play_turn() {
                 last_priority = priority;
             }
         } catch (const std::exception&) {
+        }
+    }
+    if (cfg::kPriorityRule) {
+        // kPriorityRule: the team's turn order next round (1 melee first, 2 ranged first, 3 a ready stun first).
+        int priority = 0;
+        if (cfg::kPriorityRule == 1) priority = me.role.melee ? 10 : 0;
+        else if (cfg::kPriorityRule == 2) priority = me.role.melee ? 0 : 10;
+        else if (const Ability* cc = me.find(bc::ability_kind::cc); cc && cc->ready) priority = 10;
+        static int last_rule_priority = -999;
+        if (priority != last_rule_priority) {
+            try { bc::self().set_priority(priority); last_rule_priority = priority; } catch (const std::exception&) {}
         }
     }
     ++act_count_[act_][me.attacked ? 0 : (me.moved ? 1 : 2)];

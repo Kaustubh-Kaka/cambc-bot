@@ -6,6 +6,7 @@
 #include "forge.h"
 
 #include <algorithm>
+#include <utility>
 
 void play_draft() {
     using D = bc::champion_draft;
@@ -67,6 +68,21 @@ void play_draft() {
     if (const cfg::MapRule* r = map_rule(); r && r->casters == 1) {
         plan = { D::prism, D::stellar, D::cassi_and_issac, D::ryth, D::tavi };
         plan.resize(std::min<std::size_t>(plan.size(), std::max<std::uint32_t>(n, 1)));
+    }
+    // kDraftSwap: one champion of the plan for another (arena brawl strength, 8t).
+    for (const auto& [from, to] : { std::pair<int, int>{ cfg::kDraftSwapFrom, cfg::kDraftSwapTo }, std::pair<int, int>{ cfg::kDraftSwap2From, cfg::kDraftSwap2To } }) {
+        if (from < 0 || to < 0 || std::find(plan.begin(), plan.end(), static_cast<D>(to)) != plan.end()) continue;
+        for (auto& p : plan)
+            if (p == static_cast<D>(from)) p = static_cast<D>(to);
+    }
+    // kArena (tools/arena.py): the lineup is written into the arena map, bit i = champion_draft i, as holes on row 0 for the
+    // left spawn (team A), row H-1 for the right one.
+    if (cfg::kArena) {
+        plan.clear();
+        const bc::bitboard holes = bc::map::holes();
+        const int row = world.my_spawn_c.x < world.W / 2 ? 0 : world.H - 1;
+        for (int i = 0; i < 11; ++i)
+            if (holes.is_set(vec2{ i, row })) plan.push_back(static_cast<D>(i));
     }
     // Fallbacks in case the roster or size is unusual.
     for (D extra : { D::vendetta, D::tavi, D::marcella, D::prism, D::willow, D::vesper_vale, D::stellar, D::varg, D::ryth })

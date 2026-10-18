@@ -492,6 +492,23 @@ float target_score(const Seen& e) {
     return s;
 }
 
+// kTargetRule (arena micro switches): the target value that replaces the default in every target choice.
+float rule_score(const Seen& e) {
+    float s;
+    switch (cfg::kTargetRule) {
+    case 1: s = std::max(1.0f, e.threat) / std::max(50.0f, e.hp); break;
+    case 2: s = 1.0f / std::max(50.0f, e.hp); break;
+    case 3: s = 1.0f / (1.0f + static_cast<float>(cheb(e.pos, me.pos))); break;
+    default: s = (e.range > 1 ? 2.0f : 1.0f) / std::max(50.0f, e.hp); break;
+    }
+    if (cfg::kTargetRule != 3) {
+        if (e.type == bc::champion_type::cassi || e.type == bc::champion_type::issac) s *= 2.0f;
+        s *= 1.0f + static_cast<float>(e.gems) / 30.0f;
+    }
+    if (e.submitting || e.recalling) s *= 3.0f;
+    return s;
+}
+
 namespace {
 
 int pick_target(float budget_turns) {
@@ -504,6 +521,7 @@ int pick_target(float budget_turns) {
         float s = (1.0f + static_cast<float>(e.gems) / 30.0f) / std::max(50.0f, e.hp);
         if (e.submitting || e.recalling) s *= 3.0f;
         if (cfg::kTargetScore) s = target_score(e);
+        if (cfg::kTargetRule) s = rule_score(e);
         const int gap = std::max(0, d - me.range);
         if (static_cast<float>(gap) > budget_turns) continue;
         s /= 1.0f + 0.35f * static_cast<float>(gap);
@@ -530,6 +548,7 @@ int focus_pick(float budget_turns) {
         if (e.submitting || e.recalling) s *= 3.0f;
         if (e.type == bc::champion_type::cassi || e.type == bc::champion_type::issac) s *= cfg::kFocusLinkedBonus;
         if (cfg::kTargetScore) s = target_score(e);
+        if (cfg::kTargetRule) s = rule_score(e);
         s /= 1.0f + 0.35f * static_cast<float>(gap);
         if (s > bs) { bs = s; best = static_cast<int>(i); }
     }
@@ -549,7 +568,9 @@ std::vector<int> order_from(int first) {
     std::vector<int> rest;
     for (std::size_t i = 0; i < world.enemies.size(); ++i)
         if (static_cast<int>(i) != first && cheb(world.enemies[i].pos, me.pos) <= 6) rest.push_back(static_cast<int>(i));
-    if (cfg::kTargetScore)
+    if (cfg::kTargetRule)
+        std::sort(rest.begin(), rest.end(), [](int a, int b) { return rule_score(world.enemies[a]) > rule_score(world.enemies[b]); });
+    else if (cfg::kTargetScore)
         std::sort(rest.begin(), rest.end(), [](int a, int b) { return target_score(world.enemies[a]) > target_score(world.enemies[b]); });
     else
         std::sort(rest.begin(), rest.end(), [](int a, int b) { return world.enemies[a].hp < world.enemies[b].hp; });
@@ -1398,7 +1419,7 @@ bool handle_champions() {
             const auto& e = world.enemies[i];
             const int d = cheb(e.pos, me.pos);
             const int strike = me.role.melee ? 2 : me.range;   // melee may step then hit
-            const float key = cfg::kTargetScore ? -target_score(e) : e.hp;
+            const float key = cfg::kTargetRule ? -rule_score(e) : cfg::kTargetScore ? -target_score(e) : e.hp;
             if (d <= strike && key < best_hp) { best_hp = key; reachable = static_cast<int>(i); }
         }
         if (reachable >= 0 && me.hp_frac() >= 0.35f && !(cfg::kCasterNoPoke && !me.role.melee)) {
@@ -1430,4 +1451,20 @@ bool handle_champions() {
         return true;
     }
     return false;
+}
+
+// kArena 1 (tools/arena.py): engage the best target in sight and never retreat.
+bool arena_brawl() {
+    if (world.enemies.empty()) return false;
+    const bool tfl = team_fight_on();
+    g_focus_type = -1;
+    const int t = tfl ? focus_pick(8.0f) : pick_target(8.0f);
+    if (t < 0) return false;
+    if (tfl) {
+        const auto& e = world.enemies[static_cast<std::size_t>(t)];
+        if (team_share_on()) team.post_fight(static_cast<int>(e.type), e.pos);
+        g_focus_type = static_cast<int>(e.type);
+    }
+    fight_enemies(order_from(t), true);
+    return true;
 }

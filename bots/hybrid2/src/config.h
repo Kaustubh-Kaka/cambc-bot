@@ -420,6 +420,32 @@ constexpr float kFocusLinkedBonus = 1.7f;   // focus choice: Cassi / Issac count
 constexpr bool kTargetScore = false;
 constexpr float kLinkedTargetMul = 2.0f;
 constexpr float kRenTargetMul = 0.6f;
+// Arena micro switches (tools/arena.py, STRATEGY 8t; 0 = the code as before). kTargetRule replaces the target value in
+// every target choice (engage pick, focus pick, the order of attacks and spells, leftover attacks): 1 damage per health
+// (threat / health: remove the most damage per hit), 2 lowest health, 3 nearest, 4 ranged bodies first (then lowest
+// health); Cassi / Issac count double in 1, 2 and 4 (one kill takes both bodies), channellers x3 and gems as before.
+constexpr int kTargetRule = 0;
+// kPriorityRule: the team's turn order (set_priority; off = draft order): 1 melee first, 2 ranged first, 3 bodies with a
+// stun ready first.
+constexpr int kPriorityRule = 0;
+// kSpellOrder: 1 single-target damage before the stun, 2 the area spell first when it hits 2+ champions.
+constexpr int kSpellOrder = 0;
+// kArena (tools/arena.py only, never on a real map): the draft reads both lineups from the arena map (pick masks as holes
+// on the border rows) and the champions fight: 1 brawl (engage the best target in sight, never retreat), 2 our real
+// fight rules (handle_champions), both walking at the enemy otherwise; each body reports its health at kArenaReport.
+constexpr int kArena = 0;
+// kDraftSwap (arena 8t: brawl strength per pick is additive, no counters; Stellar > Ryth > Varg > Willow > Prism ~ Marcella ~
+// Tavi > Ren > Vesper > C&I > Vendetta): champion_draft kDraftSwapFrom is replaced by kDraftSwapTo in every lineup (two slots;
+// -1 = off; ryth 0, vesper 1, vendetta 2, C&I 3, stellar 4, prism 5, marcella 6, willow 7, ren 8, varg 9, tavi 10).
+constexpr int kDraftSwapFrom = -1, kDraftSwapTo = -1;
+// kDangerPlace (tools/aggro.py, 8t): platform contact and PvP deaths peak where a cell's Chebyshev distance to the enemy
+// spawn is ~0.45 of the spawn separation (5.2 deaths / 1000 champion-rounds vs 0.6 on our side); danger(r) = tent around
+// 0.45 (zero beyond +-0.35). Group score x (1 - kDangerPlaceK * danger * frag): 1 frag = 1 ranged, -0.5 durable melee
+// (Varg, Ryth, Ren, Marcella), 0 others; 2 frag = 1 for everyone; 3 frag = 1 ranged, -1 durable melee.
+constexpr int kDangerPlace = 0;
+constexpr float kDangerPlaceK = 0.3f;
+constexpr int kDraftSwap2From = -1, kDraftSwap2To = -1;
+constexpr int kArenaReport = 68;
 // kCasterRange4: ranged bodies with a damage spell of range 4 approach their target only to 4 tiles (spell range),
 // never to 3 for a basic attack (our Cassi / Stellar are the frontmost body in 25-30% of contact rounds, Fish's 16-17%).
 constexpr int kCasterRange4 = 0;

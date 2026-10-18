@@ -392,6 +392,8 @@ extern int g_disengage_until;     // kDisengage: no camp target near g_disengage
 extern vec2 g_disengage_from;
 extern int g_focus_type;          // team fight layer: the focus enemy's champion type this turn (-1 = none)
 bool handle_champions();      // champion fights: true if this turn's action was taken
+float rule_score(const Seen& e); // kTargetRule target value (fight.cpp)
+bool arena_brawl();           // kArena 1: engage the best target in sight (tools/arena.py)
 bool channel_safe(int turns); // no stun / lethal damage can land during a channel here
 
 // shop.cpp
