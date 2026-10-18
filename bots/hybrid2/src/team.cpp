@@ -4,6 +4,7 @@
 // to help). Two bytes carry the latest enemy sighting.
 #include "forge.h"
 
+#include <algorithm>
 #include <span>
 
 Team team;
@@ -46,6 +47,42 @@ void Team::read() {
         last_sighting = event;
         sighting_round = world.round - ((world.round - mem[cfg::kSightRoundByte]) & 0xFF);
     }
+    if (team_share_on() && event != last_fight) {
+        // a new fight record: its age from the 4-bit stamp (records never repeat within 16 rounds unnoticed)
+        last_fight = event;
+        fight_round = mem[cfg::kSightZoneByte] == 0 ? -1000 : world.round - ((world.round - (mem[cfg::kSightRoundByte] >> 4)) & 0xF);
+    }
+}
+
+void Team::post_fight(int focus_type, vec2 at) {
+    const auto b6 = static_cast<std::uint8_t>(((world.round & 0xF) << 4) | (focus_type >= 0 && focus_type < 15 ? focus_type + 1 : 0));
+    const auto b7 = static_cast<std::uint8_t>(1 + std::min(14, std::max(0, at.x) / 7) + 15 * std::min(14, std::max(0, at.y) / 7));
+    if (mem[cfg::kSightRoundByte] == b6 && mem[cfg::kSightZoneByte] == b7) return;
+    bc::shared_memory[cfg::kSightRoundByte] = b6;
+    bc::shared_memory[cfg::kSightZoneByte] = b7;
+    mem[cfg::kSightRoundByte] = b6;
+    mem[cfg::kSightZoneByte] = b7;
+    last_fight = b6 | (static_cast<unsigned>(b7) << 8);
+    fight_round = world.round;
+}
+
+bool Team::fight_live() const { return mem[cfg::kSightZoneByte] != 0 && world.round - fight_round <= cfg::kTeamFightAge; }
+
+vec2 Team::fight_at() const {
+    const int z = mem[cfg::kSightZoneByte] - 1;
+    return { std::min(world.W - 1, (z % 15) * 7 + 3), std::min(world.H - 1, (z / 15) * 7 + 3) };
+}
+
+int Team::fight_focus() const { return static_cast<int>(mem[cfg::kSightRoundByte] & 0xF) - 1; }
+
+int team_carried() {
+    int total = static_cast<int>(me.gems);
+    for (int i = 0; i < team.bodies && i < cfg::kMaxBodies; ++i) {
+        if (i == team.slot) continue;
+        std::uint32_t g = 0;
+        if (bc::detail::sdk_champion_gems(team.handles[static_cast<std::size_t>(i)], &g) == 0) total += static_cast<int>(g);
+    }
+    return total;
 }
 
 void Team::claim(int group) {

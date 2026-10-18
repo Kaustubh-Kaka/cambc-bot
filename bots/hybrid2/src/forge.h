@@ -327,7 +327,16 @@ struct Team {
     int reported_gems = 0;
     void report_gems(int gems);
     int team_gems() const { return mem[cfg::kSightRoundByte] | (mem[cfg::kSightZoneByte] << 8); }
+    // Team fight layer (kTeamFight maps): bytes 6-7 = the latest posted fight. Byte 6: focus enemy champion type + 1
+    // (low 4 bits, 0 = none) and the round mod 16 (high 4 bits); byte 7: fight zone + 1 (x / 7 + 15 * (y / 7)).
+    unsigned last_fight = 0;
+    int fight_round = -1000;       // round the current record was posted
+    void post_fight(int focus_type, vec2 at);
+    bool fight_live() const;       // posted within cfg::kTeamFightAge rounds
+    vec2 fight_at() const;         // centre of the fight's zone
+    int fight_focus() const;       // focus enemy champion type, -1 = none
 };
+int team_carried();                // my bag + every living ally's bag (kTeamFight maps: replaces bytes 6-7's total)
 static_assert(!cfg::kTeamGems || cfg::kSharedSightPenalty == 1.0f, "kTeamGems reuses the shared-sighting bytes");
 
 // ------------------------------------------------------------------------------------
@@ -364,12 +373,18 @@ float kite_dps(const Group& g);           // my damage per turn on it from spell
 int kite_project_group();                 // kKiteProject: the big gem group the kiting bodies take (-1 = none)
 float kite_map_dps();                     // kKiteMapTable: this map's kiting threshold for ranged bodies (0 = none)
 bool fight_build_map();                   // kFightBuildMapTable: the fight build applies here whatever the spawn walk
+bool team_fight_on();                     // kTeamFight on this map (kTeamFightMaps)
+bool team_share_on();
+bool disengage_map();                     // kDisengage on this map (kDisengageMaps)                     // ... and the fight record is shared (kTeamShare)
 std::uint32_t layout_key();               // the map's layout key (seed table, map tables)
 
 // fight.cpp
 void fight_init();
 float move_danger(vec2 p);       // enemy burst that could land on tile p next turn
 extern bool g_allow_risky_move;  // set while securing a kill: movement veto off
+extern int g_disengage_until;     // kDisengage: no camp target near g_disengage_from before this round
+extern vec2 g_disengage_from;
+extern int g_focus_type;          // team fight layer: the focus enemy's champion type this turn (-1 = none)
 bool handle_champions();      // champion fights: true if this turn's action was taken
 bool channel_safe(int turns); // no stun / lethal damage can land during a channel here
 

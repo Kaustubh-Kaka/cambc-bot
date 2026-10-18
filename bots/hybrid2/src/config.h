@@ -9,7 +9,7 @@
 namespace cfg {
 
 // Hybrid identity: platform tools read `T|round|champion|mapid|id=<map hash> ver=<n>`.
-constexpr int kBotVersion = 30;
+constexpr int kBotVersion = 32;
 
 // ---- Hybrid: per-map rules (tools/port_hybrid.py RULES) -----------------------------------
 // Keyed by World::map_id (tools/harness.py MAP_IDS); maps_var/ variants only move walls and keep their map's id.
@@ -20,10 +20,8 @@ constexpr int kKeepPlan = -2;
 inline constexpr MapRule kMapRules[] = {
     { 545614139u, { 40, 62, 22, -1, -1, -1 }, -1 },  // interlock: 11 -> 17, 21 -> 22
     { 465933332u, { 40, 62, 22, -1, -1, -1 }, -1 },  // corners: 5 -> 9, 13 -> 18
-    { 3528230813u, { 40, 62, 22, -1, -1, -1 }, -1 },  // pilgrimage: 13 -> 16, 7 -> 13
     { 809668671u, { 40, 62, 22, -1, -1, -1 }, -1 },  // packs: 11 -> 13, 5 -> 8
     { 1619486347u, { 40, 62, 22, -1, -1, -1 }, -1 },  // monolith: 9 -> 9, 19 -> 21
-    { 3414070736u, { 40, 62, 22, -1, -1, -1 }, -1 },  // stampede: 11 -> 12, 13 -> 15
     { 4224382511u, { 40, 62, 22, -1, -1, -1 }, -1 },  // rushbait-v2: 1 -> 2, 0 -> 1 (2 games each)
 };
 
@@ -195,8 +193,8 @@ constexpr KiteMap kKiteMaps[] = { { 0x06fde0a1u, 100.0f }, { 0xd8e0183au, 100.0f
 // ladder games are decided in contact (v20 against the top 15: solo pace would have won 13 of 15 on
 // monolith and 14 of 15 on lanes; the contact games went 2 and 5 of 15; pilgrimage: contact by round
 // 70-98 in the middle with nothing banked, 129 deaths against their 50 in nine games, 1 won of 10).
-constexpr bool kFightBuildMapTable = false;
-constexpr unsigned kFightBuildMaps[] = { 0x988ee882u, 0x1bf91842u, 0x308b755fu }; // monolith, lanes, pilgrimage
+constexpr bool kFightBuildMapTable = true;  // Hybrid v31: fight build on FIGHT_BUILD maps. Forge:
+constexpr unsigned kFightBuildMaps[] = { 0x308b755fu, 0xc0e4b8a4u };  // Hybrid v31: pilgrimage, stampede. Forge: // monolith, lanes, pilgrimage
 constexpr bool kKiteProject = true;        // stampede-like maps (gold race, no monolith): kiting bodies take the big gem group
 constexpr bool kKiteDraft = true;          // ... and the draft picks five spell casters there (Mite: Prism, Stellar, C&I, Ryth, Tavi)
 constexpr bool kKiteSplit = true;          // ... every kiting body joins its capture (360 gems: 72 each, 8-turn tributes instead of one 36-turn one)
@@ -317,6 +315,9 @@ constexpr bool kFirstEmblemShop = false;    // off (neutral): flat kShopGoldBase
 constexpr bool kScoutHidden = true;         // approach an unseen camp to 1 tile, not attack range (walls / bushes hide it)
 constexpr bool kCampCastFirst = true;       // ranged body outside basic range: cast a ready spell that reaches the camp instead of stepping
 constexpr bool kChampCastFirst = true;      // ... the same against enemy champions
+constexpr bool kStandFight = true;          // fighting champions: no step while something can be hit from here (ranged: a basic
+                                            //   attack on any listed enemy; anyone: a ready walk-excluded damage spell; melee: an
+                                            //   adjacent enemy). Engage turns chased the primary: 57% hit nothing (local, eight)
 constexpr int kShopMaxBag = 100000;          // carrying at least this many gems: no shopping trip (bank first)
 inline int kEndgameFlushScore = 800;     // once the team has banked this much, bank every bag ... (900: +1.4, 800: +1.9)
 constexpr int kEndgameFlushMinGems = 10;    // ... of at least this many gems ...
@@ -351,5 +352,33 @@ constexpr bool kFixReset = true;            // an attack reset clears the "attac
                                             //   swing actually happens (Forge bug; +6 points)
 constexpr bool kFixActions = true;          // live-target checks, stun restrictions and channel guards
                                             //   on every action (no measurable effect; kept for safety)
+
+// ---- Team fight layer (invisibleAgain, STRATEGY 8m) ------------------------------------
+// The top team wins fights 5-6 kills per death however they start; Forge's bodies decide alone and back off
+// mid-fight (v29: 0.41-1.11). On the listed maps every body follows one shared fight record in bytes 6-7
+// (focus enemy type, round stamp, fight zone): bodies near a live fight commit to it (engage down to
+// kTeamCommitAdv, retreat only from near-lethal burst), hit and stun the shared focus, and healthy bodies out
+// of sight walk to it. The team's carried gems (kTeamGems) are then read from the allies' bags directly.
+constexpr bool kTeamFight = true;
+constexpr unsigned kTeamFightMaps[] = { 0x0211ba23u, 0xdfd81fa1u, 0xe00847c8u, 0x32ea8db5u, 0x857145aeu, 0x0ecfec72u, 0x2fcb4061u,
+                                        0x1bf91842u, 0x988ee882u, 0x4735a6c6u, 0x308b755fu, 0xa1ee89ebu, 0xc0e4b8a4u, 0x539f961fu };
+                                            // every map but ambush, expanse and rows (no contact there)
+constexpr bool kTeamShare = false;         // share the fight record in bytes 6-7 (off: each body focuses on its own; team gems and
+                                            //   distress as before)
+constexpr bool kTeamCommit = false;         // off (local vs larp23: deaths 7.0 -> 12.5 a game, wins 168 -> 138/308)
+constexpr float kTeamCommitAdv = 0.5f;      // in a live team fight: keep engaging down to this advantage
+constexpr float kTeamDangerFrac = 0.98f;    // ... and retreat only when the next enemy turn could kill (C&I: kLinkedDangerFrac)
+constexpr int kTeamFightAge = 3;            // a posted fight stays live this many rounds
+constexpr bool kTeamJoin = false;           // healthy bodies out of sight of a live fight walk to it
+constexpr int kTeamJoinDist = 12;           // bodies within this many tiles of a live fight join it
+constexpr float kTeamJoinMinHp = 0.4f;      // ... with at least this much health
+constexpr int kTeamJoinMaxGems = 80;        // ... and fewer gems than this
+constexpr float kFocusLinkedBonus = 1.7f;   // focus choice: Cassi / Issac count this much more (one kill takes both)
+
+constexpr bool kDisengage = true;           // after backing off from champions, keep away: for kDisengageRounds no camp target
+constexpr int kDisengageRounds = 10;        //   within kDisengageRadius of where the enemies were (bodies stepped out of reach, lost
+constexpr int kDisengageRadius = 9;         //   sight of the enemy and walked straight back to their camp: chip damage, deaths)
+constexpr unsigned kDisengageMaps[] = { 0x539f961fu };  // swirl only (variants 0-9 x 3 opponents: swirl 21 -> 38 of 66; on the
+                                            //   other 13 contact maps 487 -> 417: stepping away hands the camps over)
 
 } // namespace cfg

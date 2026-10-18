@@ -29,12 +29,11 @@ RULES = [
     # strong batch; no top team drafts it): replaced by OVERRIDES below in v27.
     # Health first (jungle, bruiser health, durability health) where it beat Forge's plans vs larp21 AND fx-caster over
     # variants 0-9 (22 + 22 games; STRATEGY 8i); it loses expanse 11 -> 0, rows 11 -> 5, lanes, eight.
+    # v31: pilgrimage and stampede take the fight build instead (CONFIG_SET kFightBuildMaps, STRATEGY 8m).
     ("interlock", "40, 62, 22", -1, 0, "11 -> 17, 21 -> 22"),
     ("corners", "40, 62, 22", -1, 0, "5 -> 9, 13 -> 18"),
-    ("pilgrimage", "40, 62, 22", -1, 0, "13 -> 16, 7 -> 13"),
     ("packs", "40, 62, 22", -1, 0, "11 -> 13, 5 -> 8"),
     ("monolith", "40, 62, 22", -1, 0, "9 -> 9, 19 -> 21"),
-    ("stampede", "40, 62, 22", -1, 0, "11 -> 12, 13 -> 15"),
     ("rushbait-v2", "40, 62, 22", -1, 0, "1 -> 2, 0 -> 1 (2 games each)"),
 ]
 
@@ -81,11 +80,26 @@ def farm_overrides() -> list[tuple[str, str, str, str]]:
     return out
 
 
+# Forge map_key() (layout FNV over size and camp groups; maps_var/ variants keep it; from the `mapid ... key=` line of our
+# platform games) of every map but ambush, expanse and rows (no contact there).
+MAP_KEYS = {"collision": "0211ba23", "contest": "dfd81fa1", "corners": "e00847c8", "eight": "32ea8db5", "elkring": "857145ae",
+            "fragment": "0ecfec72", "interlock": "2fcb4061", "lanes": "1bf91842", "monolith": "988ee882", "packs": "4735a6c6",
+            "pilgrimage": "308b755f", "rushbait-v2": "a1ee89eb", "stampede": "c0e4b8a4", "swirl": "539f961f"}
+# v31: the fight build on every contact map lost locally on the races (variants 0-9 vs larp23/fx2-meta/fx-caster, 66 games a
+# map: lanes 52 -> 32, monolith 49 -> 36, corners 41 -> 32, interlock 61 -> 55, packs 43 -> 42, rushbait 33 -> 30) and won on
+# pilgrimage 36 -> 49 and stampede 42 -> 45; maps already within 46 tiles (collision, contest, eight, elkring, fragment,
+# swirl) have it anyway.
+FIGHT_BUILD = ["pilgrimage", "stampede"]
+
 # Global config changes on top of the snapshot: (switch, C++ value, comment).
 CONFIG_SET = [
     # v27: once banked + carried reaches the win every bag banks (11 v25/v26 platform losses had banked + carried >= 1000
     # first; rushbait vs Still Testing: 948 banked + 130 carried for 40 rounds); vs idle 29 faster / 1 slower
     ("kTeamGems", "true", "Hybrid v27: team carried gems, bank once the team can win"),
+    # v31 (STRATEGY 8m): Forge's fight build (Power main + Durability Health; Ren/Ryth Bruiser + Durability Health first; then
+    # Power main forever; Ren/Tavi Focus) as Intercontinental Fish buys it, on FIGHT_BUILD maps beyond 46 tiles.
+    ("kFightBuildMapTable", "true", "Hybrid v31: fight build on FIGHT_BUILD maps"),
+    ("kFightBuildMaps", "{ " + ", ".join(f"0x{MAP_KEYS[m]}u" for m in FIGHT_BUILD) + " }", "Hybrid v31: " + ", ".join(FIGHT_BUILD)),
 ]
 
 
@@ -189,7 +203,7 @@ def main() -> None:
     s = s.replace("namespace cfg {\n", f"namespace cfg {{\n\n// Hybrid identity: platform tools read `T|round|champion|mapid|id=<map hash> ver=<n>`.\n"
                   f"constexpr int kBotVersion = {a.version};\n\n" + map_rules(set(a.drop_rule)), 1)
     for name, val, note in CONFIG_SET:
-        s, n = re.subn(rf"(constexpr [\w:<>]+ {name} = )[^;]+;", rf"\g<1>{val};  // {note}. Forge:", s)
+        s, n = re.subn(rf"(constexpr [\w:<>]+ {name}(?:\[\])? = )[^;]+;", rf"\g<1>{val};  // {note}. Forge:", s)
         if n != 1:
             raise SystemExit(f"config.h: {name} found {n}x")
     for name in OVERRIDABLE:  # Hybrid: per-map overridable switches become mutable

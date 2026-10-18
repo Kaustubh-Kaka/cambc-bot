@@ -596,6 +596,18 @@ void fight_enemies(const std::vector<int>& order, bool chase) {
                 (a.kind == bc::ability_kind::damage || a.kind == bc::ability_kind::aoe_damage || a.kind == bc::ability_kind::cc) &&
                 cheb(me.pos, primary.pos) <= static_cast<int>(a.range)) spell_here = true;
     }
+    if (cfg::kStandFight && !spell_here && cheb(me.pos, primary.pos) > me.range) {
+        for (int i : order) {
+            const auto& e = world.enemies[i];
+            const int d = cheb(me.pos, e.pos);
+            if (d <= me.range && me.can_attack) { spell_here = true; break; }
+            for (const auto& a : me.abilities)
+                if (cast_ok(&a) && a.excl_move && a.modifier > 0 &&
+                    (a.kind == bc::ability_kind::damage || a.kind == bc::ability_kind::aoe_damage || a.kind == bc::ability_kind::cc) &&
+                    d <= static_cast<int>(a.range)) { spell_here = true; break; }
+            if (spell_here) break;
+        }
+    }
     if (chase && !spell_here && cheb(me.pos, primary.pos) > me.range && !primary.submitting) {
         step_to(ring(primary.pos, me.range), cheb(me.pos, primary.pos) > me.range + 2);
     } else if (chase && !spell_here && cheb(me.pos, primary.pos) > me.range) {
@@ -646,6 +658,13 @@ void fight_enemies(const std::vector<int>& order, bool chase) {
             if (cheb(me.pos, e.pos) > static_cast<int>(cc->range)) continue;
             if (e.submitting || e.recalling || e.teleporting) { stun_tgt = &e; break; }
             if (!stun_tgt || e.threat > stun_tgt->threat) stun_tgt = &e;
+        }
+        // Team fight layer: no channel to break, so the stun lands on the team's focus (stun chains finish it).
+        if (g_focus_type >= 0 && stun_tgt && !stun_tgt->submitting && !stun_tgt->recalling && !stun_tgt->teleporting) {
+            for (int i : order) {
+                const auto& e = world.enemies[i];
+                if (static_cast<int>(e.type) == g_focus_type && cheb(me.pos, e.pos) <= static_cast<int>(cc->range)) { stun_tgt = &e; break; }
+            }
         }
         if (stun_tgt) { try { if (cast_on(cc, champ_obj(*stun_tgt))) return; } catch (const std::exception&) {} }
     }

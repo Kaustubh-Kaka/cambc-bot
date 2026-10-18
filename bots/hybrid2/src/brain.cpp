@@ -241,6 +241,7 @@ Plan plan_group(const Group& g, int others) {
 float score_group(const Group& g, bool current, int d_override = -1) {
     if (g.members.empty()) return -1;
     if (give_up_until_[g.index] > world.round) return -1;
+    if (world.round < g_disengage_until && disengage_map() && cheb(g.center, g_disengage_from) <= cfg::kDisengageRadius + g.radius) return -1;
     const int d = d_override >= 0 ? d_override : world.group_dist(g, me.range);
     if (d >= kFar) return -1;
     const int others = team.claims_on(g.index);
@@ -450,7 +451,7 @@ bool want_tribute() {
     if (our_score() + gems >= static_cast<int>(bc::constants::winning_gems)) return true;
     // The team already carries enough to win: every bag goes to the bank now, however far
     // (ladder: five close races lost after collecting 1,000 first, bags still in the field).
-    if (cfg::kTeamGems && our_score() + team.team_gems() >= static_cast<int>(bc::constants::winning_gems)) return true;
+    if (cfg::kTeamGems && our_score() + (team_share_on() ? team_carried() : team.team_gems()) >= static_cast<int>(bc::constants::winning_gems)) return true;
     // Near the finish the race is decided by what is banked: several small bags may win together.
     if (cfg::kEndgameFlushScore > 0 && our_score() >= (pvar() == 10 ? 700 : cfg::kEndgameFlushScore) && gems >= cfg::kEndgameFlushMinGems && da <= cfg::kEndgameFlushDist) return true;
     if (cfg::kPressureFlushEnemy > 0 && our_score() >= cfg::kPressureFlushOurs && gems >= cfg::kEndgameFlushMinGems && da <= cfg::kEndgameFlushDist &&
@@ -845,7 +846,7 @@ void decide() {
 
     // Answer a nearby ally's distress flag (Gemforge 6 / the user's v3): walk towards the
     // nearest visible flagged ally for a few rounds, unless hurt, rich or capturing.
-    if (cfg::kDistress && !me.on_spawn && cap_region_ < 0 && me.hp_frac() >= cfg::kDistressMinHp &&
+    if (cfg::kDistress && !team_share_on() && !me.on_spawn && cap_region_ < 0 && me.hp_frac() >= cfg::kDistressMinHp &&
         me.gems < static_cast<std::uint32_t>(cfg::kRichGems)) {
         static int respond_slot = -1, respond_since = -1;
         int ds = -1, best = cfg::kDistressRange + 1;
@@ -1082,7 +1083,7 @@ void play_turn() {
     if (!me.alive) {
         ++act_count_[A_DEAD][2];
         team.read();
-        if (cfg::kTeamGems) team.report_gems(0); // a dead body carries nothing (its gems went to the killer)
+        if (cfg::kTeamGems && !team_share_on()) team.report_gems(0); // a dead body carries nothing (its gems went to the killer)
         team.distress = false;
         team.claim(-1);
         target_ = capture_ = -1;
@@ -1094,7 +1095,7 @@ void play_turn() {
 
     PROF_BEGIN(0);
     team.read();
-    if (cfg::kTeamGems) team.report_gems(static_cast<int>(me.gems));
+    if (cfg::kTeamGems && !team_share_on()) team.report_gems(static_cast<int>(me.gems));
     if (team.distress) team.set_distress(false);
     world.observe();
     PROF_END(0, "observe");
@@ -1168,6 +1169,34 @@ void activity_report() {
 int kite_project_group() { return kite_project(); }
 
 std::uint32_t layout_key() { return map_key(); }
+
+// kTeamFight: the team fight layer runs on this map (kTeamFightMaps, by layout key).
+bool team_fight_on() {
+    static int v = -1;
+    if (v >= 0) return v != 0;
+    if (!cfg::kTeamFight) { v = 0; return false; }
+    if (world.groups.empty()) return false; // not known yet: do not cache
+    v = 0;
+    const std::uint32_t key = map_key();
+    for (const auto k : cfg::kTeamFightMaps)
+        if (k == key) { v = 1; break; }
+    return v != 0;
+}
+
+bool team_share_on() { return cfg::kTeamShare && team_fight_on(); }
+
+// kDisengage: this map keeps bodies away from enemies they backed off from (kDisengageMaps, by layout key).
+bool disengage_map() {
+    static int v = -1;
+    if (v >= 0) return v != 0;
+    if (!cfg::kDisengage) { v = 0; return false; }
+    if (world.groups.empty()) return false;
+    v = 0;
+    const std::uint32_t key = map_key();
+    for (const auto k : cfg::kDisengageMaps)
+        if (k == key) { v = 1; break; }
+    return v != 0;
+}
 
 // kFightBuildMapTable: the ladder (fight) build plan applies on this map whatever the spawn walk.
 bool fight_build_map() {

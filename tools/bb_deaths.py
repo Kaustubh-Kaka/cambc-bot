@@ -20,7 +20,8 @@ ROOT = Path(__file__).resolve().parent.parent
 STORE = ROOT / "replays" / "platform"
 ENTRY = re.compile(r"\[r(-?\d+) (\w+) br(-?\d+) hp(-?\d+) adv(-?\d+) dng(-?\d+) near(-?\d+) \((-?\d+),(-?\d+)\) g(-?\d+)\]")
 LINE = re.compile(r"BLACKBOX (\w+) died r(\d+):(.*)")
-BR = {-2: "nochk", -1: "-", 0: "KILL", 1: "danger", 2: "ENGAGE", 3: "backoff", 4: "rich", 5: "chan", 6: "poke", 7: "leave", 8: "stand"}
+BR = {-2: "nochk", -1: "-", 0: "KILL", 1: "danger", 2: "ENGAGE", 3: "backoff", 4: "rich", 5: "chan", 6: "poke", 7: "leave", 8: "stand",
+      9: "join", 10: "COMMIT"}  # 9/10: team fight layer (v31+): walk to a live team fight / engage below the solo threshold
 CLASSES = ("engaged", "contact_no_engage", "channel", "no_enemy_seen")
 
 
@@ -49,7 +50,7 @@ def classify(es):
         return "channel"
     if all(e[6] in (99, -1) for e in es):
         return "no_enemy_seen"
-    if any(e[2] in (0, 2) for e in es):
+    if any(e[2] in (0, 2, 10) for e in es):
         return "engaged"
     return "contact_no_engage"
 

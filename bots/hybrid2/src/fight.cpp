@@ -498,6 +498,36 @@ int pick_target(float budget_turns) {
     return best;
 }
 
+// Team fight layer: the enemy the team focuses. The posted focus if I see it within reach (a little farther
+// than my own engage budget), else the best one for me: low health, carried gems, channelling, and Cassi /
+// Issac (one kill takes both bodies).
+int focus_pick(float budget_turns) {
+    const int posted = cfg::kTeamShare && team.fight_live() ? team.fight_focus() : -1;
+    int best = -1;
+    float bs = 0;
+    for (std::size_t i = 0; i < world.enemies.size(); ++i) {
+        const auto& e = world.enemies[i];
+        const int d = cheb(e.pos, me.pos);
+        if (d > 8) continue;
+        const int gap = std::max(0, d - me.range);
+        if (static_cast<int>(e.type) == posted && static_cast<float>(gap) <= budget_turns + 2.0f) return static_cast<int>(i);
+        if (static_cast<float>(gap) > budget_turns) continue;
+        float s = (1.0f + static_cast<float>(e.gems) / 30.0f) / std::max(50.0f, e.hp);
+        if (e.submitting || e.recalling) s *= 3.0f;
+        if (e.type == bc::champion_type::cassi || e.type == bc::champion_type::issac) s *= cfg::kFocusLinkedBonus;
+        s /= 1.0f + 0.35f * static_cast<float>(gap);
+        if (s > bs) { bs = s; best = static_cast<int>(i); }
+    }
+    return best;
+}
+
+// Standing on a camp reward I am capturing (joining a fight would reset the capture).
+bool on_reward_tile() {
+    if (!world.in_bounds(me.pos)) return false;
+    const int code = world.tile_gm[world.idx(me.pos)];
+    return code >= 0 && world.groups[code >> 4].state == GroupState::reward;
+}
+
 std::vector<int> order_from(int first) {
     std::vector<int> order;
     if (first >= 0) order.push_back(first);
@@ -545,13 +575,41 @@ bool channel_safe(int turns) {
 
 // Local analysis only: how often each branch below is taken (FORGE_PROF) and what the
 // last check saw (FORGE_BLACKBOX death recorder).
-unsigned g_fight_branch[8] = {};
+unsigned g_fight_branch[12] = {};
+int g_focus_type = -1;
+int g_disengage_until = -1;
+vec2 g_disengage_from{};
+
+namespace {
+// kDisengage: remember where the enemies I backed off from stand (their centroid) for a while.
+void mark_disengage() {
+    if (!disengage_map() || world.enemies.empty()) return;
+    int sx = 0, sy = 0;
+    for (const auto& e : world.enemies) { sx += e.pos.x; sy += e.pos.y; }
+    const int n = static_cast<int>(world.enemies.size());
+    g_disengage_from = { sx / n, sy / n };
+    g_disengage_until = world.round + cfg::kDisengageRounds;
+}
+} // namespace
 int g_bb_branch = -1, g_bb_adv = 0, g_bb_danger = 0, g_bb_nearest = 99, g_bb_round = -1;
 #if FIGHT_STATS
 #define FIGHT_BRANCH(n) do { ++g_fight_branch[n]; g_bb_branch = (n); } while (0)
 #else
 #define FIGHT_BRANCH(n) ((void)0)
 #endif
+
+namespace {
+// Team fight layer: a healthy body out of sight of a live team fight nearby walks to it (branch 9).
+bool join_team_fight() {
+    if (me.hp_frac() < cfg::kTeamJoinMinHp || me.gems >= static_cast<std::uint32_t>(cfg::kTeamJoinMaxGems) || on_reward_tile()) return false;
+    const vec2 at = team.fight_at();
+    if (cheb(at, me.pos) <= 2) return false;
+    if (!step_to(ring(at, 2), true)) return false;
+    LOG("  fight: join team fight at (%d,%d)\n", at.x, at.y);
+    FIGHT_BRANCH(9);
+    return true;
+}
+} // namespace
 
 bool handle_champions() {
 #if FIGHT_STATS
@@ -561,10 +619,15 @@ bool handle_champions() {
     g_bb_danger = -1;
     g_bb_nearest = 99;
 #endif
-    if (world.enemies.empty() && world.ghosts.empty()) return false;
+    // Team fight layer (kTeamFight maps): a fight an ally posted lately within reach commits me to it.
+    const bool tfl = team_fight_on();
+    const bool near_fight = tfl && cfg::kTeamShare && team.fight_live() && cheb(team.fight_at(), me.pos) <= cfg::kTeamJoinDist;
+    const bool live = near_fight && cfg::kTeamCommit;
+    g_focus_type = -1;
+    if (world.enemies.empty() && world.ghosts.empty()) return near_fight && cfg::kTeamJoin && join_team_fight();
     use_altar_lock_if_useful();
     const Battle b = assess_battle();
-    if (b.nearest > 8) return false;
+    if (b.nearest > 8) return near_fight && cfg::kTeamJoin && join_team_fight();
 
     const float danger = danger_at(me.pos);
 #if FIGHT_STATS
@@ -572,7 +635,7 @@ bool handle_champions() {
     g_bb_danger = static_cast<int>(danger);
     g_bb_nearest = b.nearest;
 #endif
-    const float safety = me.role.linked ? cfg::kLinkedDangerFrac : cfg::kDangerFrac;
+    const float safety = me.role.linked ? cfg::kLinkedDangerFrac : (live ? cfg::kTeamDangerFrac : cfg::kDangerFrac);
 
     // 1. A kill I can finish this turn (a target that keeps surviving, e.g. behind a
     // shield or out of reach, is dropped after a few turns).
@@ -590,6 +653,7 @@ bool handle_champions() {
             if (e.handle != kill_handle) { kill_handle = e.handle; kill_turns = 0; }
             ++kill_turns;
             kill_round = world.round;
+            if (tfl) { if (cfg::kTeamShare) team.post_fight(static_cast<int>(e.type), e.pos); g_focus_type = static_cast<int>(e.type); }
             g_allow_risky_move = true;
             fight_enemies(order_from(static_cast<int>(i)), true);
             g_allow_risky_move = false;
@@ -602,7 +666,8 @@ bool handle_champions() {
     if (danger >= me.hp * safety) {
         LOG("  fight: retreat danger %d hp %d\n", (int)danger, (int)me.hp);
         FIGHT_BRANCH(1);
-        if (cfg::kDistress) team.set_distress(true);
+        if (cfg::kDistress && !team_share_on()) team.set_distress(true);
+        mark_disengage();
         retreat();
         opportunistic_actions();
         return true;
@@ -612,12 +677,21 @@ bool handle_champions() {
     float need_adv = me.role.melee ? (b.ally_engaged ? cfg::kAssistAdv : cfg::kEngageAdv)
                                    : (b.ally_engaged ? cfg::kCasterAssistAdv : cfg::kCasterEngageAdv);
     // kCassiNoInitiate: Cassi (700 HP, Issac dies with her) joins fights allies are in, never opens one.
-    if (cfg::kCassiNoInitiate && me.type == bc::champion_type::cassi && !b.ally_engaged) need_adv = 1e9f;
-    if (b.adv_engage >= need_adv && me.hp_frac() >= cfg::kEngageMinHp) {
-        const int t = pick_target(me.role.melee ? cfg::kEngageGap : cfg::kEngageGapCaster);
+    if (cfg::kCassiNoInitiate && me.type == bc::champion_type::cassi && !b.ally_engaged && !live) need_adv = 1e9f;
+    // A live team fight: stay in it down to kTeamCommitAdv (backing off mid-fight hands out free hits).
+    const bool commit = live && b.adv_engage < need_adv;
+    if (live) need_adv = std::min(need_adv, cfg::kTeamCommitAdv);
+    if (b.adv_engage >= need_adv && me.hp_frac() >= (live ? 0.2f : cfg::kEngageMinHp)) {
+        const float budget = me.role.melee ? cfg::kEngageGap : cfg::kEngageGapCaster;
+        const int t = tfl ? focus_pick(budget) : pick_target(budget);
         if (t >= 0) {
-            LOG("  fight: engage adv %d/100\n", (int)(b.adv * 100));
-            FIGHT_BRANCH(2);
+            LOG("  fight: engage adv %d/100%s\n", (int)(b.adv * 100), commit ? " (team commit)" : "");
+            if (tfl) {
+                const auto& e = world.enemies[static_cast<std::size_t>(t)];
+                if (cfg::kTeamShare) team.post_fight(static_cast<int>(e.type), e.pos);
+                g_focus_type = static_cast<int>(e.type);
+            }
+            FIGHT_BRANCH(commit ? 10 : 2);
             fight_enemies(order_from(t), true);
             return true;
         }
@@ -643,7 +717,8 @@ bool handle_champions() {
     if ((b.adv < cfg::kRetreatAdv || rich) && b.nearest <= cfg::kRetreatRadius && !ignore_hover) {
         LOG("  fight: back off adv %d/100\n", (int)(b.adv * 100));
         FIGHT_BRANCH(rich && b.adv >= cfg::kRetreatAdv ? 4 : 3);
-        if (cfg::kDistress && !rich) team.set_distress(true);
+        if (cfg::kDistress && !rich && !team_share_on()) team.set_distress(true);
+        mark_disengage();
         retreat();
         opportunistic_actions();
         return true;
@@ -678,6 +753,7 @@ bool handle_champions() {
         }
         LOG("  fight: leave poke range\n");
         FIGHT_BRANCH(7);
+        mark_disengage();
         retreat();
         opportunistic_actions();
         return true;
