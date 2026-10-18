@@ -375,6 +375,8 @@ float kite_map_dps();                     // kKiteMapTable: this map's kiting th
 bool fight_build_map();                   // kFightBuildMapTable: the fight build applies here whatever the spawn walk
 bool team_fight_on();                     // kTeamFight on this map (kTeamFightMaps)
 bool team_share_on();
+bool sim_skip_map();                      // kSimSkipMaps: the fight simulator stays off on this map
+float target_score(const Seen& e);            // kTargetScore: kill value per health of an enemy champion
 bool disengage_map();                     // kDisengage on this map (kDisengageMaps)                     // ... and the fight record is shared (kTeamShare)
 std::uint32_t layout_key();               // the map's layout key (seed table, map tables)
 

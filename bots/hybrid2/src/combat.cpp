@@ -608,10 +608,17 @@ void fight_enemies(const std::vector<int>& order, bool chase) {
             if (spell_here) break;
         }
     }
+    // kCasterRange4: a ranged body with a damage spell of range 4 closes only to 4 tiles (not to 3 for a basic attack).
+    int reach = me.range;
+    if (cfg::kCasterRange4 && !me.role.melee && !primary.submitting && !primary.recalling) {
+        for (const auto& a : me.abilities)
+            if (a.modifier > 0 && (a.kind == bc::ability_kind::damage || a.kind == bc::ability_kind::aoe_damage || a.kind == bc::ability_kind::cc))
+                reach = std::max(reach, static_cast<int>(a.range));
+    }
     if (chase && !spell_here && cheb(me.pos, primary.pos) > me.range && !primary.submitting) {
-        step_to(ring(primary.pos, me.range), cheb(me.pos, primary.pos) > me.range + 2);
+        step_to(ring(primary.pos, reach), cheb(me.pos, primary.pos) > reach + 2);
     } else if (chase && !spell_here && cheb(me.pos, primary.pos) > me.range) {
-        step_to(ring(primary.pos, me.range), true);
+        step_to(ring(primary.pos, reach), true);
     }
 
     // Basic attack: first enemy in range following the priority order.
@@ -696,7 +703,8 @@ void opportunistic_actions() {
     if (me.can_attack && !me.attacked) {
         const Seen* best = nullptr;
         for (const auto& e : world.enemies)
-            if (cheb(e.pos, me.pos) <= me.range && (!best || e.hp < best->hp)) best = &e;
+            if (cheb(e.pos, me.pos) <= me.range &&
+                (!best || (cfg::kTargetScore ? target_score(e) > target_score(*best) : e.hp < best->hp))) best = &e;
         if (best) { try { attack_unit(champ_obj(*best)); } catch (const std::exception&) {} }
     }
     if (me.can_cast && !me.cast) {
@@ -705,7 +713,10 @@ void opportunistic_actions() {
             std::vector<int> order;
             for (std::size_t i = 0; i < world.enemies.size(); ++i)
                 if (cheb(world.enemies[i].pos, me.pos) <= 4) order.push_back(static_cast<int>(i));
-            std::sort(order.begin(), order.end(), [](int a, int b) { return world.enemies[a].hp < world.enemies[b].hp; });
+            if (cfg::kTargetScore)
+                std::sort(order.begin(), order.end(), [](int a, int b) { return target_score(world.enemies[a]) > target_score(world.enemies[b]); });
+            else
+                std::sort(order.begin(), order.end(), [](int a, int b) { return world.enemies[a].hp < world.enemies[b].hp; });
             if (!order.empty()) fight_enemies(order, false);
         }
     }

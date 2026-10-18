@@ -67,6 +67,8 @@ constexpr int kGoldRaceVesper = 4;          // gold race (no takeable gem camp) 
 constexpr int kFifthStellarMaxWalk = 100;   // Forge 4.4: the fifth pick is Stellar (not Marcella) when our spawn is at most this
                                             //   many tiles from the enemy's on foot (Marcella kept on the long maps: ambush, pilgrimage)
 constexpr int kFourStellar = 0;             // four-pick maps: Stellar instead of 1 Ryth, 2 Varg, 3 Ren (0 = off)
+constexpr bool kFourStellarMapTable = true; // ... only on the listed maps (layout key)
+constexpr unsigned kFourStellarMaps[] = { 0x539f961fu, 0x2fcb4061u };  // swirl, interlock (58 of 62 top-16 drafts there have Stellar)
 constexpr bool kSpawnFightIgnore = true;    // touching spawns (rushbait_v2): ignore enemies standing on their own spawn,
                                             //   where they heal; ends the border stalemate (28 -> 48 of 48 on fresh seeds)
 constexpr bool kSpawnFightIgnoreAll = true;  // Forge 4.6: ... on every map, not only where spawns touch. Against a passive bot 2 of
@@ -365,6 +367,7 @@ constexpr unsigned kTeamFightMaps[] = { 0x0211ba23u, 0xdfd81fa1u, 0xe00847c8u, 0
                                             // every map but ambush, expanse and rows (no contact there)
 constexpr bool kTeamShare = false;         // share the fight record in bytes 6-7 (off: each body focuses on its own; team gems and
                                             //   distress as before)
+constexpr unsigned kTeamShareSkipMaps[] = { 0u };  // kTeamShare stays off on these maps (layout key; 0 = none)
 constexpr bool kTeamCommit = false;         // off (local vs larp23: deaths 7.0 -> 12.5 a game, wins 168 -> 138/308)
 constexpr float kTeamCommitAdv = 0.5f;      // in a live team fight: keep engaging down to this advantage
 constexpr float kTeamDangerFrac = 0.98f;    // ... and retreat only when the next enemy turn could kill (C&I: kLinkedDangerFrac)
@@ -374,6 +377,21 @@ constexpr int kTeamJoinDist = 12;           // bodies within this many tiles of 
 constexpr float kTeamJoinMinHp = 0.4f;      // ... with at least this much health
 constexpr int kTeamJoinMaxGems = 80;        // ... and fewer gems than this
 constexpr float kFocusLinkedBonus = 1.7f;   // focus choice: Cassi / Issac count this much more (one kill takes both)
+// Target value (damage study 2026-10-18, summaries v30+: our damage per kill 3.4k vs Fish 1.3k; we hit Issac (900 HP)
+// 2.4x more than Cassi (700) and put 23% of our damage into Ren, whose passive reflects it). kTargetScore orders every
+// target choice (engage order, basic attack, spells, answer poke, leftover attacks) by kill value per health:
+// (1 + gems/30) / health, channellers x3, Cassi / Issac x kLinkedTargetMul (the lower one of the pair comes first),
+// Ren x kRenTargetMul.
+constexpr bool kTargetScore = false;
+constexpr float kLinkedTargetMul = 2.0f;
+constexpr float kRenTargetMul = 0.6f;
+// kCasterRange4: ranged bodies with a damage spell of range 4 approach their target only to 4 tiles (spell range),
+// never to 3 for a basic attack (our Cassi / Stellar are the frontmost body in 25-30% of contact rounds, Fish's 16-17%).
+constexpr int kCasterRange4 = 0;
+// kPokeStand: under poke while even or ahead (own advantage >= kPokeStandAdv) and above half health, engage the nearest
+// enemy instead of leaving poke range.
+constexpr bool kPokeStand = false;
+constexpr float kPokeStandAdv = 1.0f;
 
 constexpr bool kDisengage = true;           // after backing off from champions, keep away: for kDisengageRounds no camp target
 constexpr int kDisengageRounds = 10;        //   within kDisengageRadius of where the enemies were (bodies stepped out of reach, lost
@@ -404,5 +422,18 @@ constexpr float kSimDecisive = 0.15f;       // the simulation overrides the thre
                                             //   others by this much
 constexpr int kSimMinFuel = 45000;          // below this much fuel left: the old threshold rules decide
 constexpr int kSimFuelFloor = 30000;        // ... and the simulation stops (verdict dropped) below this much
+// Learned enemy behaviour (tools/opp_model.py, 348k contact samples of the top-10 teams, v30+ games; held-out
+// accuracy: hand rule 0.37, this tree 0.47): not ahead locally (strength within 5 <= 1.14 x ours): adjacent hold,
+// below 45% retreat, else melee retreat / ranged hold; ahead: below 27% retreat, below 40% or adjacent hold, else
+// melee approach / ranged hold. Off: wounded retreat, press at kSimPressRatio.
+constexpr int kSimOppModel = 0;            // 1 = the top-10 tree above, 2 = a tree fitted on the local opponents (a local check of the method)
+// Plan search: my first-round plan, then a continuation for the remaining rounds (engage -> engage | retreat,
+// hold -> hold | engage, retreat -> retreat | hold: two each, or the max favours the plans with more options); a
+// first plan is worth its best continuation (15 simulated rounds instead of 9). 2 = one round of my plan, then I
+// follow the top teams' policy (the kSimOppModel 1 tree) for the remaining rounds (9 simulated rounds). 0 = three fixed plans.
+constexpr int kSimSearch = 0;
+constexpr bool kSimCalib = false;          // per-plan calibration of predicted damage / deaths (fight.cpp kCalFoe / kCalOwn)
+constexpr bool kSimAllyModel = false;      // allies follow how our bodies actually move (opp_model.py --ours tree) instead of holding
+constexpr unsigned kSimSkipMaps[] = { 0u };  // the simulator stays off on these maps (layout key; 0 = none)
 
 } // namespace cfg

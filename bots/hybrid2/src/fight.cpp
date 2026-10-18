@@ -481,6 +481,19 @@ void retreat() {
 }
 
 // Pick the enemy most worth focusing: low HP, carrying gems, channeling, close.
+} // namespace
+
+// kTargetScore: kill value per health of an enemy champion.
+float target_score(const Seen& e) {
+    float s = (1.0f + static_cast<float>(e.gems) / 30.0f) / std::max(50.0f, e.hp);
+    if (e.submitting || e.recalling) s *= 3.0f;
+    if (e.type == bc::champion_type::cassi || e.type == bc::champion_type::issac) s *= cfg::kLinkedTargetMul;
+    else if (e.type == bc::champion_type::ren) s *= cfg::kRenTargetMul;
+    return s;
+}
+
+namespace {
+
 int pick_target(float budget_turns) {
     int best = -1;
     float bs = 0;
@@ -490,6 +503,7 @@ int pick_target(float budget_turns) {
         if (d > 8) continue;
         float s = (1.0f + static_cast<float>(e.gems) / 30.0f) / std::max(50.0f, e.hp);
         if (e.submitting || e.recalling) s *= 3.0f;
+        if (cfg::kTargetScore) s = target_score(e);
         const int gap = std::max(0, d - me.range);
         if (static_cast<float>(gap) > budget_turns) continue;
         s /= 1.0f + 0.35f * static_cast<float>(gap);
@@ -502,7 +516,7 @@ int pick_target(float budget_turns) {
 // than my own engage budget), else the best one for me: low health, carried gems, channelling, and Cassi /
 // Issac (one kill takes both bodies).
 int focus_pick(float budget_turns) {
-    const int posted = cfg::kTeamShare && team.fight_live() ? team.fight_focus() : -1;
+    const int posted = team_share_on() && team.fight_live() ? team.fight_focus() : -1;
     int best = -1;
     float bs = 0;
     for (std::size_t i = 0; i < world.enemies.size(); ++i) {
@@ -515,6 +529,7 @@ int focus_pick(float budget_turns) {
         float s = (1.0f + static_cast<float>(e.gems) / 30.0f) / std::max(50.0f, e.hp);
         if (e.submitting || e.recalling) s *= 3.0f;
         if (e.type == bc::champion_type::cassi || e.type == bc::champion_type::issac) s *= cfg::kFocusLinkedBonus;
+        if (cfg::kTargetScore) s = target_score(e);
         s /= 1.0f + 0.35f * static_cast<float>(gap);
         if (s > bs) { bs = s; best = static_cast<int>(i); }
     }
@@ -534,7 +549,10 @@ std::vector<int> order_from(int first) {
     std::vector<int> rest;
     for (std::size_t i = 0; i < world.enemies.size(); ++i)
         if (static_cast<int>(i) != first && cheb(world.enemies[i].pos, me.pos) <= 6) rest.push_back(static_cast<int>(i));
-    std::sort(rest.begin(), rest.end(), [](int a, int b) { return world.enemies[a].hp < world.enemies[b].hp; });
+    if (cfg::kTargetScore)
+        std::sort(rest.begin(), rest.end(), [](int a, int b) { return target_score(world.enemies[a]) > target_score(world.enemies[b]); });
+    else
+        std::sort(rest.begin(), rest.end(), [](int a, int b) { return world.enemies[a].hp < world.enemies[b].hp; });
     order.insert(order.end(), rest.begin(), rest.end());
     return order;
 }
@@ -564,6 +582,7 @@ struct U {
     std::int8_t k_heal = -1, k_shield = -1, k_dash = -1, k_reset = -1;
     std::int8_t team = 0, range = 1, partner = -1;
     bool melee = true, alive = true, acts = true, stunned = false;
+    bool hit = false, hit_now = false; // took damage in the previous / this simulated round (kSimOppModel 2)
     bc::champion_type type{};
     int enemy = -1; // index in world.enemies (visible enemies only)
 };
@@ -602,6 +621,7 @@ void deal(State& s, int src, int dst, float dmg) {
         dmg -= a;
     }
     v.hp -= dmg;
+    v.hit_now = true;
     if (v.type == bc::champion_type::ren && s.u[src].alive) { // retaliation, even as Ren dies
         U& a = s.u[src];
         a.hp -= 0.2f * v.foc;
@@ -794,19 +814,92 @@ void act(State& s, int i, int plan) {
 // decision from its own view, and assuming they follow my plan sent bodies into fights alone (local, larp23:
 // 52 -> 60 of 84 wins, deaths 7.0 -> 5.3 a game). The enemies press in if their side is about as strong as
 // ours (else they hold). Tried and worse: enemies holding against our engage and acting first (41-50 of 84).
-int plan_of(const State& s, int i, int plan) {
-    if (i == 0) return plan;
+float dpt(const U& u);
+
+int opp_plan(const State& s, int i, int model) {
     const U& u = s.u[i];
+    const float hf = u.hp / u.max_hp;
+    int nearest = 99;
+    float own = 0, foe = 0, own8 = 0, foe8 = 0;
+    for (int j = 0; j < s.n; ++j) {
+        const U& o = s.u[j];
+        if (!o.alive) continue;
+        const int dd = j == i ? 0 : s.d[i][j];
+        const float st = o.hp * dpt(o);
+        if (o.team == u.team) {
+            if (dd <= 5) own += st;
+            if (dd <= 8) own8 += st;
+        } else {
+            if (dd < nearest) nearest = dd;
+            if (dd <= 5) foe += st;
+            if (dd <= 8) foe8 += st;
+        }
+    }
+    if (model == 2) {
+        // Fitted on the local opponents (larp23 / fx2-meta / fx-caster vs v33, 943k samples; held-out accuracy 0.47
+        // vs the hand rule's 0.38): behind -> retreat unless hit (adjacent: hold); ahead: wounded retreat, else
+        // approach unless hit (then hold).
+        const float ra = foe8 > 0 ? own8 / foe8 : 4.0f;
+        if (ra <= 0.849f) {
+            if (!u.hit) return kRetreat;
+            if (hf <= 0.395f) return hf <= 0.084f ? kHold : kRetreat;
+            return nearest <= 1 ? kHold : kRetreat;
+        }
+        if (hf <= 0.295f) return kRetreat;
+        return u.hit ? kHold : kEngage;
+    }
+    const float ratio = foe > 0 ? own / foe : 4.0f;
+    if (ratio <= 1.14f) {
+        if (nearest <= 1) return kHold;
+        if (hf <= 0.45f) return kRetreat;
+        return u.melee ? kRetreat : kHold;
+    }
+    if (hf <= 0.275f) return kRetreat;
+    if (hf <= 0.4f || nearest <= 1) return kHold;
+    return u.melee ? kEngage : kHold;
+}
+
+// kSimAllyModel: how our own bodies actually move in contact (tools/opp_model.py --ours, v32-v33 games, 174k
+// samples; held-out accuracy 0.48 vs 0.39 for "allies hold"): not ahead (strength within 8 <= 1.13 x theirs) ->
+// retreat (hit by two or more: hold); ahead: below 31% retreat, adjacent hold, else approach.
+int ally_plan(const State& s, int i) {
+    const U& u = s.u[i];
+    int nearest = 99, foes5 = 0;
+    float own8 = 0, foe8 = 0;
+    for (int j = 0; j < s.n; ++j) {
+        const U& o = s.u[j];
+        if (!o.alive) continue;
+        const int dd = j == i ? 0 : s.d[i][j];
+        if (dd > 8) continue;
+        const float st = o.hp * dpt(o);
+        if (o.team == u.team) own8 += st;
+        else {
+            foe8 += st;
+            if (dd < nearest) nearest = dd;
+            if (dd <= 5) ++foes5;
+        }
+    }
+    const float ra = foe8 > 0 ? own8 / foe8 : 4.0f;
+    if (ra <= 1.132f) return foes5 >= 2 && u.hit ? kHold : kRetreat;
+    if (u.hp <= 0.309f * u.max_hp) return kRetreat;
+    return nearest <= 1 ? kHold : kEngage;
+}
+
+int plan_of(const State& s, int i, int plan) {
+    if (i == 0) return plan >= 0 ? plan : opp_plan(s, 0, 1); // plan -1: the top teams' policy (kSimSearch 2 rollouts)
+    const U& u = s.u[i];
+    if (cfg::kSimOppModel && u.team == 1) return opp_plan(s, i, cfg::kSimOppModel);
+    if (cfg::kSimAllyModel && u.team == 0) return ally_plan(s, i);
     if (u.hp < cfg::kSimWoundedHp * u.max_hp) return kRetreat;
     if (u.team == 0) return kHold;
     return s.press ? kEngage : kHold;
 }
 
 // False if the fuel ran short (the verdict is then dropped: a suspended turn costs more than a rough call).
-bool play(State& s, int plan) {
+bool play(State& s, int plan, int r0 = 0, int r1 = cfg::kSimRounds) {
     const int no = s.ns[0], nt = s.ns[1];
     const int m = std::max(no, nt);
-    for (int r = 0; r < cfg::kSimRounds; ++r) {
+    for (int r = r0; r < r1; ++r) {
         if (bc::fuel_remaining() < static_cast<std::uint64_t>(cfg::kSimFuelFloor)) return false;
         const bool us_first = (r & 1) == 0;
         for (int k = 0; k < m; ++k) {
@@ -815,6 +908,7 @@ bool play(State& s, int plan) {
             if (a >= 0) act(s, a, plan_of(s, a, plan));
             if (b >= 0) act(s, b, plan_of(s, b, plan));
         }
+        for (int i = 0; i < s.n; ++i) { s.u[i].hit = s.u[i].hit_now; s.u[i].hit_now = false; }
     }
     return true;
 }
@@ -853,13 +947,21 @@ float tail(const State& s) {
 }
 
 // Kills (bodies, carried gems) minus our losses, plus the health traded and the projected rest of the fight.
-float score(const State& s0, const State& s) {
+// kSimCalib: per plan, how much of the predicted damage and deaths happened (calibration against v33's own games vs
+// larp23, 58k decisions over 3 rounds, normalised to hold): engage dealt 0.65 and took 0.5 of what hold's
+// prediction would say, retreat 1.18 and 0.42 (the forward model overstates every exchange 2-4x, and most of all our
+// losses while backing off).
+constexpr float kCalFoe[3] = { 0.65f, 1.0f, 1.18f };
+constexpr float kCalOwn[3] = { 0.5f, 1.0f, 0.42f };
+
+float score(const State& s0, const State& s, int plan = kHold) {
+    const float cf = cfg::kSimCalib ? kCalFoe[plan] : 1.0f, co = cfg::kSimCalib ? kCalOwn[plan] : 1.0f;
     float v = cfg::kSimTailWeight * tail(s);
     for (int i = 0; i < s.n; ++i) {
         const U& a = s.u[i];
         const U& o = s0.u[i];
-        if (!a.alive) v += a.team == 1 ? o.value : -cfg::kSimLossWeight * o.value;
-        else v += (a.team == 1 ? 1.0f : -1.0f) * cfg::kSimHpWeight * (o.hp - a.hp) / o.max_hp;
+        if (!a.alive) v += a.team == 1 ? cf * o.value : -co * cfg::kSimLossWeight * o.value;
+        else v += (a.team == 1 ? cf : -co) * cfg::kSimHpWeight * (o.hp - a.hp) / o.max_hp;
     }
     return v;
 }
@@ -983,12 +1085,39 @@ struct Verdict {
 Verdict decide() {
     Verdict v;
     if (bc::fuel_remaining() < static_cast<std::uint64_t>(cfg::kSimMinFuel)) return v;
+    if (sim_skip_map()) return v;
     State s0;
     if (!build(s0)) return v;
-    for (int p = 0; p < 3; ++p) {
-        State s = s0;
-        if (!play(s, p)) return v;
-        v.score[p] = score(s0, s);
+    if (cfg::kSimSearch == 2) {
+        // One round of my plan, then I follow the top teams' policy (opp_model tree) for the rest: a reactive
+        // continuation instead of a fixed commitment, at the cost of the three fixed plans.
+        for (int p = 0; p < 3; ++p) {
+            State a = s0;
+            if (!play(a, p, 0, 1) || !play(a, -1, 1, cfg::kSimRounds)) return v;
+            v.score[p] = score(s0, a, p);
+        }
+    } else if (cfg::kSimSearch) {
+        // A first-round plan is worth its best continuation (receding horizon: only the first round is played).
+        static constexpr int kConts[3][2] = { { kEngage, kRetreat }, { kHold, kEngage }, { kRetreat, kHold } };
+        for (int p = 0; p < 3; ++p) {
+            State a = s0;
+            if (!play(a, p, 0, 1)) return v;
+            float best = -1e9f;
+            for (int c = 0; c < 2; ++c) {
+                const int q = kConts[p][c];
+                if (q < 0) continue;
+                State b = a;
+                if (!play(b, q, 1, cfg::kSimRounds)) return v;
+                best = std::max(best, score(s0, b, p));
+            }
+            v.score[p] = best;
+        }
+    } else {
+        for (int p = 0; p < 3; ++p) {
+            State s = s0;
+            if (!play(s, p)) return v;
+            v.score[p] = score(s0, s, p);
+        }
     }
     const float e = v.score[kEngage], h = v.score[kHold], r = v.score[kRetreat];
     if (e >= h + cfg::kSimEngageMargin && e >= r) v.plan = kEngage;
@@ -1100,7 +1229,7 @@ bool handle_champions() {
 #endif
     // Team fight layer (kTeamFight maps): a fight an ally posted lately within reach commits me to it.
     const bool tfl = team_fight_on();
-    const bool near_fight = tfl && cfg::kTeamShare && team.fight_live() && cheb(team.fight_at(), me.pos) <= cfg::kTeamJoinDist;
+    const bool near_fight = tfl && team_share_on() && team.fight_live() && cheb(team.fight_at(), me.pos) <= cfg::kTeamJoinDist;
     const bool live = near_fight && cfg::kTeamCommit;
     g_focus_type = -1;
     if (world.enemies.empty() && world.ghosts.empty()) return near_fight && cfg::kTeamJoin && join_team_fight();
@@ -1132,7 +1261,7 @@ bool handle_champions() {
             if (e.handle != kill_handle) { kill_handle = e.handle; kill_turns = 0; }
             ++kill_turns;
             kill_round = world.round;
-            if (tfl) { if (cfg::kTeamShare) team.post_fight(static_cast<int>(e.type), e.pos); g_focus_type = static_cast<int>(e.type); }
+            if (tfl) { if (team_share_on()) team.post_fight(static_cast<int>(e.type), e.pos); g_focus_type = static_cast<int>(e.type); }
             g_allow_risky_move = true;
             fight_enemies(order_from(static_cast<int>(i)), true);
             g_allow_risky_move = false;
@@ -1175,7 +1304,7 @@ bool handle_champions() {
             LOG("  fight: engage adv %d/100%s\n", (int)(b.adv * 100), commit ? " (team commit)" : "");
             if (tfl) {
                 const auto& e = world.enemies[static_cast<std::size_t>(t)];
-                if (cfg::kTeamShare) team.post_fight(static_cast<int>(e.type), e.pos);
+                if (team_share_on()) team.post_fight(static_cast<int>(e.type), e.pos);
                 g_focus_type = static_cast<int>(e.type);
             }
             FIGHT_BRANCH(commit ? 10 : 2);
@@ -1232,13 +1361,29 @@ bool handle_champions() {
             const auto& e = world.enemies[i];
             const int d = cheb(e.pos, me.pos);
             const int strike = me.role.melee ? 2 : me.range;   // melee may step then hit
-            if (d <= strike && e.hp < best_hp) { best_hp = e.hp; reachable = static_cast<int>(i); }
+            const float key = cfg::kTargetScore ? -target_score(e) : e.hp;
+            if (d <= strike && key < best_hp) { best_hp = key; reachable = static_cast<int>(i); }
         }
         if (reachable >= 0 && me.hp_frac() >= 0.35f && !(cfg::kCasterNoPoke && !me.role.melee)) {
             LOG("  fight: answer poke\n");
             FIGHT_BRANCH(6);
             fight_enemies(order_from(reachable), true);
             return true;
+        }
+        // kPokeStand: even or ahead and healthy, answer the poke (the top teams hold 45% of contact rounds, we 31%;
+        // leaving poke range was 22% of our even-fight turns, nearly all steps away).
+        if (cfg::kPokeStand && b.adv >= cfg::kPokeStandAdv && me.hp_frac() >= 0.5f) {
+            int t = -1, bd = 99;
+            for (std::size_t i = 0; i < world.enemies.size(); ++i) {
+                const int d = cheb(world.enemies[i].pos, me.pos);
+                if (d < bd) { bd = d; t = static_cast<int>(i); }
+            }
+            if (t >= 0) {
+                LOG("  fight: stand under poke\n");
+                FIGHT_BRANCH(6);
+                fight_enemies(order_from(t), true);
+                return true;
+            }
         }
         LOG("  fight: leave poke range\n");
         FIGHT_BRANCH(7);

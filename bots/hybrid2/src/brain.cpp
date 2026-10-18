@@ -1183,7 +1183,27 @@ bool team_fight_on() {
     return v != 0;
 }
 
-bool team_share_on() { return cfg::kTeamShare && team_fight_on(); }
+bool sim_skip_map() {
+    static int v = -1;
+    if (v >= 0) return v != 0;
+    if (world.groups.empty()) return false;
+    v = 0;
+    const std::uint32_t key = map_key();
+    for (const auto k : cfg::kSimSkipMaps)
+        if (k == key) v = 1;
+    return v != 0;
+}
+
+bool team_share_on() {
+    if (!cfg::kTeamShare || !team_fight_on()) return false;
+    static int v = -1;
+    if (v >= 0) return v != 0;
+    v = 1;
+    const std::uint32_t key = map_key();
+    for (const auto k : cfg::kTeamShareSkipMaps)
+        if (k == key) v = 0;
+    return v != 0;
+}
 
 // kDisengage: this map keeps bodies away from enemies they backed off from (kDisengageMaps, by layout key).
 bool disengage_map() {

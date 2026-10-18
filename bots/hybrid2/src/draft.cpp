@@ -40,7 +40,14 @@ void play_draft() {
     else if (n == 4) {
         plan = { D::cassi_and_issac, D::ren, D::varg, D::ryth };
         // Every top-six ladder team has Stellar in its four (17 Oct): 1 for Ryth, 2 for Varg, 3 for Ren.
-        if (cfg::kFourStellar >= 1 && cfg::kFourStellar <= 3) plan[static_cast<std::size_t>(4 - cfg::kFourStellar)] = D::stellar;
+        bool four = cfg::kFourStellar >= 1 && cfg::kFourStellar <= 3;
+        if (four && cfg::kFourStellarMapTable) {
+            four = false;
+            const std::uint32_t key = world.groups.empty() ? 0u : layout_key();
+            for (const auto k : cfg::kFourStellarMaps)
+                if (k == key) four = true;
+        }
+        if (four) plan[static_cast<std::size_t>(4 - cfg::kFourStellar)] = D::stellar;
     }
     else plan = { D::cassi_and_issac, D::ren, D::varg, D::ryth, fifth };
     // A pure gold race (no takeable gem camp and no monolith to fight over): Vesper Vale
