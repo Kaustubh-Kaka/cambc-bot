@@ -114,7 +114,7 @@ unsigned run_seed() {
     static int cached = -1;
     if (cached >= 0) return static_cast<unsigned>(cached);
     unsigned s = cfg::kSeed;
-    if (s == 0 && cfg::kSeedTable) {
+    if (s == 0 && cfg::kSeedTable && !cfg::kMapAgnostic) {
         const std::uint32_t key = map_key();
         const int side = map_side();
         for (const auto& e : cfg::kSeeds)
@@ -1175,6 +1175,7 @@ bool team_fight_on() {
     static int v = -1;
     if (v >= 0) return v != 0;
     if (!cfg::kTeamFight) { v = 0; return false; }
+    if (cfg::kMapAgnostic) { v = cfg::kAgnTeamFight ? 1 : 0; return v != 0; }  // every map (the table leaves out only maps without contact)
     if (world.groups.empty()) return false; // not known yet: do not cache
     v = 0;
     const std::uint32_t key = map_key();
@@ -1188,6 +1189,7 @@ bool sim_skip_map() {
     if (v >= 0) return v != 0;
     if (world.groups.empty()) return false;
     v = 0;
+    if (cfg::kMapAgnostic) return false;
     const std::uint32_t key = map_key();
     for (const auto k : cfg::kSimSkipMaps)
         if (k == key) v = 1;
@@ -1199,6 +1201,7 @@ bool team_share_on() {
     static int v = -1;
     if (v >= 0) return v != 0;
     v = 1;
+    if (cfg::kMapAgnostic) return true;
     const std::uint32_t key = map_key();
     for (const auto k : cfg::kTeamShareSkipMaps)
         if (k == key) v = 0;
@@ -1209,7 +1212,7 @@ bool team_share_on() {
 bool disengage_map() {
     static int v = -1;
     if (v >= 0) return v != 0;
-    if (!cfg::kDisengage) { v = 0; return false; }
+    if (!cfg::kDisengage || cfg::kMapAgnostic) { v = 0; return false; }
     if (world.groups.empty()) return false;
     v = 0;
     const std::uint32_t key = map_key();
@@ -1222,7 +1225,7 @@ bool disengage_map() {
 bool fight_build_map() {
     static int v = -1;
     if (v >= 0) return v != 0;
-    if (!cfg::kFightBuildMapTable) { v = 0; return false; }
+    if (!cfg::kFightBuildMapTable || cfg::kMapAgnostic) { v = 0; return false; }
     if (world.groups.empty()) return false; // not known yet: do not cache
     v = 0;
     const std::uint32_t key = map_key();
@@ -1236,6 +1239,14 @@ bool fight_build_map() {
 float kite_map_dps() {
     static float v = -1.0f;
     if (v >= 0.0f) return v;
+    if (cfg::kMapAgnostic) {
+        if (cfg::kAgnKiteDps <= 0.0f) return v = 0.0f;
+        if (cfg::kAgnKiteWalk > 0) {
+            const int w = world.spawn_walk_now();
+            if (w >= 0 && w <= cfg::kAgnKiteWalk) return v = 0.0f;
+        }
+        return v = cfg::kAgnKiteDps;
+    }
     if (!cfg::kKiteMapTable) return v = 0.0f;
     if (world.groups.empty()) return 0.0f; // not known yet: do not cache
     v = 0.0f;

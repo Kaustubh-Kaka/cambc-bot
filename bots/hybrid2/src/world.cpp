@@ -181,14 +181,26 @@ void World::compute_map_id() {
 }
 
 const cfg::MapRule* map_rule() {
-    if (world.map_id == 0) return nullptr;  // champions: not hashed before turn 2
+    if (cfg::kMapAgnostic || world.map_id == 0) return nullptr;  // champions: not hashed before turn 2
     for (const auto& r : cfg::kMapRules)
         if (r.id == world.map_id) return &r;
     return nullptr;
 }
 
+// kMapAgnostic: switch values from map features instead of map ids (STRATEGY 8r).
+void apply_feature_rules() {
+    // Monolith races (gold race, gem camps only at monoliths: contest): squad all game (contest's table entry; the
+    // switch acts only on monolith races).
+    cfg::kSquadMonoRounds = 2000;
+    if (cfg::kAgnCdWindow >= 0) cfg::kDmg5CdWindow = cfg::kAgnCdWindow;
+}
+
 // Hybrid: per-map switch overrides (tools/port_hybrid.py OVERRIDES), once the map is hashed.
 void apply_map_overrides() {
+    if (cfg::kMapAgnostic) {
+        apply_feature_rules();
+        return;
+    }
     switch (world.map_id) {
     case 3310487349u:  // contest
         cfg::kSquadMonoRounds = 2000;  // squad all game

@@ -672,7 +672,7 @@ int best_spell(const U& u, int dd, bool allow_excl) {
     int best = -1;
     float bv = 0;
     for (int k = 0; k < 2; ++k) {
-        if (u.reach[k] < 0 || u.cd[k] > 0 || dd > u.reach[k]) continue;
+        if (u.reach[k] < 0 || u.cd[k] > 0 || dd > u.reach[k] - cfg::kSimSpellCut) continue;
         const KitSpell& c = (*u.kit)[static_cast<std::size_t>(k)];
         if (c.excl && !allow_excl) continue;
         const float v = c.mod * u.foc + (c.stun ? 50.0f : 0.0f);
@@ -712,7 +712,7 @@ void act(State& s, int i, int plan) {
     if (u.stunned) { u.stunned = false; tick(u); return; }
     // One scan of the opponents: the nearest, the best target within the plan's reach, the weakest in range.
     const int foe = 1 - u.team;
-    const int budget = plan == kHold ? 0 : 3;
+    const int budget = plan == kHold ? 0 : (i == 0 ? cfg::kSimMyBudget : cfg::kSimOtherBudget);
     int rch = u.range;
     for (int k = 0; k < 2; ++k)
         if (u.reach[k] > rch && u.cd[k] <= 0) rch = u.reach[k];
@@ -1065,6 +1065,13 @@ bool build(State& s) {
         for (int j = i; j < s.n; ++j) {
             const int dd = std::min(dist(s.u[i].pos, s.u[j].pos), 99);
             s.d[i][j] = s.d[j][i] = static_cast<std::uint8_t>(dd);
+        }
+    if (cfg::kSimEngageR > 0)
+        for (int i = 1; i < s.n; ++i) {
+            const int foe = 1 - s.u[i].team;
+            int nr = 99;
+            for (int q = 0; q < s.ns[foe]; ++q) nr = std::min<int>(nr, s.d[i][s.side[foe][q]]);
+            if (nr > cfg::kSimEngageR) s.u[i].acts = false;
         }
     float hp[2] = { 0, 0 }, dp[2] = { 0, 0 };
     for (int i = 0; i < s.n; ++i) {

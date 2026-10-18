@@ -366,6 +366,7 @@ bool endgame_lock();                      // late game: lock an altar the enemy 
 int  awake_threat_dps();                  // camp damage I might take where I stand
 const cfg::MapRule* map_rule();           // Hybrid: this map's entry in cfg::kMapRules, or null
 void apply_map_overrides();               // Hybrid: per-map switch values
+void apply_feature_rules();               // kMapAgnostic: switch values from the map's features (dplan)
 bool kite_capable();                      // kKite: I have a damaging spell that reaches 4 tiles
 bool kite_worthy(const Group& g);         // kKite: a group to fight from spell range
 bool kiting(const Group& g);              // kKite: I fight this group from spell range

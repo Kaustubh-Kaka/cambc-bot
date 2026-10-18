@@ -49,8 +49,9 @@ void shop() {
     // The ladder builds win fights but farm slower (no Jungle / Monster / Treasure passives): with
     // kBuildPlanMaxWalk they (and Ren / Tavi on Focus) apply only where the spawns are at most that
     // far apart on foot.
-    const int sw = cfg::kBuildPlanMaxWalk > 0 ? world.spawn_walk_now() : 0;
-    const bool race_map = cfg::kBuildPlanMaxWalk > 0 && (sw < 0 || sw > cfg::kBuildPlanMaxWalk) && !fight_build_map();
+    const int bp_walk = cfg::kMapAgnostic ? cfg::kAgnBuildPlanWalk : cfg::kBuildPlanMaxWalk;
+    const int sw = bp_walk > 0 ? world.spawn_walk_now() : 0;
+    const bool race_map = bp_walk > 0 && (sw < 0 || sw > bp_walk) && !fight_build_map();
     const int build = race_map ? 0 : cfg::kBuildPlan;
     bool focus = me.role.stat == MainStat::focus || kite_focus;
     if (race_map && cfg::kFocusRenTavi && !kite_focus && (me.type == bc::champion_type::ren || me.type == bc::champion_type::tavi)) focus = false;
@@ -88,6 +89,14 @@ void shop() {
     // Hybrid: per-map build plan.
     if (const cfg::MapRule* r = map_rule(); r && r->plan[0] != cfg::kKeepPlan)
         for (std::size_t i = 0; i < 6; ++i) plan_buf[i] = r->plan[i];
+    // kMapAgnostic: the health-first plan by spawn walk instead of by map.
+    if (cfg::kMapAgnostic && cfg::kAgnHealthPlan > 0) {
+        const int w = world.spawn_walk_now();
+        if (cfg::kAgnHealthPlan == 2 || (w >= 0 && w <= cfg::kAgnHealthPlanWalk)) {
+            static constexpr int kHealthFirst[6] = { 40, 62, 22, -1, -1, -1 };
+            for (std::size_t i = 0; i < 6; ++i) plan_buf[i] = kHealthFirst[i];
+        }
+    }
     const auto& plan = plan_buf;
     auto decode = [&](int code, Family& f, StatIx& st) {
         f = static_cast<Family>(code / 10);

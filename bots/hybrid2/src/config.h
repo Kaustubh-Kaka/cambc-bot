@@ -11,6 +11,24 @@ namespace cfg {
 // Hybrid identity: platform tools read `T|round|champion|mapid|id=<map hash> ver=<n>`.
 constexpr int kBotVersion = 33;
 
+// Map-agnostic mode (STRATEGY 8r): no table keyed by map id or layout key applies (map rules, per-map overrides,
+// seed table, Stellar / four-Stellar maps, kite / fight-build / disengage / team-fight / skip maps); decisions
+// come from the draft's map features instead (plan.cpp classify_map; feature rules in apply_feature_rules()).
+// What every bot does on a map it has never seen; off = the sprint bot's tables on known maps.
+constexpr bool kMapAgnostic = false;
+// Feature rules of the map-agnostic mode (used only with kMapAgnostic):
+constexpr int kAgnHealthPlan = 0;          // health-first build (jungle, bruiser health, durability health: the table's plan on
+                                            //   interlock, corners, packs, monolith, rushbait): 0 off, 1 where the spawns are at
+                                            //   most kAgnHealthPlanWalk apart on foot, 2 everywhere
+constexpr int kAgnHealthPlanWalk = 50;
+constexpr bool kAgnTeamFight = true;       // the team fight layer on every map (off: on none, as hybrid2 on an unknown map)
+constexpr float kAgnKiteDps = 100.0f;      // > 0: ranged bodies kite groups dealing at least this much (the table's 100 on expanse,
+constexpr int kAgnKiteWalk = 0;            //   ambush, collision) where the spawns are more than kAgnKiteWalk apart on foot (0 = everywhere).
+                                            //   8r: 100 everywhere vs off: unseen maps +43/600 (dev) and +62/480 (held out), real maps 356 vs 359
+constexpr int kAgnCdWindow = -1;           // >= 0: kDmg5CdWindow everywhere (the table's 4 on contest, swirl, fragment)
+constexpr int kAgnFifthStellarWalk = 100;  // the fifth pick is Stellar where the spawns are at most this far apart (pilgrimage's table: always)
+constexpr int kAgnBuildPlanWalk = 46;      // the fight build where the spawns are at most this far apart (= kBuildPlanMaxWalk)
+
 // ---- Hybrid: per-map rules (tools/port_hybrid.py RULES) -----------------------------------
 // Keyed by World::map_id (tools/harness.py MAP_IDS); maps_var/ variants only move walls and keep their map's id.
 // plan: build order for both roles (family * 10 + stat; plan[0] == kKeepPlan keeps Forge's plans); kite: -1 keeps Forge's
@@ -435,5 +453,12 @@ constexpr int kSimSearch = 0;
 constexpr bool kSimCalib = false;          // per-plan calibration of predicted damage / deaths (fight.cpp kCalFoe / kCalOwn)
 constexpr bool kSimAllyModel = false;      // allies follow how our bodies actually move (opp_model.py --ours tree) instead of holding
 constexpr unsigned kSimSkipMaps[] = { 0u };  // the simulator stays off on these maps (layout key; 0 = none)
+// Dynamics fitted on v33's decisions vs local opponents joined with what happened over the next 3 rounds (tools/sim_calib.py,
+// 450k decisions; 8q): v33 overstated every exchange 2-4x (with the true positions too) because bodies 5+ tiles from
+// every opponent rarely take part within 3 rounds and spells rarely land at full reach. 0 / 3 / 3 / 0 = v33.
+constexpr int kSimEngageR = 0;             // bodies (not me) farther than this from every opponent at the start sit the horizon out (0 = all act)
+constexpr int kSimMyBudget = 3;            // under engage I close in on targets up to this far beyond my reach
+constexpr int kSimOtherBudget = 3;         // ... and so do the other pressing / engaging bodies
+constexpr int kSimSpellCut = 0;            // damage spells only on targets within reach - this
 
 } // namespace cfg

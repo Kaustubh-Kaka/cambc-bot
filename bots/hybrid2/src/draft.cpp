@@ -28,10 +28,11 @@ void play_draft() {
     const D flex = cfg::kDraftTavi ? D::tavi : D::stellar;
     const D third = cfg::kDraftThree >= 0 ? static_cast<D>(cfg::kDraftThree) : flex;
     D fifth = cfg::kDraftFifth >= 0 ? static_cast<D>(cfg::kDraftFifth) : flex;
-    if (cfg::kFifthStellarMaxWalk > 0 && dp.spawn_walk >= 0 && dp.spawn_walk <= cfg::kFifthStellarMaxWalk) fifth = D::stellar;
+    const int fifth_walk = cfg::kMapAgnostic ? cfg::kAgnFifthStellarWalk : cfg::kFifthStellarMaxWalk;
+    if (fifth_walk > 0 && dp.spawn_walk >= 0 && dp.spawn_walk <= fifth_walk) fifth = D::stellar;
     // kStellarFifthMapTable: Stellar fifth on the listed maps too (pilgrimage: every one of nine top
     // teams plays Stellar there; we played Marcella and lost 9 of 10 brawls in the middle).
-    if (cfg::kStellarFifthMapTable && !world.groups.empty()) {
+    if (cfg::kStellarFifthMapTable && !cfg::kMapAgnostic && !world.groups.empty()) {
         const std::uint32_t key = layout_key();
         for (const auto k : cfg::kStellarFifthMaps)
             if (k == key) fifth = D::stellar;
@@ -41,7 +42,7 @@ void play_draft() {
         plan = { D::cassi_and_issac, D::ren, D::varg, D::ryth };
         // Every top-six ladder team has Stellar in its four (17 Oct): 1 for Ryth, 2 for Varg, 3 for Ren.
         bool four = cfg::kFourStellar >= 1 && cfg::kFourStellar <= 3;
-        if (four && cfg::kFourStellarMapTable) {
+        if (four && cfg::kFourStellarMapTable && !cfg::kMapAgnostic) {
             four = false;
             const std::uint32_t key = world.groups.empty() ? 0u : layout_key();
             for (const auto k : cfg::kFourStellarMaps)
