@@ -3,7 +3,7 @@
 
   python3 tools/platform_pull.py pull [--no-bundles] [--losses-first] [--max N]   # our finished games, newest first
   python3 tools/platform_pull.py pull --top 10 --max 60    # also the 10 best ladder teams' recent games
-  python3 tools/platform_pull.py fetch [--max-groups N] [--scrims replays/scrims-<date>.json]  # new ranked matches (+ scrim
+  python3 tools/platform_pull.py fetch [--team id --maps ..] [--limit 100 --pages N [--since ISO]] [--max-groups N] [--scrims replays/scrims-<date>.json]  # new ranked matches (+ scrim
     groups) as whole match-group zips: 1 list request + 1 per group (rate limit 100/h), then import as below
   python3 tools/platform_pull.py import                 # everything dropped in replays/inbox/ (website downloads), offline
   python3 tools/platform_pull.py import a.zip b.repl26a  # or explicit files
@@ -484,14 +484,30 @@ def fetch(args) -> None:
     stored = [json.loads(f.read_text()) for f in DIR.glob("*/meta.json")]
     have = {m["matchId"] for m in stored}
     have_groups = {m.get("groupId") for m in stored}
-    rows, groups, n_req = {}, {}, 0
+    rows, groups, n_req, fixed = {}, {}, 0, 0
+    synthetic = {m["matchId"] for m in stored if m.get("kind") == "?"}
     if not args.scrims_only:
-        page = json.loads(cli("matches", "list", "--team", OUR_TEAM, "--kind", "ranked", "--limit", str(args.limit), "--json"))
-        n_req += 1
-        for r in page.get("matches", []):
-            if r.get("status") == "finished" and r["matchId"] not in have:
-                rows[r["matchId"]] = r
-                groups.setdefault(r["groupId"], r["createdAt"])
+        cursor = None
+        for _ in range(args.pages):  # newest first; page back until a stored game shows up (the gap is closed)
+            page = json.loads(cli("matches", "list", "--team", args.team or OUR_TEAM, "--kind", "ranked", "--limit", str(args.limit), "--json",
+                                  *(["--cursor", cursor] if cursor else [])))
+            n_req += 1
+            ms = page.get("matches", [])
+            for r in ms:
+                if r.get("status") == "finished" and r["matchId"] not in have:
+                    rows[r["matchId"]] = r
+                    groups.setdefault(r["groupId"], r["createdAt"])
+                elif r["matchId"] in synthetic:  # imported from an inbox zip without its list row: real names/times/group
+                    write_meta(r, "manual")
+                    fixed += 1
+            cursor = page.get("nextCursor")
+            if not cursor or not ms or (ms[-1]["createdAt"] < args.since if args.since else ms[-1]["matchId"] in have):
+                break
+    if args.maps:  # only groups with a game on one of these maps (another team's games: the maps worth studying)
+        want = {x.replace("-", "_") for x in args.maps}
+        keep = {r["groupId"] for r in rows.values() if r["map"].replace("-", "_") in want}
+        groups = {g: c for g, c in groups.items() if g in keep}
+        rows = {k: r for k, r in rows.items() if r["groupId"] in keep}
     for f in args.scrims or []:
         for v in json.loads(Path(f).read_text()).values():
             if v["groupId"] not in have_groups:
@@ -507,7 +523,7 @@ def fetch(args) -> None:
         except RuntimeError as e:  # unfinished scrim group, server error
             print(f"  {g[:8]}: not downloaded ({str(e)[-120:]})")
         n_req += 1
-    print(f"fetch: {len(got)}/{len(todo)} groups downloaded, {n_req} requests")
+    print(f"fetch: {len(got)}/{len(todo)} groups downloaded, {n_req} requests" + (f"; {fixed} synthetic metas replaced by list rows" if fixed else ""))
     if got:
         import_zips([str(q) for q in got], list_rows=rows, source="pull")
 
@@ -525,6 +541,10 @@ def main() -> None:
     p.add_argument("--losses-first", action="store_true", help="fetch our lost games before the rest")
     f = sub.add_parser("fetch")
     f.add_argument("--limit", type=int, default=25, help="ranked list rows to check (games; 5 per match)")
+    f.add_argument("--team", help="another team's id (default ours): their ranked match groups, replays only (our stdout is ours alone)")
+    f.add_argument("--maps", nargs="*", help="only groups with a game on one of these maps")
+    f.add_argument("--pages", type=int, default=1, help="list pages to walk back (each --limit rows) until a stored game")
+    f.add_argument("--since", help="walk back to this time (ISO, e.g. 2026-10-17T19:40) instead of the first stored game")
     f.add_argument("--max-groups", type=int, default=0, help="download at most the N newest new groups (0 = all)")
     f.add_argument("--scrims", nargs="*", help="also these scrim records (replays/scrims-<date>.json)")
     f.add_argument("--scrims-only", action="store_true", help="skip the ranked list")

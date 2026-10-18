@@ -7,7 +7,8 @@ trajectory by tens of rounds; any code change moves it too, so the table is rebu
                                                                         # jitter, table off) vs opp-idle, 17 maps x 2 sides;
                                                                         # forge52 v23+: --seeds 0-29,1000-1009,..,11000-11009
                                                                         # (K = 1000 x parameter variant + jitter seed)
-  python3 tools/seed_table.py write hybrid2 [--seeds 0-19] [--min-gain 3] [--dry]   # fastest seed per (layout key, side)
+  python3 tools/seed_table.py run hybrid2 --maps lanes rows ..           # only these maps; then write --keep-other
+  python3 tools/seed_table.py write hybrid2 [--seeds 0-19] [--min-gain 3] [--dry] [--keep-other]   # fastest seed per (layout key, side)
                                                                         # -> kSeedTable/kSeeds in bots/<bot>/src/config.h
   python3 tools/seed_table.py check hybrid2                             # replay the bot vs idle: each tabled game must
                                                                         # finish exactly as its seed's game did
@@ -78,8 +79,8 @@ def games(bot: str) -> dict[tuple[str, int], dict]:
 
 def cmd_run(a) -> None:
     names = [variant(a.bot, k) for k in seeds(a.seeds)]
-    subprocess.run([sys.executable, str(ROOT / "tools" / "farm_speed.py"), *names, "--variants", "99-99", "--shard", a.shard],
-                   check=True)
+    subprocess.run([sys.executable, str(ROOT / "tools" / "farm_speed.py"), *names, "--variants", "99-99", "--shard", a.shard,
+                    *(["--maps", *a.maps] if a.maps else [])], check=True)
 
 
 def cmd_write(a) -> None:
@@ -101,9 +102,16 @@ def cmd_write(a) -> None:
     print(f"\nsolo mean {statistics.mean(before):.1f} -> {statistics.mean(after):.1f} ({len(table)} entries)")
     if a.dry:
         return
-    entries = ", ".join(f"{{ 0x{k}u, {s}, {seed}u }}" for k, s, seed, *_ in table) or "{ 0u, -1, 0u }"
     cfg = ROOT / "bots" / a.bot / "src" / "config.h"
     s = cfg.read_text()
+    if a.keep_other:  # entries of maps this run did not search stay as they are (run --maps)
+        run_keys = {(g["key"], g["side"]) for g in base.values()}
+        old = re.search(r"constexpr SeedEntry kSeeds\[\] = \{(.*?)\};", s).group(1)
+        kept = [(k, int(sd), int(seed)) for k, sd, seed in re.findall(r"\{ 0x([0-9a-f]+)u, (\d), (\d+)u \}", old)
+                if (k, int(sd)) not in run_keys]
+        print(f"kept {len(kept)} entries of other maps")
+        table = [(k, sd, seed) for k, sd, seed in kept] + table
+    entries = ", ".join(f"{{ 0x{k}u, {s}, {seed}u }}" for k, s, seed, *_ in table) or "{ 0u, -1, 0u }"
     s, n = re.subn(r"constexpr bool kSeedTable = (true|false);", "constexpr bool kSeedTable = true;", s)
     s, m = re.subn(r"constexpr SeedEntry kSeeds\[\] = \{.*?\};", f"constexpr SeedEntry kSeeds[] = {{ {entries} }};", s)
     if (n, m) != (1, 1):
@@ -134,11 +142,13 @@ def main() -> None:
     r.add_argument("bot")
     r.add_argument("--seeds", default="0-19")
     r.add_argument("--shard", default="0/1")
+    r.add_argument("--maps", nargs="*", help="only these maps (then write --keep-other)")
     w = sub.add_parser("write")
     w.add_argument("bot")
     w.add_argument("--seeds", default="0-19")
     w.add_argument("--min-gain", type=int, default=3)
     w.add_argument("--dry", action="store_true")
+    w.add_argument("--keep-other", action="store_true", help="keep the config's entries for maps this run did not search")
     c = sub.add_parser("check")
     c.add_argument("bot")
     a = ap.parse_args()

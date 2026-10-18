@@ -2,6 +2,8 @@
 # Progress of long background jobs: per-map search shards and the platform pull.
 #   sh tools/status.sh            (watch -n 60 sh tools/status.sh for a live view)
 cd "$(dirname "$0")/.." || exit 1
+# forge_tune (ML idea 1): every search tag under search/forge_tune/
+for t in $(ls search/forge_tune 2>/dev/null); do python3 tools/forge_tune.py status --tags "$t"; done
 for f in matches/mt5a.out matches/mt5b.out; do
     [ -f "$f" ] || continue
     echo "== $f  (* = map stopped; numbers = best train score per map)"

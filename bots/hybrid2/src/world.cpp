@@ -203,6 +203,91 @@ void apply_map_overrides() {
     case 465933332u:  // corners
         cfg::kCarryCapture = 2;  // Cassi takes the captures
         break;
+    case 3282922483u:  // ambush
+        cfg::kGoldWeightEarly = 0.225f;
+        cfg::kGoldWeightLate = 0.143f;
+        cfg::kGoldWeightSwitchRound = 498;
+        cfg::kCampMarginFrac = 0.167f;
+        cfg::kHealTripWeight = 0.755f;
+        cfg::kRecruitCost = 3.491f;
+        cfg::kRecruitCostAlone = 9.602f;
+        cfg::kTargetStickiness = 1.429f;
+        cfg::kRallyEarlyEta = 8;
+        cfg::kRallyMaxWait = 22;
+        cfg::kEndgameFlushScore = 726;
+        cfg::kTributeAlways = 122;
+        cfg::kTributeNearbyDist = 10;
+        cfg::kTributeNearbyMin = 21;
+        cfg::kRecallHealHp = 0.752f;
+        cfg::kRecallHealGain = 1.185f;
+        cfg::kCaptureRecallHp = 0.972f;
+        cfg::kShopGoldBase = 204;
+        cfg::kRecallHpFrac = 0.279f;
+        break;
+    case 58553523u:  // expanse
+        cfg::kGoldWeightEarly = 0.263f;
+        cfg::kGoldWeightLate = 0.103f;
+        cfg::kGoldWeightSwitchRound = 387;
+        cfg::kCampMarginFrac = 0.177f;
+        cfg::kHealTripWeight = 0.368f;
+        cfg::kRecruitCost = 3.883f;
+        cfg::kRecruitCostAlone = 13.261f;
+        cfg::kTargetStickiness = 1.22f;
+        cfg::kRallyEarlyEta = 8;
+        cfg::kRallyMaxWait = 13;
+        cfg::kEndgameFlushScore = 862;
+        cfg::kTributeAlways = 146;
+        cfg::kTributeNearbyMin = 5;
+        cfg::kRecallHealHp = 0.664f;
+        cfg::kRecallHealGain = 1.46f;
+        cfg::kCaptureRecallHp = 0.783f;
+        cfg::kShopGoldBase = 113;
+        cfg::kRecallHpFrac = 0.26f;
+        break;
+    case 545614139u:  // interlock
+        cfg::kGoldWeightEarly = 0.152f;
+        cfg::kGoldWeightLate = 0.133f;
+        cfg::kGoldWeightSwitchRound = 190;
+        cfg::kCampMarginFrac = 0.0f;
+        cfg::kHealTripWeight = 0.027f;
+        cfg::kRecruitCost = 0.948f;
+        cfg::kRecruitCostAlone = 12.172f;
+        cfg::kTargetStickiness = 1.331f;
+        cfg::kRallyEarlyEta = 7;
+        cfg::kRallyMaxWait = 20;
+        cfg::kEndgameFlushScore = 813;
+        cfg::kTributeAlways = 67;
+        cfg::kTributeNearbyDist = 2;
+        cfg::kTributeNearbyMin = 52;
+        cfg::kRecallHealHp = 0.927f;
+        cfg::kRecallHealGain = 1.243f;
+        cfg::kCaptureRecallHp = 0.735f;
+        cfg::kShopGoldBase = 80;
+        cfg::kFreshBonus = 1.137f;
+        cfg::kRecallHpFrac = 0.221f;
+        break;
+    case 1041958751u:  // rows
+        cfg::kGoldWeightEarly = 0.339f;
+        cfg::kGoldWeightLate = 0.038f;
+        cfg::kGoldWeightSwitchRound = 586;
+        cfg::kCampMarginFrac = 0.271f;
+        cfg::kHealTripWeight = 0.235f;
+        cfg::kRecruitCost = 4.553f;
+        cfg::kRecruitCostAlone = 8.711f;
+        cfg::kTargetStickiness = 1.392f;
+        cfg::kRallyEarlyEta = 7;
+        cfg::kRallyMaxWait = 9;
+        cfg::kEndgameFlushScore = 787;
+        cfg::kTributeAlways = 81;
+        cfg::kTributeNearbyDist = 5;
+        cfg::kTributeNearbyMin = 40;
+        cfg::kRecallHealHp = 0.623f;
+        cfg::kRecallHealGain = 1.043f;
+        cfg::kCaptureRecallHp = 0.913f;
+        cfg::kShopGoldBase = 120;
+        cfg::kFreshBonus = 1.186f;
+        cfg::kRecallHpFrac = 0.291f;
+        break;
     default: break;
     }
 }

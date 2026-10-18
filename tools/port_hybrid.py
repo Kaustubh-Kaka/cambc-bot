@@ -43,6 +43,12 @@ RULES = [
 OVERRIDABLE = ["kSquadMonoRounds", "kSquadRounds", "kSquadMaxWalk", "kSquadSplit", "kUnseenEngageWeight", "kEngageMemoryRounds",
                "kUnseenOpening", "kUnseenMaxAge", "kRecallMemoryRounds", "kRecallSafeDist", "kGhostRounds", "kDmg5CdWindow",
                "kBurstCdReady", "kWards", "kWardEvery", "kCarryCapture", "kKillTwoTurns", "kLethalSpellFirst"]
+# Farming constants searched per map by tools/forge_tune.py (CMA-ES vs opp-idle, STRATEGY 8l).
+FARM = ["kGoldWeightEarly", "kGoldWeightLate", "kGoldWeightSwitchRound", "kCampMarginFrac", "kHealTripWeight", "kRecruitCost",
+        "kRecruitCostAlone", "kTargetStickiness", "kRallyEarlyEta", "kRallyMaxWait", "kEndgameFlushScore", "kTributeAlways",
+        "kTributeNearbyDist", "kTributeNearbyMin", "kRecallHealHp", "kRecallHealGain", "kCaptureRecallHp", "kShopGoldBase",
+        "kFreshBonus", "kRecallHpFrac"]
+OVERRIDABLE += FARM
 OVERRIDES: list[tuple[str, str, str, str]] = [
     # contest (v27): Forge's draft + every body follows the squad leader's camp + cooldown-aware fight estimate; 42/66 vs
     # the casters' 41 over larp23/fx2-meta/fx-caster, deaths 23 vs 36 a game vs larp23 (STRATEGY 8j)
@@ -56,6 +62,24 @@ OVERRIDES: list[tuple[str, str, str, str]] = [
     # with corners seed 3009 (side A) solo 366 -> 343 rounds (v26 348); local 40 vs 38/66 (STRATEGY 8k)
     ("corners", "kCarryCapture", "2", "Cassi takes the captures"),
 ]
+
+# Per-map FARM values from tools/forge_tune.py picks (STRATEGY 8l): (pick.json, maps). Kept only where the local contact test
+# agreed with the solo gain: ambush/expanse/interlock/rows (v30). Values equal to the defaults are left out, as forge_tune port does.
+FARM_PICKS = [("search/forge_tune/ft1/pick.json", ["ambush", "expanse", "interlock", "rows"])]
+
+
+def farm_overrides() -> list[tuple[str, str, str, str]]:
+    import json
+    sys.path.insert(0, str(ROOT / "tools"))
+    import forge_tune
+    base = forge_tune.defaults()
+    out = []
+    for f, mps in FARM_PICKS:
+        pick = json.loads((ROOT / f).read_text())
+        for mp in mps:
+            out += [(mp, k, forge_tune.lit(k, v), "") for k, v in pick[mp]["params"].items() if v != base[k]]
+    return out
+
 
 # Global config changes on top of the snapshot: (switch, C++ value, comment).
 CONFIG_SET = [
@@ -140,9 +164,10 @@ def main() -> None:
     ap.add_argument("--dst", default="hybrid2")
     ap.add_argument("--version", type=int, default=27)
     ap.add_argument("--drop-rule", nargs="*", default=[], help="maps whose RULES entry is left out")
+    ap.add_argument("--no-farm", action="store_true", help="leave out FARM_PICKS (forge_tune candidates bring their own)")
     ap.add_argument("--ovr", nargs="*", default=[], help="extra overrides map:kName=value (variants for testing)")
     a = ap.parse_args()
-    ovr = list(OVERRIDES)
+    ovr = list(OVERRIDES) + ([] if a.no_farm else farm_overrides())
     for o in a.ovr:
         m, kv = o.split(":", 1)
         k, v = kv.split("=", 1)

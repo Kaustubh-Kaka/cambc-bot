@@ -15,7 +15,8 @@ Model (Bayesian logistic regression, Laplace posterior): P(we win) = sigmoid(the
   - matchup[team, map] ~ N(0, 1): the same team on the same map shares it, so a paired A/B (same games before and after)
     informs delta through the flips, not through the raw win rate.
 Each deterministic game counts once: per (team, map, arm, side) only the latest game, weighted 0.5^(age / half-life)
-(opponents resubmit). Games come from replays/platform (ranked + scrims), versions mapped to arms by `assign`.
+(opponents resubmit); games of a team from before its latest detected resubmission (`opp_changes`, written by
+scrim_ab compare when their units diverge first) are dropped. Games come from replays/platform (ranked + scrims), versions mapped to arms by `assign`.
 
   python3 tools/scrim_bandit.py ladder                                   # refresh replays/ladder.json (1 request)
   python3 tools/scrim_bandit.py add corners cc2 --parent v27 --ovr corners:kCarryCapture=2 --note ".."
@@ -108,6 +109,8 @@ def observations(s: dict, half_life: float) -> list[dict]:
         them = next((t for t in m["teams"] if t["side"] != m.get("side")), None)
         if not us or not them or them["name"] not in rank or us.get("result") not in ("win", "loss"):
             continue
+        if m["createdAt"] < s.get("opp_changes", {}).get(them["name"], ""):
+            continue  # their bot changed since (scrim_ab compare): this game says nothing about the current one
         key = (them["name"], mp, arm, m["side"])
         if key not in cells or m["createdAt"] > cells[key]["at"]:
             cells[key] = {"team": them["name"], "map": mp, "arm": arm, "side": m["side"], "at": m["createdAt"],

@@ -87,7 +87,7 @@ def run(args) -> None:
     rerun(args)
     if not wait_finished(Path(args.out)):
         print("not all groups finished; fetch later with platform_pull.py fetch --scrims-only --scrims " + args.out)
-    pp.fetch(argparse.Namespace(scrims_only=True, scrims=[args.out], limit=25, max_groups=0))
+    pp.fetch(argparse.Namespace(scrims_only=True, scrims=[args.out], limit=25, max_groups=0, team=None, maps=None, pages=1, since=None))
     if all("groupId" in v for v in json.loads(Path(args.base).read_text()).values()):
         compare(argparse.Namespace(base=args.base, new=args.out))
     else:  # a seed (new batch): nothing to pair with yet
@@ -183,6 +183,10 @@ def compare(args) -> None:
         if opp:
             flag += f"  (opponent changed: theirs diverge r{theirs}, ours r{ours})"
             opp_changed.append((k, ra[0], rb[0]))
+            # scrim_bandit drops this team's games from before the change (their old bot)
+            ch = st.setdefault("opp_changes", {})
+            them = next(t["name"] for t in b[k][0]["teams"] if t["side"] != b[k][0]["side"])
+            ch[them] = max(ch.get(them, ""), b[k][0]["createdAt"])
         elif ra[0] != rb[0]:
             gained += rb[0] == "win"
             lost += ra[0] == "win"
@@ -192,6 +196,8 @@ def compare(args) -> None:
         wins["b"] += rb[0] == "win"
         bymap[k[1]][0] += ra[0] == "win"
         bymap[k[1]][1] += rb[0] == "win"
+    if opp_changed:
+        sb.save_state(st)
     print(f"\n{len(keys)} paired games: before {wins['a']}, after {wins['b']} (ours: gained {gained}, lost {lost}; {same} identical;"
           f" {len(opp_changed)} with a changed opponent, {sum(x[1] != x[2] for x in opp_changed)} of them flipped)")
     print("by map: " + ", ".join(f"{m} {v[0]}->{v[1]}" for m, v in sorted(bymap.items())))

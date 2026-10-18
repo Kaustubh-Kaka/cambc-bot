@@ -2,6 +2,7 @@
 """Both teams' economy and survival from platform replays (decoded unit state): where a game is won or lost.
 
   python3 tools/econ.py --ver 14 [--losses] [--map rows ..] [--source scrim|pull|manual] [--by-map]
+  python3 tools/econ.py --team "Intercontinental Fish" [--by-map]   # any team's games ("us" = that team)
 
 Per game (us/them): farm rate (gems collected per 100 alive champion-rounds), gems collected by rounds 150/300/500,
 gems per pickup (66 = a whole 3-wolf group alone, 22-33 = shared clears), tributes and mean bag, share of time dead,
@@ -67,11 +68,12 @@ def main() -> None:
     ap.add_argument("--losses", action="store_true")
     ap.add_argument("--scrims", help="only the games of the scrim groups in this replays/scrims-<date>.json")
     ap.add_argument("--by-map", action="store_true", help="means per map instead of per game")
+    ap.add_argument("--team", help="another team's id or name: its games, with it as 'us'")
     ap.add_argument("--jobs", type=int, default=8)
     args = ap.parse_args()
     groups = {v["groupId"] for v in json.loads(Path(args.scrims).read_text()).values()} if args.scrims else None
     rows = []
-    for r in pp.load():
+    for r in pp.load(args.team):
         meta = json.loads((r["dir"] / "meta.json").read_text())
         if (r["dir"] / "replay.repl26a").exists() and (not args.ver or r["ver"] == args.ver) \
                 and (not args.source or meta.get("source") == args.source) and (not args.map or r["map"] in args.map) \

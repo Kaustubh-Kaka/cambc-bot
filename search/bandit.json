@@ -29,6 +29,156 @@
     ],
     "prior": 0.0,
     "note": "lanes seeds A 9000 / B 7012 (replace B 3009): solo A 403 -> 379, B 386 -> 384; local 60 vs 45/66"
+   },
+   "seedC": {
+    "parent": "v27",
+    "ovr": [],
+    "seeds": [
+     "1bf91842:0:3004",
+     "1bf91842:1:7012"
+    ],
+    "prior": 0.0,
+    "note": "v30 build (mutable FARM constants moved A 9000 -> 395): A 3004 (388), B 7012 (384 = v29)"
+   }
+  },
+  "ambush": {
+   "v27": {
+    "parent": null
+   },
+   "ft1": {
+    "parent": "v27",
+    "ovr": [
+     "ambush:kGoldWeightEarly=0.225f",
+     "ambush:kGoldWeightLate=0.143f",
+     "ambush:kGoldWeightSwitchRound=498",
+     "ambush:kCampMarginFrac=0.167f",
+     "ambush:kHealTripWeight=0.755f",
+     "ambush:kRecruitCost=3.491f",
+     "ambush:kRecruitCostAlone=9.602f",
+     "ambush:kTargetStickiness=1.429f",
+     "ambush:kRallyEarlyEta=8",
+     "ambush:kRallyMaxWait=22",
+     "ambush:kEndgameFlushScore=726",
+     "ambush:kTributeAlways=122",
+     "ambush:kTributeNearbyDist=10",
+     "ambush:kTributeNearbyMin=21",
+     "ambush:kRecallHealHp=0.752f",
+     "ambush:kRecallHealGain=1.185f",
+     "ambush:kCaptureRecallHp=0.972f",
+     "ambush:kShopGoldBase=204",
+     "ambush:kRecallHpFrac=0.279f"
+    ],
+    "seeds": [
+     "d8e0183a:0:8009",
+     "d8e0183a:1:11007"
+    ],
+    "prior": 0.3,
+    "note": "forge_tune ft1 FARM values + seeds; solo 546/547 -> 502/523; held-out contact 11 vs 11 of 44 (larp23/fx2-meta)"
+   }
+  },
+  "expanse": {
+   "v27": {
+    "parent": null
+   },
+   "ft1": {
+    "parent": "v27",
+    "ovr": [
+     "expanse:kGoldWeightEarly=0.263f",
+     "expanse:kGoldWeightLate=0.103f",
+     "expanse:kGoldWeightSwitchRound=387",
+     "expanse:kCampMarginFrac=0.177f",
+     "expanse:kHealTripWeight=0.368f",
+     "expanse:kRecruitCost=3.883f",
+     "expanse:kRecruitCostAlone=13.261f",
+     "expanse:kTargetStickiness=1.22f",
+     "expanse:kRallyEarlyEta=8",
+     "expanse:kRallyMaxWait=13",
+     "expanse:kEndgameFlushScore=862",
+     "expanse:kTributeAlways=146",
+     "expanse:kTributeNearbyMin=5",
+     "expanse:kRecallHealHp=0.664f",
+     "expanse:kRecallHealGain=1.46f",
+     "expanse:kCaptureRecallHp=0.783f",
+     "expanse:kShopGoldBase=113",
+     "expanse:kRecallHpFrac=0.26f"
+    ],
+    "seeds": [
+     "06fde0a1:1:6001"
+    ],
+    "prior": 0.3,
+    "note": "forge_tune ft1 FARM values + seeds; solo 427/438 -> 410/416; contact 55 -> 65/66, held-out 33 -> 44/44"
+   }
+  },
+  "interlock": {
+   "v27": {
+    "parent": null
+   },
+   "ft1": {
+    "parent": "v27",
+    "ovr": [
+     "interlock:kGoldWeightEarly=0.152f",
+     "interlock:kGoldWeightLate=0.133f",
+     "interlock:kGoldWeightSwitchRound=190",
+     "interlock:kCampMarginFrac=0.0f",
+     "interlock:kHealTripWeight=0.027f",
+     "interlock:kRecruitCost=0.948f",
+     "interlock:kRecruitCostAlone=12.172f",
+     "interlock:kTargetStickiness=1.331f",
+     "interlock:kRallyEarlyEta=7",
+     "interlock:kRallyMaxWait=20",
+     "interlock:kEndgameFlushScore=813",
+     "interlock:kTributeAlways=67",
+     "interlock:kTributeNearbyDist=2",
+     "interlock:kTributeNearbyMin=52",
+     "interlock:kRecallHealHp=0.927f",
+     "interlock:kRecallHealGain=1.243f",
+     "interlock:kCaptureRecallHp=0.735f",
+     "interlock:kShopGoldBase=80",
+     "interlock:kFreshBonus=1.137f",
+     "interlock:kRecallHpFrac=0.221f"
+    ],
+    "seeds": [
+     "2fcb4061:0:2",
+     "2fcb4061:1:26"
+    ],
+    "prior": 0.3,
+    "note": "forge_tune ft1 FARM values + seeds; solo 426/451 -> 385/401; contact 49 -> 61/66, held-out 29 -> 35/44"
+   }
+  },
+  "rows": {
+   "v27": {
+    "parent": null
+   },
+   "ft1": {
+    "parent": "v27",
+    "ovr": [
+     "rows:kGoldWeightEarly=0.339f",
+     "rows:kGoldWeightLate=0.038f",
+     "rows:kGoldWeightSwitchRound=586",
+     "rows:kCampMarginFrac=0.271f",
+     "rows:kHealTripWeight=0.235f",
+     "rows:kRecruitCost=4.553f",
+     "rows:kRecruitCostAlone=8.711f",
+     "rows:kTargetStickiness=1.392f",
+     "rows:kRallyEarlyEta=7",
+     "rows:kRallyMaxWait=9",
+     "rows:kEndgameFlushScore=787",
+     "rows:kTributeAlways=81",
+     "rows:kTributeNearbyDist=5",
+     "rows:kTributeNearbyMin=40",
+     "rows:kRecallHealHp=0.623f",
+     "rows:kRecallHealGain=1.043f",
+     "rows:kCaptureRecallHp=0.913f",
+     "rows:kShopGoldBase=120",
+     "rows:kFreshBonus=1.186f",
+     "rows:kRecallHpFrac=0.291f"
+    ],
+    "seeds": [
+     "76970a3f:0:7",
+     "76970a3f:1:5003"
+    ],
+    "prior": 0.3,
+    "note": "forge_tune ft1 FARM values + seeds; solo 366/384 -> 358/373; contact 52 -> 54/66, held-out 32 -> 36/44"
    }
   }
  },
@@ -65,6 +215,32 @@
     "corners": "cc2",
     "lanes": "seedA"
    }
+  },
+  "30": {
+   "root": "v27",
+   "maps": {
+    "corners": "cc2",
+    "lanes": "seedC",
+    "ambush": "ft1",
+    "expanse": "ft1",
+    "interlock": "ft1",
+    "rows": "ft1"
+   }
   }
+ },
+ "opp_changes": {
+  "EMPEROR Tung": "2026-10-17T19:43:31Z",
+  "geese geese go": "2026-10-17T19:43:38Z",
+  "Let's LARP": "2026-10-17T18:59:57Z",
+  "Mite": "2026-10-17T17:17:48Z",
+  "Boost": "2026-10-18T06:22:24Z",
+  "new team(4)": "2026-10-17T17:27:10Z",
+  "print dont int": "2026-10-17T17:29:45Z",
+  "Sneaky Bush Campers": "2026-10-18T06:23:19Z",
+  "procless": "2026-10-17T19:00:26Z",
+  "Let's LARP 1": "2026-10-17T17:19:29Z",
+  "Let's LARP 2": "2026-10-17T17:19:36Z",
+  "Let's LARP 3": "2026-10-17T17:19:43Z",
+  "Let's LARP 4": "2026-10-17T17:19:50Z"
  }
 }

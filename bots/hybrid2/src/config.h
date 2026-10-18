@@ -9,7 +9,7 @@
 namespace cfg {
 
 // Hybrid identity: platform tools read `T|round|champion|mapid|id=<map hash> ver=<n>`.
-constexpr int kBotVersion = 29;
+constexpr int kBotVersion = 30;
 
 // ---- Hybrid: per-map rules (tools/port_hybrid.py RULES) -----------------------------------
 // Keyed by World::map_id (tools/harness.py MAP_IDS); maps_var/ variants only move walls and keep their map's id.
@@ -38,7 +38,7 @@ constexpr unsigned kSeed = 0;               // nonzero: jitter target scores (+-
 // (tools/seedtable.py). Used only when kSeed is 0.
 struct SeedEntry { unsigned key; int side; unsigned seed; };
 constexpr bool kSeedTable = true;
-constexpr SeedEntry kSeeds[] = { { 0xa1ee89ebu, 1, 5u }, { 0xd8e0183au, 0, 1003u }, { 0xd8e0183au, 1, 24u }, { 0x0211ba23u, 0, 3004u }, { 0x0211ba23u, 1, 7u }, { 0xdfd81fa1u, 0, 17u }, { 0xdfd81fa1u, 1, 15u }, { 0xe00847c8u, 0, 3009u }, { 0x32ea8db5u, 0, 1000u }, { 0x32ea8db5u, 1, 2006u }, { 0x857145aeu, 0, 2006u }, { 0x857145aeu, 1, 14u }, { 0x06fde0a1u, 0, 3u }, { 0x06fde0a1u, 1, 26u }, { 0x0ecfec72u, 0, 1u }, { 0x0ecfec72u, 1, 1006u }, { 0x2fcb4061u, 0, 1000u }, { 0x2fcb4061u, 1, 19u }, { 0x1bf91842u, 0, 9000u }, { 0x1bf91842u, 1, 7012u }, { 0x988ee882u, 0, 3007u }, { 0x988ee882u, 1, 3001u }, { 0x4735a6c6u, 0, 4009u }, { 0x4735a6c6u, 1, 2004u }, { 0x308b755fu, 0, 1002u }, { 0x308b755fu, 1, 12u }, { 0x76970a3fu, 1, 25u }, { 0xa1ee89ebu, 0, 22u }, { 0xc0e4b8a4u, 1, 2001u }, { 0x539f961fu, 0, 20u } };
+constexpr SeedEntry kSeeds[] = { { 0xa1ee89ebu, 1, 5u }, { 0x0211ba23u, 0, 3004u }, { 0x0211ba23u, 1, 7u }, { 0xdfd81fa1u, 0, 17u }, { 0xdfd81fa1u, 1, 15u }, { 0xe00847c8u, 0, 3009u }, { 0x32ea8db5u, 0, 1000u }, { 0x32ea8db5u, 1, 2006u }, { 0x857145aeu, 0, 2006u }, { 0x857145aeu, 1, 14u }, { 0x0ecfec72u, 0, 1u }, { 0x0ecfec72u, 1, 1006u }, { 0x988ee882u, 0, 3007u }, { 0x988ee882u, 1, 3001u }, { 0x4735a6c6u, 0, 4009u }, { 0x4735a6c6u, 1, 2004u }, { 0x308b755fu, 0, 1002u }, { 0x308b755fu, 1, 12u }, { 0xa1ee89ebu, 0, 22u }, { 0xc0e4b8a4u, 1, 2001u }, { 0x539f961fu, 0, 20u }, { 0xd8e0183au, 0, 8009u }, { 0xd8e0183au, 1, 11007u }, { 0x06fde0a1u, 1, 6001u }, { 0x2fcb4061u, 0, 2u }, { 0x2fcb4061u, 1, 26u }, { 0x76970a3fu, 0, 7u }, { 0x76970a3fu, 1, 5003u }, { 0x1bf91842u, 0, 3004u }, { 0x1bf91842u, 1, 7012u } };
 
 // ---- Team / memory layout -------------------------------------------------------
 // Shared memory (8 bytes): bytes [0, kMaxBodies) hold each body's claimed camp group
@@ -101,7 +101,7 @@ constexpr float kClusterBrawl = 1.0f;       // on monolith gold races (contest),
                                             //   4-5) is multiplied by this: grouping won contest 10/12 from 1/12 on tuning seeds
 
 // ---- Health management ----------------------------------------------------------
-constexpr float kRecallHpFrac = 0.30f;      // recall below this fraction of max HP
+inline float kRecallHpFrac = 0.30f;      // recall below this fraction of max HP
 constexpr float kLinkedRecallHpFrac = 0.38f; // Cassi & Issac die together: recall earlier
 inline int kRecallSafeDist = 7;           // a recall starts only with no visible enemy this close (17 Oct ladder: 10;
                                              //   casters reach 4 tiles and walk 5 during the channel)
@@ -121,7 +121,7 @@ inline int kUnseenMaxAge = 0;            // ... seen ones only this many rounds 
 inline int kEngageMemoryRounds = 0;       // engage decisions also count enemies seen this many rounds ago, out of sight now (0 = off)
 constexpr int kShareByBodies = 0;           // target value is shared by every body claiming the group, not only the ones the
                                             //   fight needs: 0 off, 1 everywhere, 2 race maps only (spawn walk > kBuildPlanMaxWalk)
-constexpr float kCampMarginFrac = 0.20f;    // keep this much HP after a planned camp fight
+inline float kCampMarginFrac = 0.20f;    // keep this much HP after a planned camp fight
 constexpr int kLowHpFarmDist = 12;          // low HP: keep farming harmless camps this close
 constexpr bool kRecallAwakeOnly = false;    // off: recall evasion steers only from camps hit lately
 constexpr bool kFixEscape = true;           // low-HP escape steers from camps that can hit (awake / damaged
@@ -133,14 +133,14 @@ constexpr bool kFixEscape = true;           // low-HP escape steers from camps t
 // the reward, and cancels it the turn before it lands if the reward is still pending.
 // Worth +13 points on its own against the original Forge.
 constexpr bool kCaptureRecall = true;
-constexpr float kCaptureRecallHp = 0.9f;    // home is wanted below this HP fraction (0.6 -> 0.9: +3.7 / +1.6)
+inline float kCaptureRecallHp = 0.9f;    // home is wanted below this HP fraction (0.6 -> 0.9: +3.7 / +1.6)
 constexpr int kCaptureRecallBag = 20;       // ... or with this many gems when the home altar is the shorter trip
 constexpr bool kCaptureHoldLowHp = false;   // off (neutral): low HP on a reward tile finishes the capture first
 
 // ---- Gems / tribute -------------------------------------------------------------
-constexpr int kTributeAlways = 110;         // carrying this many gems: go tribute now
-constexpr int kTributeNearbyDist = 7;       // tribute small bags if an altar is this close
-constexpr int kTributeNearbyMin = 20;       // ... and we carry at least this many gems
+inline int kTributeAlways = 110;         // carrying this many gems: go tribute now
+inline int kTributeNearbyDist = 7;       // tribute small bags if an altar is this close
+inline int kTributeNearbyMin = 20;       // ... and we carry at least this many gems
 constexpr int kTributeDetourSlack = 6;      // altar counts as "on the way" within this detour
 constexpr bool kStickyTribute = true;      // ... and stays on the way while I walk there (no target / tribute flip-flop)
 constexpr float kTributeBase = 1000.0f;     // tribute when gems >= base + per_tile x altar distance
@@ -149,7 +149,7 @@ constexpr bool kSafeTribute = false;        // off: skip tributes a stun / letha
 constexpr bool kTributeBail = true;         // cancel a tribute the damage being taken would not let finish
 
 // ---- Shopping -------------------------------------------------------------------
-constexpr int kShopGoldBase = 150;          // recall to shop with this much gold ...
+inline int kShopGoldBase = 150;          // recall to shop with this much gold ...
 constexpr int kShopGoldPerTile = 3;         // ... plus this per tile of distance to spawn
 constexpr int kShopGoldWhenLow = 60;        // when already low on HP, shop with less
 constexpr int kAltarLockMinRound = 40;      // start carrying an altar lock after this round
@@ -204,14 +204,14 @@ constexpr int kKiteBankGems = 50;            // ... and a kiting body carrying t
 constexpr bool kKiteFocus = true;          // ... and kiting bodies there build Focus
 
 // ---- Target selection (brain.cpp score_group) -------------------------------------
-constexpr float kGoldWeightEarly = 0.25f;   // value of 1 gold relative to 1 gem (early)
-constexpr float kGoldWeightLate = 0.10f;    // ... late game
-constexpr int kGoldWeightSwitchRound = 350;
-constexpr float kFreshBonus = 1.0f;          // score multiplier for groups not killed yet ...
+inline float kGoldWeightEarly = 0.25f;   // value of 1 gold relative to 1 gem (early)
+inline float kGoldWeightLate = 0.10f;    // ... late game
+inline int kGoldWeightSwitchRound = 350;
+inline float kFreshBonus = 1.0f;          // score multiplier for groups not killed yet ...
 constexpr int kFreshBonusRounds = 200;      // ... before this round
-constexpr float kTargetStickiness = 1.25f;  // a new target must score this much better
+inline float kTargetStickiness = 1.25f;  // a new target must score this much better
 constexpr bool kFastAoe = true;             // area-spell tile search by stamping each target's 3x3 area once (was ~70,000 fuel on big groups)
-constexpr float kHealTripWeight = 0.5f;     // camp damage costs (damage / max HP) x (recall + walk back)
+inline float kHealTripWeight = 0.5f;     // camp damage costs (damage / max HP) x (recall + walk back)
 constexpr float kContestedPenalty = 0.85f;  // score multiplier near recent enemy sightings (your v4: 0.45 -> 0.85; see below)
 constexpr int kEnemyMemoryRounds = 12;      // remember enemy sightings this long
 constexpr float kMonolithMinDps = 330.0f;   // only farm monoliths with this much DPS
@@ -230,13 +230,13 @@ constexpr bool kStellarHealthFirst = false;  // Stellar too (750 HP; 62 of our 2
 constexpr bool kCassiHealthFightOnly = true; // kCassiHealthFirst only where the build plan applies (kBuildPlanMaxWalk)
 
 // ---- Squads for dangerous camps ---------------------------------------------------
-constexpr float kRecruitCost = 6.0f;        // turns charged per missing helper (an ally already claims it)
-constexpr float kRecruitCostAlone = 15.0f;  // ... when nobody else claims it yet
+inline float kRecruitCost = 6.0f;        // turns charged per missing helper (an ally already claims it)
+inline float kRecruitCostAlone = 15.0f;  // ... when nobody else claims it yet
 constexpr int kRallyNearDist = 6;          // an ally this close (on foot) to the group counts as present (ranged bodies hold
                                             //   at their range + 1 = 5, so at 4 they never counted: rows, three bodies rallied
                                             //   15 rounds at a wolf group and gave up)
-constexpr int kRallyEarlyEta = 6;           // a melee tank may open if helpers are this many turns out
-constexpr int kRallyMaxWait = 15;           // wait this long for helpers at a dangerous camp ...
+inline int kRallyEarlyEta = 6;           // a melee tank may open if helpers are this many turns out
+inline int kRallyMaxWait = 15;           // wait this long for helpers at a dangerous camp ...
 constexpr int kRallyMaxWaitCaster = 10;      // ... ranged bodies, which cannot open the fight (15 -> 6: +4.2)
 constexpr bool kRallyTimerOnArrival = true; // the rally wait counts from arrival at the group, not from choosing it
 constexpr bool kRallyNeedMin = true;       // rally and front-line checks need the bodies the fight needs, not every claimant
@@ -318,7 +318,7 @@ constexpr bool kScoutHidden = true;         // approach an unseen camp to 1 tile
 constexpr bool kCampCastFirst = true;       // ranged body outside basic range: cast a ready spell that reaches the camp instead of stepping
 constexpr bool kChampCastFirst = true;      // ... the same against enemy champions
 constexpr int kShopMaxBag = 100000;          // carrying at least this many gems: no shopping trip (bank first)
-constexpr int kEndgameFlushScore = 800;     // once the team has banked this much, bank every bag ... (900: +1.4, 800: +1.9)
+inline int kEndgameFlushScore = 800;     // once the team has banked this much, bank every bag ... (900: +1.4, 800: +1.9)
 constexpr int kEndgameFlushMinGems = 10;    // ... of at least this many gems ...
 constexpr int kEndgameFlushDist = 30;       // ... within this many tiles of an altar
 constexpr bool kOneResponder = false;       // off (-1.4): distress answered only by the nearest healthy visible ally
@@ -332,8 +332,8 @@ constexpr int kNoElkPlan[6] = { 10, 40, 0, 30, 20, -1 };   // power, jungle, mon
 // penalty 0.85 (above) plus no shared-zone penalty (Gemforge 9) +7.9 points; the heal
 // recall on top another +6.7 (rows from side A, elkring, monolith and interlock gained most).
 constexpr float kSharedSightPenalty = 1.0f; // off (Gemforge 9): no extra 0.8 near the team's coarse shared enemy sighting
-constexpr float kRecallHealHp = 0.7f;       // below this HP with no gems, recall to heal when the best target from home
-constexpr float kRecallHealGain = 1.25f;    //   at full HP scores this much better than the best target now
+inline float kRecallHealHp = 0.7f;       // below this HP with no gems, recall to heal when the best target from home
+inline float kRecallHealGain = 1.25f;    //   at full HP scores this much better than the best target now
 constexpr unsigned long long kRecallHealMinFuel = 20000; // skip the heal-recall check on a turn with less fuel left than this
 constexpr bool kRallyWalkEta = true;        // rally: count helpers as near / coming by walking distance, not Chebyshev
                                             //   (+1.3 on Forge 3, -1.8 on the 0.85 base: neutral; kept as tested)
